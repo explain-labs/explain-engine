@@ -1,8 +1,8 @@
 // Generate adult_female (a healthy non-pregnant woman: 26 y, 60 kg, 1.65 m, awake, supine, at rest, room air) from
-// term_neonate_72h. Reference values: docs/AdultFemaleReference.md and scripts/reference/adult_female.json; check with
+// term_neonate_72h; with --subject male, adult_male (26 y, 78 kg, 1.80 m; docs/AdultMaleReference.md, PROFILES below). Reference values: docs/AdultFemaleReference.md and scripts/reference/adult_female.json; check with
 //   node scripts/probe_term_reference.mjs adult_female --ref scripts/reference/adult_female.json [--file OUT]
 //
-//   node scripts/_make_adult_female.mjs [--settle 300] [--final 600] [--write | --out FILE] [--levers none|all|a,b,...]
+//   node scripts/_make_adult_female.mjs [--subject female|male] [--settle 300] [--final 600] [--write | --out FILE] [--levers none|all|a,b,...]
 //
 // USER DECISION 2026-11-27 (step 3): the adult is the 72 h baby scaled by reference-implied ratios per family,
 // not the deleted old adult_female file (5e0c5c1^: blood volume 80.5 mL/kg, and its heart chambers, pericardium
@@ -26,11 +26,46 @@ const PRE_FOLD = Number(opt("--pre-fold", 300)); // s of trimming after the horm
 const WRITE = argv.includes("--write");
 const OUT = opt("--out", null);
 const SOURCE = "term_neonate_72h";
-const NAME = "adult_female";
+// Subject profiles (2026-11-28: --subject female|male). female = the released adult_female (values unchanged, so it
+// regenerates byte-identical); male = adult_male, 26 y, 1.80 m, 78 kg (docs/AdultMaleReference.md; user decisions: age 26,
+// blood pressure = male literature + 5 like the female, HR 62 x CMR SV 106 mL -> CO 6.6 L/min (CI 3.3 as the female),
+// PaCO2 ~40, RV EF band 52-66). No uterus in the male.
+const SUBJECT_NAME = opt("--subject", "female");
+const PROFILES = {
+  female: {
+    name: "adult_female", uterus: true,
+    subject: { weight: 60.0, height: 1.65, age: 26.0, gestational_age: 40.0 },
+    description: "healthy non-pregnant woman, 26 years, 60 kg, 1.65 m (BSA 1.65 m2): awake, supine, at rest, post-absorptive, room air",
+    adult: { bv: 62.8 * 60 / 1000, co: 5.4, map: 82, cvp: 4, pap_m: 12.8, pvr: 0.86, svr: 14.4, lv_edv: 127, rv_edv: 129, la: 8.0,
+      hw: 7.799 + 0.004296 * 60000, cor: 60, cbf: 0.717, gfr: 105, frc: 1.8, cl: 1 / (1 / 90 - 1 / 200), ccw: 200, vd: 132, rrs: 3.2, hr: 65 },
+    drives: { vo2: 3.2, mv: 0.078, rr: 15 },
+    hb: 13.5, vo2: 3.2, map_goal: 87, map_offset: 2, ven_u: 0.95, sv_settle: 1.0, hr: 65, co: 5.4, gfr: 109, pco2: 38, rr: 15, bsa_hc: [60, 165], sa: 1.66, weight: 60,
+  },
+  male: {
+    name: "adult_male", uterus: false,
+    subject: { weight: 78.0, height: 1.80, age: 26.0, gestational_age: 40.0 },
+    description: "healthy man, 26 years, 78 kg, 1.80 m (BSA 1.97 m2): awake, supine, at rest, post-absorptive, room air",
+    // size-seed targets (docs/AdultMaleReference.md): Nadler 67.4 mL/kg; CO 6.6 (HR 62 x SV 106); MAP the literature ~86;
+    // CMR men 20-29 LV EDV 169 / RV EDV 185; wedge ~8.4 (Zeder, men) so LA ~7; tCBF ~0.74 L/min; GFR 120 mL/min; FRC supine
+    // ~2.5 L (GLI 2021 male 180 cm); compliance ~110 (C) with the chest wall scaled by TLC (200 x 7.24/5.25); dead space 162
+    // mL (Hart); R5 2.5 (Valach, male)
+    adult: { bv: 67.4 * 78 / 1000, co: 6.6, map: 86, cvp: 4, pap_m: 12.8, pvr: 0.86, svr: (86 - 4) / 6.6, lv_edv: 169, rv_edv: 185, la: 7.0,
+      hw: 7.799 + 0.004296 * 78000, cor: 80, cbf: 0.74, gfr: 120, frc: 2.5, cl: 1 / (1 / 110 - 1 / 276), ccw: 276, vd: 162, rrs: 2.5, hr: 62 },
+    drives: { vo2: 3.27, mv: 0.085, rr: 13 },
+    // settle offsets (as the female's option B, 2026-11-28): his stroke volume sags ~6 % and MAP ~4 mmHg in the
+    // re-anchoring and final settle (hers 2.5 % / 2), so the generator aims that much higher; venous start x0.90.
+    // kid_r: kidney bed R so renal flow is ~15.5 % of output (Toering men ~1020 mL/min; x0.95 gave 1200).
+    // rv_sys: RV el_max x1.15 (prototype 2026-11-28: without it RV EF 51.8 and CVP 6.1 at the CMR output).
+    hb: 15.0, vo2: 3.27, map_goal: 91, map_offset: 5, ven_u: 0.90, sv_settle: 1.06, kid_r: 1.09, rv_sys: 1.15, hr: 62, co: 6.6, gfr: 105, pco2: 40, rr: 13, bsa_hc: [78, 180], sa: 1.97, weight: 78,
+  },
+};
+const P = PROFILES[SUBJECT_NAME];
+if (!P) { process.stderr.write(`usage: _make_adult_female.mjs --subject female|male ...\n`); process.exit(1); }
+const NAME = P.name;
 const say = (...a) => process.stderr.write(a.join(" ") + "\n");
 
-const SUBJECT = { weight: 60.0, height: 1.65, age: 26.0, gestational_age: 40.0 };
-const DESCRIPTION = "healthy non-pregnant woman, 26 years, 60 kg, 1.65 m (BSA 1.65 m2): awake, supine, at rest, post-absorptive, room air";
+const SUBJECT = P.subject;
+const DESCRIPTION = P.description;
 
 // --- size: reference-implied ratios, adult / 72 h baby ------------------------------------------------------
 // Baby values are term_neonate_72h as read by probe_term_reference.mjs (2026-11-27); adult targets from
@@ -38,8 +73,7 @@ const DESCRIPTION = "healthy non-pregnant woman, 26 years, 60 kg, 1.65 m (BSA 1.
 // ratio / flow ratio; a non-linear term (el_k mmHg/L2, r_k mmHg s2/L2) divides by the square.
 const BABY = { bv: 0.3008, co: 0.727, map: 55.8, cvp: 2.38, pap_m: 23.7, pvr: 28.0, svr: 75.2, lv_edv: 9.31, rv_edv: 11.4, la: 5.9,
   hw: 23.0, cor: 25.9, cbf: 0.1059, gfr: 4.42, frc: 0.106, cl: 4.43, ccw: 14.7, vd: 7.8, rrs: 53.9, hr: 117 };
-const ADULT = { bv: 62.8 * 60 / 1000, co: 5.4, map: 82, cvp: 4, pap_m: 12.8, pvr: 0.86, svr: 14.4, lv_edv: 127, rv_edv: 129, la: 8.0,
-  hw: 7.799 + 0.004296 * 60000, cor: 60, cbf: 0.717, gfr: 105, frc: 1.8, cl: 1 / (1 / 90 - 1 / 200), ccw: 200, vd: 132, rrs: 3.2, hr: 65 };
+const ADULT = P.adult;
 const R_ = (k) => ADULT[k] / BABY[k];
 const QF = R_("co"); // flow
 const PF = { // pressure ratio per region
@@ -137,9 +171,9 @@ function applySize(def) {
 // "giant baby" (15 L/min ventilation, VO2 460 mL/min) and the re-anchoring would bake that in. The adult values are
 // the reference decisions of 2026-11-27 (scripts/reference/adult_female.json); they are tuned further in step 5.
 const DRIVES = {
-  vo2: 3.2, // mL/kg/min (Mifflin + Weir, user decision)
-  mv: 0.078, // L/kg/min (Parreira 2010 supine 4.69 L/min)
-  rr: 15, // /min (Parreira 2010)
+  vo2: P.drives.vo2, // mL/kg/min (Mifflin + Weir, user decision)
+  mv: P.drives.mv, // L/kg/min (female: Parreira 2010 supine 4.69 L/min)
+  rr: P.drives.rr, // /min (Parreira 2010)
   hr: ADULT.hr, // bpm (user decision: HR 65 x CMR SV)
 };
 function applyDrives(def) {
@@ -206,33 +240,33 @@ function addUterus(def) {
 }
 
 // --- levers on the live model (step 5, added one at a time) ------------------------------------------------
-const HB = Number(opt("--hb", 13.5)); // g/dL
-const VO2_TOTAL = Number(opt("--vo2", 3.2)); // mL/kg/min, whole body
+const HB = Number(opt("--hb", P.hb)); // g/dL
+const VO2_TOTAL = Number(opt("--vo2", P.vo2)); // mL/kg/min, whole body
 const RQ = Number(opt("--rq", 0.82));
 // true mean MAP: reference 82 (NHANES) + 5 = 87 (user decision 2026-11-28: "the blood pressure of the adult females is somewhat
 // too low"). The generator aims MAP_SETTLE_OFFSET above it (user option B): the slow volume controllers (interstitial
 // filtration, kidney autoregulation, hormones, maintenance balance), anchored before the post-fold correction, let the pressure
 // settle ~2 mmHg below the generator's target (target 87 -> 85.0 after load). The probe still judges the settled value.
-const MAP_GOAL = Number(opt("--map", 87)), MAP_SETTLE_OFFSET = Number(opt("--map-offset", 2));
+const MAP_GOAL = Number(opt("--map", P.map_goal)), MAP_SETTLE_OFFSET = Number(opt("--map-offset", P.map_offset));
 const MAP_TARGET = MAP_GOAL + MAP_SETTLE_OFFSET;
-const HR_TARGET = Number(opt("--hr", 65));
-const VEN_U = Number(opt("--ven-u", 0.95));
-const SV_TARGET = (5.4 * 1000) / 65; // mL: CO 5.4 L/min at HR 65 (user decision 2026-11-27; CMR SV 83 mL) // grid 2026-11-27 (with rvdia): 1.0/0.95/0.9/0.85
-const BED = { kid: Number(opt("--kid-r", 0.95)), int: Number(opt("--int-r", 0.92)), ls: Number(opt("--ls-r", 1.95)), cor_ext: Number(opt("--cor-ext", 0.74)) }; // prototypes 2026-11-27: kid 0.77 -> renal 13.8 (15.9 after the kf lever -> 0.87; 15.5 after the chemistry lever -> 0.95); int 0.92 -> gut 13.3; ls 1.76/1.95 -> 7.5/6.9; cor_ext 0.70/0.74 -> 257/238 mL/min
+const HR_TARGET = Number(opt("--hr", P.hr));
+const VEN_U = Number(opt("--ven-u", P.ven_u));
+const SV_TARGET = (P.co * 1000) / P.hr * Number(opt("--sv-settle", P.sv_settle)); // mL: CO 5.4 L/min at HR 65 (user decision 2026-11-27; CMR SV 83 mL) // grid 2026-11-27 (with rvdia): 1.0/0.95/0.9/0.85
+const BED = { kid: Number(opt("--kid-r", P.kid_r ?? 0.95)), int: Number(opt("--int-r", 0.92)), ls: Number(opt("--ls-r", 1.95)), cor_ext: Number(opt("--cor-ext", 0.74)) }; // prototypes 2026-11-27: kid 0.77 -> renal 13.8 (15.9 after the kf lever -> 0.87; 15.5 after the chemistry lever -> 0.95); int 0.92 -> gut 13.3; ls 1.76/1.95 -> 7.5/6.9; cor_ext 0.70/0.74 -> 257/238 mL/min
 const KF = Number(opt("--kf", 0.46));
-const GFR_TARGET = Number(opt("--gfr", 109)); // mL/min/1.73 m2 (Pottel 2017)
-const BSA = 0.024265 * Math.pow(60, 0.5378) * Math.pow(165, 0.3964); // Haycock, as the probe
+const GFR_TARGET = Number(opt("--gfr", P.gfr)); // mL/min/1.73 m2 (Pottel 2017)
+const BSA = 0.024265 * Math.pow(P.bsa_hc[0], 0.5378) * Math.pow(P.bsa_hc[1], 0.3964); // Haycock, as the probe
 const CHEM = { na: 140, k: 4.2, albumin: 43, phosphates: 1.1 };
 const CL_TARGET = 103;
-const PCO2_TARGET = Number(opt("--pco2", 38));
-const RR_TARGET = Number(opt("--rr", 15));
+const PCO2_TARGET = Number(opt("--pco2", P.pco2));
+const RR_TARGET = Number(opt("--rr", P.rr));
 const FRC_F = Number(opt("--frc", 1.0));
-const THERMO = { env_temp: 23.0, surface_area_k: Math.round((1.66 / Math.pow(60, 2 / 3)) * 1000) / 1000, bat_max_per_kg: 0.2 };
+const THERMO = { env_temp: 23.0, surface_area_k: Math.round((P.sa / Math.pow(P.weight, 2 / 3)) * 1000) / 1000, bat_max_per_kg: 0.2 };
 const ISF = { isf_volume_per_kg: 0.15, lymph_flow_rest: 0.035, kf_per_kg: 0.04 };
 const GLU = 4.9, GLU_RATE = 0.011, GLU_ISF = 0.15, LACT = 1.0; // grid 2026-11-27: 0.5/0.58/0.66 -> GFR 119/135/151
 const REABS = Number(opt("--reabs", 0.990));
 const IPS_F = Number(opt("--ips", 3.0)); // grid 2026-11-27: x1 8.5 %, x2.2 4.0 %, x3 3.0 %, x4.3 2.1 % (A-a 17.7/11.6/9.7/8.6)
-const RV_DIA = Number(opt("--rv-dia", 0.75)); // grid 2026-11-27: 0.45/0.5/0.6/0.75
+const RV_DIA = Number(opt("--rv-dia", 0.75)), RV_SYS = Number(opt("--rv-sys", P.rv_sys ?? 1.0)); // RV_SYS: male only (RV EF) // grid 2026-11-27: 0.45/0.5/0.6/0.75
 const ART_EL = Number(opt("--art-el", 0.6)); // prototype grid 2026-11-27: 1.0 PP 43, 0.6 PP 33 (100/67), 0.4 PP 27
 const P50 = Number(opt("--p50", 26.8)); // mmHg
 const HB_GDL_PER_MMOL = 1.611; // Hb monomer mmol/L -> g/dL (as probe_term_reference.mjs)
@@ -336,7 +370,7 @@ const LEVERS = {
   //    stiff (CVP above the wedge pressure once the preload was restored). RV el_min and el_k scaled.
   rvdia: {
     why: `RV diastolic stiffness (el_min, el_k) x${RV_DIA}`,
-    apply(M) { M.RV.el_min *= RV_DIA; M.RV.el_k *= RV_DIA; },
+    apply(M) { M.RV.el_min *= RV_DIA; M.RV.el_k *= RV_DIA; if (RV_SYS !== 1.0) M.RV.el_max *= RV_SYS; },
   },  // 9. intrapulmonary shunt: the size seed scaled the shunt resistance with PVR, which kept the baby's shunt fraction
   //    (8.5 % of the RV output); a healthy adult's is ~2-3 % (bronchial and Thebesian venous drainage), which gives the
   //    normal alveolar-arterial pO2 difference of ~5-8 mmHg. Shunts.ips_res (and the IPSL/IPSR resistors) scaled.
@@ -488,7 +522,7 @@ const LEVERS = {
   },
 };
 const pick = opt("--levers", "all");
-const DEFAULT = ["blood", "metabolism", "map", "hr", "svr", "artery", "preload", "rvdia", "shunt", "beds", "kidney", "chemistry", "vent", "glucose", "thermo", "isf", "uterus"]; // "frc" is opt-in: u_vol x0.8 moved FRC only 38.0 -> 35.4 (target 30, grade C)
+const DEFAULT = ["blood", "metabolism", "map", "hr", "svr", "artery", "preload", "rvdia", "shunt", "beds", "kidney", "chemistry", "vent", "glucose", "thermo", "isf", ...(P.uterus ? ["uterus"] : [])]; // "frc" is opt-in: u_vol x0.8 moved FRC only 38.0 -> 35.4 (target 30, grade C)
 const active = pick === "none" ? [] : pick === "all" ? DEFAULT : pick.split(",");
 for (const k of active) if (!LEVERS[k]) { say(`unknown lever ${k}; known: ${Object.keys(LEVERS).join(", ") || "(none yet)"}`); process.exit(1); }
 
@@ -497,10 +531,10 @@ const dir = new URL("../model_definitions/", import.meta.url);
 const j = JSON.parse(fs.readFileSync(new URL(`${SOURCE}.json`, dir), "utf8"));
 const sz = applySize(j.model_definition);
 applyDrives(j.model_definition);
-const ut = addUterus(j.model_definition);
+const ut = P.uterus ? addUterus(j.model_definition) : null;
 say(`size: ${sz.n} components scaled; non-heart blood renormalised x${sz.fix.toFixed(3)}; ratios Q ${QF.toFixed(2)}, ` +
   `R sys ${RF.sys.toFixed(3)} pulm ${RF.pulm.toFixed(4)}, V blood ${VS.blood.toFixed(2)} LV ${VS.lv.toFixed(2)} RV ${VS.rv.toFixed(2)}; drives ${JSON.stringify(DRIVES)}`);
-say(`uterus: bed of ${(ut.vol * 1000).toFixed(1)} mL added (cloned from the kidney bed), taken from VLB`);
+if (ut) say(`uterus: bed of ${(ut.vol * 1000).toFixed(1)} mL added (cloned from the kidney bed), taken from VLB`);
 const eng = await createEngine();
 globalThis.__bc = await import("../component_models/BloodComposition.js");
 const model = eng.build(j.model_definition);
@@ -584,12 +618,12 @@ function adultDiagram(j) {
   // the uterus node: the kidney's node and connectors cloned one step further down the organ column (the baby has no
   // uterus, so the size loop below leaves it at its natural size: a 5 mL bed draws about as large as the baby's kidney)
   const DC = j.diagram_definition?.components;
-  if (DC?.KID && !DC.UT) {
+  if (P.uterus && DC?.KID && !DC.UT) {
     const ren = (x) => JSON.parse(JSON.stringify(x).replace(/KID/g, "UT"));
     DC.UT = ren(DC.KID); DC.UT.layout.sprite.pos.y = +(DC.KID.layout.sprite.pos.y + 0.15).toFixed(3);
     DC.AD_UT = ren(DC.AD_KID); DC.UT_VLB = ren(DC.KID_VLB);
   }
-  for (const [key, name] of [["diagram_definition", "adult_female_diagram"], ["animation_definition", "adult_female_animation"]]) {
+  for (const [key, name] of [["diagram_definition", `${NAME}_diagram`], ["animation_definition", `${NAME}_animation`]]) {
     const D = j[key];
     if (!D?.components) continue;
     let n = 0;

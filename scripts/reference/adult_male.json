@@ -1,0 +1,1800 @@
+{
+ "name": "adult_male",
+ "description": "Literature reference values for a healthy adult man (26 y, 78 kg, 1.80 m, BSA 1.97 m2), awake, supine, at rest, room air, sea level; the male counterpart of adult_female. Heart and central flows from CMR norms for men 20-29. Grades: A large normative cohort of matching age/sex/method; B smaller, adjacent or derived; C textbook/estimate.",
+ "state": "awake, supine, rest, post-absorptive",
+ "compiled": "2026-11-28",
+ "doc": "docs/AdultMaleReference.md",
+ "sources": [
+  [
+   "kb2020",
+   {
+    "cite": "Kawel-Boehm N et al. Reference ranges (normal values) for CMR in adults and children: 2020 update. J Cardiovasc Magn Reson 2020;22:87 (men 20-29: Table 3 LV, Table 11 RV; Maceira RV Table 9; Le 2016 CO Table 2)",
+    "doi": "10.1186/s12968-020-00683-3",
+    "pmid": "33308262"
+   }
+  ],
+  [
+   "nhsr35",
+   {
+    "cite": "Wright JD et al. Mean systolic and diastolic BP in adults aged 18 and over, NHANES 2001-2008. Natl Health Stat Report 2011;35",
+    "doi": null,
+    "pmid": null
+   }
+  ],
+  [
+   "nhsr41",
+   {
+    "cite": "Ostchega Y et al. Resting pulse rate reference data, NHANES 1999-2008. Natl Health Stat Report 2011;41",
+    "doi": null,
+    "pmid": null
+   }
+  ],
+  [
+   "mceniery2008",
+   {
+    "cite": "McEniery CM et al. Central pressure: the Anglo-Cardiff Collaborative Trial II. Hypertension 2008;51:1476-82",
+    "doi": "10.1161/HYPERTENSIONAHA.107.105445",
+    "pmid": "18426997"
+   }
+  ],
+  [
+   "herbert2014",
+   {
+    "cite": "Herbert A et al. Reference values for central blood pressure and its amplification. Eur Heart J 2014;35:3122-33 (men +6.6 mmHg amplification vs women)",
+    "doi": "10.1093/eurheartj/ehu293",
+    "pmid": "25112663"
+   }
+  ],
+  [
+   "kovacs2009",
+   {
+    "cite": "Kovacs G et al. Pulmonary arterial pressure during rest and exercise in healthy subjects. Eur Respir J 2009;34:888-94",
+    "doi": "10.1183/09031936.00145608",
+    "pmid": "19324955"
+   }
+  ],
+  [
+   "kovacs2012",
+   {
+    "cite": "Kovacs G et al. Pulmonary vascular resistances during exercise in normal subjects. Eur Respir J 2012;39:319-28",
+    "doi": "10.1183/09031936.00008611",
+    "pmid": "21885394"
+   }
+  ],
+  [
+   "zeder2024",
+   {
+    "cite": "Zeder K et al. Pulmonary arterial wedge pressure in healthy subjects: a meta-analysis (men 8.38). Eur Respir J 2024;64:2400967",
+    "doi": "10.1183/13993003.00967-2024",
+    "pmid": "38964777"
+   }
+  ],
+  [
+   "escers2022",
+   {
+    "cite": "Humbert M et al. 2022 ESC/ERS Guidelines for pulmonary hypertension. Eur Heart J 2022;43:3618 (Table 11)",
+    "doi": "10.1093/eurheartj/ehac237",
+    "pmid": "36017548"
+   }
+  ],
+  [
+   "zarrinkoob2015",
+   {
+    "cite": "Zarrinkoob L et al. Blood flow distribution in cerebral arteries. J Cereb Blood Flow Metab 2015;35:648-54",
+    "doi": "10.1038/jcbfm.2014.241",
+    "pmid": "25564234"
+   }
+  ],
+  [
+   "toering2015",
+   {
+    "cite": "Toering TJ et al. Sex differences in renal hemodynamics in healthy young adults (men ERPF 493 +/- 78). Physiol Rep 2015;3:e12434",
+    "doi": "10.14814/phy2.12434",
+    "pmid": "26149279"
+   }
+  ],
+  [
+   "yzet2010",
+   {
+    "cite": "Yzet T et al. Hepatic vascular flow measurements by phase-contrast MRI. Eur J Radiol 2010;73:119-24",
+    "doi": "10.1016/j.ejrad.2008.09.032",
+    "pmid": "19008062"
+   }
+  ],
+  [
+   "mohiaddin1990",
+   {
+    "cite": "Mohiaddin RH et al. Superior vena cava flow by velocity-encoded MRI. Radiology 1990;177:537-41",
+    "doi": "10.1148/radiology.177.2.2217797",
+    "pmid": "2217797"
+   }
+  ],
+  [
+   "peterson2007",
+   {
+    "cite": "Peterson LR et al. Sex differences in myocardial oxygen and glucose metabolism (men MBF 0.99, MVO2 9.5). J Nucl Cardiol 2007;14:573-81",
+    "doi": "10.1016/j.nuclcard.2007.03.001",
+    "pmid": "17679067"
+   }
+  ],
+  [
+   "nadler1962",
+   {
+    "cite": "Nadler SB et al. Prediction of blood volume in normal human adults (male formula). Surgery 1962;51:224-32",
+    "doi": null,
+    "pmid": "21936146"
+   }
+  ],
+  [
+   "icsh1995",
+   {
+    "cite": "Pearson TC et al. ICSH: interpretation of measured red cell mass and plasma volume in adults. Br J Haematol 1995;89:748-56",
+    "doi": "10.1111/j.1365-2141.1995.tb08411.x",
+    "pmid": "7772511"
+   }
+  ],
+  [
+   "bushfield2026",
+   {
+    "cite": "Bushfield et al. Arterial blood gases and haemoglobin in healthy adults at 1100 m. Compr Physiol 2026;16:e70279",
+    "doi": "10.1002/cph4.70279",
+    "pmid": "42926907"
+   }
+  ],
+  [
+   "severinghaus1979",
+   {
+    "cite": "Severinghaus JW. Simple, accurate equations for human blood O2 dissociation computations. J Appl Physiol 1979;46:599-602",
+    "doi": "10.1152/jappl.1979.46.3.599",
+    "pmid": "35496"
+   }
+  ],
+  [
+   "pottel2017",
+   {
+    "cite": "Pottel H et al. Age-dependent reference intervals for measured GFR (men 20-30). Clin Kidney J 2017;10:545-51",
+    "doi": "10.1093/ckj/sfx026",
+    "pmid": "28852494"
+   }
+  ],
+  [
+   "parreira2010",
+   {
+    "cite": "Parreira VF et al. Breathing pattern in healthy subjects (RIP), supine, men 20-39. Rev Bras Fisioter 2010;14:411-6",
+    "doi": "10.1590/S1413-35552010000500010",
+    "pmid": "21180867"
+   }
+  ],
+  [
+   "hall2021",
+   {
+    "cite": "Hall GL et al. GLI reference equations for static lung volumes (male 26 y, 180 cm). Eur Respir J 2021;57:2000289",
+    "doi": "10.1183/13993003.00289-2020",
+    "pmid": "33707167"
+   }
+  ],
+  [
+   "drummond1996",
+   {
+    "cite": "Drummond GB et al. Supine vs upright FRC. Br J Anaesth 1996;76:560",
+    "doi": "10.1093/bja/76.4.560",
+    "pmid": "8652330"
+   }
+  ],
+  [
+   "gertler2021",
+   {
+    "cite": "Gertler R. Respiratory mechanics. Anesthesiol Clin 2021;39:415-40",
+    "doi": "10.1016/j.anclin.2021.04.003",
+    "pmid": "34392877"
+   }
+  ],
+  [
+   "valach2026",
+   {
+    "cite": "Valach C et al. Oscillometry reference values (LEAD cohort; male equation). ERJ Open Res 2026;12:00159-2025",
+    "doi": "10.1183/23120541.00159-2025",
+    "pmid": "41497331"
+   }
+  ],
+  [
+   "hart1963",
+   {
+    "cite": "Hart MC et al. Relation between anatomic respiratory dead space and body size. J Appl Physiol 1963;18:519-22",
+    "doi": "10.1152/jappl.1963.18.3.519",
+    "pmid": "31094493"
+   }
+  ],
+  [
+   "lindner2024",
+   {
+    "cite": "Lindner M et al. Oesophageal pressure swings in healthy volunteers. BMC Pulm Med 2024;24:289",
+    "doi": "10.1186/s12890-024-03096-5",
+    "pmid": "38902702"
+   }
+  ],
+  [
+   "goldberg2017",
+   {
+    "cite": "Goldberg S et al. Chemosensitivity in young adults (210 men). PLoS One 2017;12:e0168930",
+    "doi": "10.1371/journal.pone.0168930",
+    "pmid": "28045995"
+   }
+  ],
+  [
+   "crapo1999",
+   {
+    "cite": "Crapo RO et al. Arterial blood gas reference values for sea level and 1400 m. Am J Respir Crit Care Med 1999;160:1525-31",
+    "doi": "10.1164/ajrccm.160.5.9806006",
+    "pmid": "10556115"
+   }
+  ],
+  [
+   "klaestrup2011",
+   {
+    "cite": "Klaestrup E et al. Reference intervals and age/gender dependency for arterial blood gases (men higher PaCO2/HCO3/BE). Clin Chem Lab Med 2011;49:1495",
+    "doi": "10.1515/CCLM.2011.603",
+    "pmid": "21619466"
+   }
+  ],
+  [
+   "mifflin1990",
+   {
+    "cite": "Mifflin MD et al. A new predictive equation for resting energy expenditure (male). Am J Clin Nutr 1990;51:241-7",
+    "doi": "10.1093/ajcn/51.2.241",
+    "pmid": "2305711"
+   }
+  ],
+  [
+   "byrne2005",
+   {
+    "cite": "Byrne NM et al. Metabolic equivalent: one size does not fit all. J Appl Physiol 2005;99:1112-9",
+    "doi": "10.1152/japplphysiol.00023.2004",
+    "pmid": "15831804"
+   }
+  ],
+  [
+   "geneva2019",
+   {
+    "cite": "Geneva II et al. Normal body temperature: a systematic review. Open Forum Infect Dis 2019;6:ofz032",
+    "doi": "10.1093/ofid/ofz032",
+    "pmid": "30976605"
+   }
+  ],
+  [
+   "adult_female",
+   {
+    "cite": "adult_female reference (scripts/reference/adult_female.json, docs/AdultFemaleReference.md): same rule or textbook value",
+    "doi": null,
+    "pmid": null
+   }
+  ],
+  [
+   "textbook",
+   {
+    "cite": "Textbook / laboratory reference interval; not checked against a retrieved source",
+    "doi": null,
+    "pmid": null
+   }
+  ]
+ ],
+ "variables": [
+  {
+   "key": "hr",
+   "group": "hemodynamics",
+   "label": "Heart rate",
+   "unit": "bpm",
+   "mean": 62,
+   "sd": null,
+   "low": 50,
+   "high": 95,
+   "range_type": "chosen mean; NHANES P2.5-P97.5",
+   "method": "NHANES seated (71); CMR CI 3.0 implies ~56",
+   "age": "20-39 y, male",
+   "n": 3445,
+   "sources": [
+    "nhsr41",
+    "kb2020"
+   ],
+   "grade": "A (range) / decision (mean)",
+   "model_readout": "Monitor.heart_rate",
+   "notes": "User decision 2026-11-28: HR 62 x CMR SV 106 mL -> CO 6.6 L/min (CI 3.3, as the female)."
+  },
+  {
+   "key": "sbp",
+   "group": "hemodynamics",
+   "label": "Systolic BP (central, ascending aorta)",
+   "unit": "mmHg",
+   "mean": 110,
+   "sd": null,
+   "low": 92,
+   "high": 129,
+   "range_type": "brachial P5-P95 minus ~14, + 5",
+   "method": "NHANES brachial 119 (101-138) minus the male aorta-to-arm amplification (~14, C), + 5 (user decision)",
+   "age": "20-39 y, male",
+   "n": 4021,
+   "sources": [
+    "nhsr35",
+    "mceniery2008",
+    "herbert2014"
+   ],
+   "grade": "C (derived)",
+   "model_readout": "Monitor abp_pre (AA) systolic",
+   "notes": "Literature central ~105; the model is calibrated +5 as adult_female. Young-male amplification ~14 is an estimate (women's ~10 + Herbert's 6.6 sex difference; not verified)."
+  },
+  {
+   "key": "dbp",
+   "group": "hemodynamics",
+   "label": "Diastolic BP",
+   "unit": "mmHg",
+   "mean": 75,
+   "sd": null,
+   "low": 56,
+   "high": 93,
+   "range_type": "P5-P95 + 5",
+   "method": "NHANES seated (diastolic ~equal in aorta and arm) + 5",
+   "age": "20-39 y, male",
+   "n": 4021,
+   "sources": [
+    "nhsr35"
+   ],
+   "grade": "A (range) / decision",
+   "model_readout": "Monitor abp_pre (AA) diastolic",
+   "notes": "NHANES men 18-39: 70 (51-88)."
+  },
+  {
+   "key": "map_mean",
+   "group": "hemodynamics",
+   "label": "Mean arterial pressure (true time-averaged mean)",
+   "unit": "mmHg",
+   "mean": 91,
+   "sd": null,
+   "low": 71,
+   "high": 103,
+   "range_type": "derived + 5",
+   "method": "NHANES DBP + PP/3 = ~86, + 5 (user decision)",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "nhsr35"
+   ],
+   "grade": "B (derived) / decision",
+   "model_readout": "mean of AA pressure",
+   "notes": "As adult_female (82 + 5 = 87)."
+  },
+  {
+   "key": "map",
+   "group": "hemodynamics",
+   "label": "MAP by the clinical formula (DBP + PP/3) on the aortic waveform",
+   "unit": "mmHg",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "Monitor.abp_pre_pres_mean",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "nhsr35"
+   ],
+   "grade": "-",
+   "model_readout": "Monitor.abp_pre_pres_mean",
+   "notes": "Reference only (formula fitted to brachial waveforms)."
+  },
+  {
+   "key": "pp",
+   "group": "hemodynamics",
+   "label": "Pulse pressure (central)",
+   "unit": "mmHg",
+   "mean": 35,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "central SBP 110 - DBP 75",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "nhsr35",
+    "herbert2014"
+   ],
+   "grade": "C (derived)",
+   "model_readout": "sbp - dbp",
+   "notes": ""
+  },
+  {
+   "key": "cvp",
+   "group": "hemodynamics",
+   "label": "Central venous / right atrial pressure",
+   "unit": "mmHg",
+   "mean": 4,
+   "sd": null,
+   "low": 2,
+   "high": 6,
+   "range_type": "guideline range",
+   "method": "right-heart catheter",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "escers2022"
+   ],
+   "grade": "C",
+   "model_readout": "Monitor CVP",
+   "notes": ""
+  },
+  {
+   "key": "pap_s",
+   "group": "hemodynamics",
+   "label": "Systolic PAP",
+   "unit": "mmHg",
+   "mean": null,
+   "sd": null,
+   "low": 15,
+   "high": 30,
+   "range_type": "guideline range",
+   "method": "RHC",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "escers2022"
+   ],
+   "grade": "C",
+   "model_readout": "Monitor PAP",
+   "notes": ""
+  },
+  {
+   "key": "pap_d",
+   "group": "hemodynamics",
+   "label": "Diastolic PAP",
+   "unit": "mmHg",
+   "mean": null,
+   "sd": null,
+   "low": 4,
+   "high": 12,
+   "range_type": "guideline range",
+   "method": "RHC",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "escers2022"
+   ],
+   "grade": "C",
+   "model_readout": "Monitor PAP",
+   "notes": ""
+  },
+  {
+   "key": "pap_m",
+   "group": "hemodynamics",
+   "label": "Mean PAP",
+   "unit": "mmHg",
+   "mean": 12.8,
+   "sd": 3.1,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "RHC systematic review, age <30 (sex-independent)",
+   "age": "<30 y, both sexes",
+   "n": null,
+   "sources": [
+    "kovacs2009"
+   ],
+   "grade": "A",
+   "model_readout": "Monitor PAP",
+   "notes": ""
+  },
+  {
+   "key": "pawp",
+   "group": "hemodynamics",
+   "label": "Pulmonary artery wedge pressure",
+   "unit": "mmHg",
+   "mean": 8.4,
+   "sd": 1.8,
+   "low": null,
+   "high": 13,
+   "range_type": "mean_sd; ULN",
+   "method": "supine RHC meta-analysis; men 8.38 (95% CI 7.80-8.97)",
+   "age": "median 26 y",
+   "n": 960,
+   "sources": [
+    "zeder2024"
+   ],
+   "grade": "A (all) / B (men)",
+   "model_readout": "mean LA pressure",
+   "notes": ""
+  },
+  {
+   "key": "pvr",
+   "group": "hemodynamics",
+   "label": "Pulmonary vascular resistance",
+   "unit": "WU",
+   "mean": 0.86,
+   "sd": 0.35,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "RHC systematic review (sexes pooled)",
+   "age": "24-50 y",
+   "n": null,
+   "sources": [
+    "kovacs2012"
+   ],
+   "grade": "B",
+   "model_readout": "(pap_m - LA)/Qp",
+   "notes": ""
+  },
+  {
+   "key": "svr",
+   "group": "hemodynamics",
+   "label": "Systemic vascular resistance",
+   "unit": "WU",
+   "mean": 13.2,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "(true mean MAP - CVP)/CO with the chosen targets",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "nhsr35",
+    "kb2020"
+   ],
+   "grade": "C (derived)",
+   "model_readout": "(map_mean - cvp)/LVO",
+   "notes": ""
+  },
+  {
+   "key": "lv_edv",
+   "group": "hemodynamics",
+   "label": "LV end-diastolic volume",
+   "unit": "mL/kg",
+   "mean": 2.17,
+   "sd": 0.33,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "1.5 T SAX bSSFP, papillary muscles in mass",
+   "age": "men 20-29 y",
+   "n": 51,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.lv_edv",
+   "notes": "86 +/- 13 mL/m2 = 169 mL."
+  },
+  {
+   "key": "lv_esv",
+   "group": "hemodynamics",
+   "label": "LV end-systolic volume",
+   "unit": "mL/kg",
+   "mean": 0.86,
+   "sd": 0.25,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "as lv_edv",
+   "age": "men 20-29 y",
+   "n": 51,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.lv_esv",
+   "notes": "34 +/- 10 mL/m2 = 67 mL."
+  },
+  {
+   "key": "lv_sv",
+   "group": "hemodynamics",
+   "label": "LV stroke volume",
+   "unit": "mL/kg",
+   "mean": 1.36,
+   "sd": 0.18,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "as lv_edv",
+   "age": "men 20-29 y",
+   "n": 41,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.lv_sv",
+   "notes": "54 +/- 7 mL/m2 = 106 mL."
+  },
+  {
+   "key": "lv_ef",
+   "group": "hemodynamics",
+   "label": "LV ejection fraction",
+   "unit": "%",
+   "mean": 60,
+   "sd": 7,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "as lv_edv",
+   "age": "men 20-29 y",
+   "n": 51,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.lv_ef",
+   "notes": ""
+  },
+  {
+   "key": "lv_mass",
+   "group": "hemodynamics",
+   "label": "LV mass",
+   "unit": "g",
+   "mean": 130,
+   "sd": 22,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "as lv_edv",
+   "age": "men 20-29 y",
+   "n": 51,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "none (reference only)",
+   "notes": "66 +/- 11 g/m2."
+  },
+  {
+   "key": "rv_edv",
+   "group": "hemodynamics",
+   "label": "RV end-diastolic volume",
+   "unit": "mL/kg",
+   "mean": 2.37,
+   "sd": 0.38,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "1.5 T SAX bSSFP, papillary muscles in volume",
+   "age": "men 20-29 y",
+   "n": 50,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.rv_edv",
+   "notes": "94 +/- 15 mL/m2 = 185 mL (Maceira, papillary in mass: 83 +/- 13)."
+  },
+  {
+   "key": "rv_esv",
+   "group": "hemodynamics",
+   "label": "RV end-systolic volume",
+   "unit": "mL/kg",
+   "mean": 1.11,
+   "sd": null,
+   "low": 0.56,
+   "high": 1.67,
+   "range_type": "mean +/- 2SD",
+   "method": "as rv_edv",
+   "age": "men 20-29 y",
+   "n": 50,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.rv_esv",
+   "notes": "44 +/- 11 mL/m2."
+  },
+  {
+   "key": "rv_sv",
+   "group": "hemodynamics",
+   "label": "RV stroke volume",
+   "unit": "mL/kg",
+   "mean": 1.29,
+   "sd": 0.33,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "as rv_edv",
+   "age": "men 20-29 y",
+   "n": 50,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.rv_sv",
+   "notes": "Maceira (papillary in mass) RV SVi 54 = LV SVi: the consistent pair for the model."
+  },
+  {
+   "key": "rv_ef",
+   "group": "hemodynamics",
+   "label": "RV ejection fraction",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": 52,
+   "high": 66,
+   "range_type": "band between the two tracing conventions",
+   "method": "papillary in volume 52 +/- 8 vs in mass (Maceira) 66 +/- 7",
+   "age": "men 20-29 y",
+   "n": 50,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "Heart.rv_ef",
+   "notes": "User decision 2026-11-28 (as the female's 56-66)."
+  },
+  {
+   "key": "lvo",
+   "group": "hemodynamics",
+   "label": "Left ventricular output (cardiac output)",
+   "unit": "mL/kg/min",
+   "mean": 84.6,
+   "sd": null,
+   "low": 45.5,
+   "high": 106.1,
+   "range_type": "chosen; CI 3.0 +/- 0.6 (+/- 2SD)",
+   "method": "3 T CMR (Le 2016) CI 3.0 +/- 0.6",
+   "age": "men 20-69 y",
+   "n": 91,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A (range) / decision (mean)",
+   "model_readout": "LV_AA flow",
+   "notes": "6.6 L/min (CI 3.3; user decision)."
+  },
+  {
+   "key": "rvo",
+   "group": "hemodynamics",
+   "label": "Right ventricular output",
+   "unit": "mL/kg/min",
+   "mean": 84.6,
+   "sd": null,
+   "low": 45.5,
+   "high": 106.1,
+   "range_type": "as lvo",
+   "method": "",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "kb2020"
+   ],
+   "grade": "A",
+   "model_readout": "RV_PA flow",
+   "notes": ""
+  },
+  {
+   "key": "svc",
+   "group": "hemodynamics",
+   "label": "Superior vena cava flow",
+   "unit": "mL/kg/min",
+   "mean": 29.6,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "velocity-encoded MRI, SVC = 35 % of CO",
+   "age": "20-39 y, male",
+   "n": 13,
+   "sources": [
+    "mohiaddin1990"
+   ],
+   "grade": "B",
+   "model_readout": "SVC_RASVC flow",
+   "notes": "Mixed sex."
+  },
+  {
+   "key": "dao",
+   "group": "hemodynamics",
+   "label": "Descending aorta flow",
+   "unit": "mL/kg/min",
+   "mean": 50.8,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "derived ~60 % of CO",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "mohiaddin1990"
+   ],
+   "grade": "C",
+   "model_readout": "AAR_AD flow",
+   "notes": ""
+  },
+  {
+   "key": "cbf",
+   "group": "hemodynamics",
+   "label": "Total cerebral blood flow",
+   "unit": "mL/kg/min",
+   "mean": 9.5,
+   "sd": 1.56,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "PC-MRI (ICA + VA); young adults 771 +/- 122 mixed sex, men ~10 % lower perfusion",
+   "age": "young adults",
+   "n": null,
+   "sources": [
+    "zarrinkoob2015"
+   ],
+   "grade": "B",
+   "model_readout": "AA_BR_ART flow",
+   "notes": "~740 mL/min."
+  },
+  {
+   "key": "renal",
+   "group": "hemodynamics",
+   "label": "Renal blood flow (both kidneys)",
+   "unit": "mL/kg/min",
+   "mean": 13.1,
+   "sd": null,
+   "low": 11.5,
+   "high": 14.7,
+   "range_type": "derived range",
+   "method": "hippuran ERPF men 493 +/- 78 per 1.73 m2 -> ~563 mL/min plasma -> ~1020 blood (Hct 0.45)",
+   "age": "young men",
+   "n": 18,
+   "sources": [
+    "toering2015"
+   ],
+   "grade": "B",
+   "model_readout": "AD_KID_ART flow",
+   "notes": "Toering's men match this subject (31 y, 78.7 kg, 1.84 m)."
+  },
+  {
+   "key": "hepatic_total",
+   "group": "hemodynamics",
+   "label": "Total liver inflow (hepatic artery + portal)",
+   "unit": "mL/kg/min",
+   "mean": 19.7,
+   "sd": 4.6,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "PC-MRI (mixed sex)",
+   "age": "mean 26 y",
+   "n": 20,
+   "sources": [
+    "yzet2010"
+   ],
+   "grade": "B",
+   "model_readout": "AD_LS_ART + AD_INT_ART flow",
+   "notes": "~1540 mL/min at 78 kg."
+  },
+  {
+   "key": "hepatic_art",
+   "group": "hemodynamics",
+   "label": "Liver + spleen arterial inflow (model LS bed)",
+   "unit": "mL/kg/min",
+   "mean": 6.7,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "hepatic artery 19 % of liver flow + splenic share (as adult_female)",
+   "age": "20-39 y, male",
+   "n": 20,
+   "sources": [
+    "yzet2010",
+    "adult_female"
+   ],
+   "grade": "B/C",
+   "model_readout": "AD_LS_ART flow",
+   "notes": ""
+  },
+  {
+   "key": "sma",
+   "group": "hemodynamics",
+   "label": "Gut inflow (model INT bed) = portal minus splenic",
+   "unit": "mL/kg/min",
+   "mean": 13.0,
+   "sd": null,
+   "low": 7.9,
+   "high": null,
+   "range_type": "derived (as adult_female)",
+   "method": "PC-MRI portal minus the splenic share",
+   "age": "20-39 y, male",
+   "n": 20,
+   "sources": [
+    "yzet2010",
+    "adult_female"
+   ],
+   "grade": "B/C",
+   "model_readout": "AD_INT_ART flow",
+   "notes": ""
+  },
+  {
+   "key": "cor_flow",
+   "group": "hemodynamics",
+   "label": "Coronary blood flow (whole heart)",
+   "unit": "mL/min",
+   "mean": null,
+   "sd": null,
+   "low": 200,
+   "high": 330,
+   "range_type": "derived range",
+   "method": "MBF 0.99 mL/min/g (Peterson, men) x myocardial mass ~200 g (CMR LV+RV) to ~330 g (autopsy)",
+   "age": "20-39 y, male",
+   "n": 12,
+   "sources": [
+    "peterson2007"
+   ],
+   "grade": "C (derived)",
+   "model_readout": "AA_COR flow",
+   "notes": ""
+  },
+  {
+   "key": "mvo2",
+   "group": "hemodynamics",
+   "label": "Myocardial O2 consumption",
+   "unit": "mL/100 g/min",
+   "mean": 9.5,
+   "sd": 1.5,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "PET",
+   "age": "men 28 y",
+   "n": 12,
+   "sources": [
+    "peterson2007"
+   ],
+   "grade": "B",
+   "model_readout": "Mob.mob_vo2 / hw",
+   "notes": "Women 12.9 in the same study."
+  },
+  {
+   "key": "icp",
+   "group": "hemodynamics",
+   "label": "Intracranial pressure",
+   "unit": "mmHg",
+   "mean": 7,
+   "sd": null,
+   "low": 0,
+   "high": 15,
+   "range_type": "compromise",
+   "method": "as adult_female",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "adult_female"
+   ],
+   "grade": "C",
+   "model_readout": "Brain.icp",
+   "notes": ""
+  },
+  {
+   "key": "cpp",
+   "group": "hemodynamics",
+   "label": "Cerebral perfusion pressure",
+   "unit": "mmHg",
+   "mean": 84,
+   "sd": null,
+   "low": 60,
+   "high": 95,
+   "range_type": "derived",
+   "method": "true mean MAP - ICP",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "adult_female"
+   ],
+   "grade": "C",
+   "model_readout": "Brain.cpp",
+   "notes": ""
+  },
+  {
+   "key": "rr",
+   "group": "breathing",
+   "label": "Respiratory rate",
+   "unit": "/min",
+   "mean": 13,
+   "sd": 4,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "respiratory inductance plethysmography, supine",
+   "age": "20-39 y, male",
+   "n": 14,
+   "sources": [
+    "parreira2010"
+   ],
+   "grade": "B",
+   "model_readout": "Breathing.resp_rate",
+   "notes": ""
+  },
+  {
+   "key": "vt",
+   "group": "breathing",
+   "label": "Tidal volume",
+   "unit": "mL/kg",
+   "mean": 5.65,
+   "sd": 1.46,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "RIP, supine",
+   "age": "20-39 y, male",
+   "n": 14,
+   "sources": [
+    "parreira2010"
+   ],
+   "grade": "B",
+   "model_readout": "Breathing.exp_tidal_volume",
+   "notes": "441 +/- 114 mL."
+  },
+  {
+   "key": "mv",
+   "group": "breathing",
+   "label": "Minute ventilation",
+   "unit": "mL/kg/min",
+   "mean": 71.9,
+   "sd": 14.5,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "RIP, supine",
+   "age": "20-39 y, male",
+   "n": 14,
+   "sources": [
+    "parreira2010"
+   ],
+   "grade": "B",
+   "model_readout": "Breathing.minute_volume",
+   "notes": "5.61 L/min (the model's CO2 output and dead space may need more at PaCO2 40, as in the female)."
+  },
+  {
+   "key": "ti_ttot",
+   "group": "breathing",
+   "label": "Duty cycle Ti/Ttot",
+   "unit": "-",
+   "mean": 0.42,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "RIP, supine",
+   "age": "20-39 y, male",
+   "n": 14,
+   "sources": [
+    "parreira2010"
+   ],
+   "grade": "B",
+   "model_readout": "Breathing.ie_ratio",
+   "notes": ""
+  },
+  {
+   "key": "ptif",
+   "group": "breathing",
+   "label": "Peak tidal inspiratory flow",
+   "unit": "L/min/kg",
+   "mean": 0.27,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "derived from Vt/Ti 221 mL/s",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "parreira2010"
+   ],
+   "grade": "C",
+   "model_readout": "MOUTH_DS peak flow",
+   "notes": ""
+  },
+  {
+   "key": "ptef",
+   "group": "breathing",
+   "label": "Peak tidal expiratory flow",
+   "unit": "L/min/kg",
+   "mean": 0.25,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "derived",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "parreira2010"
+   ],
+   "grade": "C",
+   "model_readout": "MOUTH_DS peak flow",
+   "notes": ""
+  },
+  {
+   "key": "crs",
+   "group": "breathing",
+   "label": "Respiratory system compliance (static, awake, supine)",
+   "unit": "mL/cmH2O",
+   "mean": 110,
+   "sd": null,
+   "low": 95,
+   "high": 125,
+   "range_type": "estimate",
+   "method": "female 90 scaled by lung size (C)",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "gertler2021",
+    "adult_female"
+   ],
+   "grade": "C",
+   "model_readout": "lung + chest wall in series",
+   "notes": ""
+  },
+  {
+   "key": "cl",
+   "group": "breathing",
+   "label": "Lung compliance",
+   "unit": "mL/cmH2O/kg",
+   "mean": 2.35,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "Crs 110 with a chest wall of ~276",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "gertler2021"
+   ],
+   "grade": "C",
+   "model_readout": "ALL + ALR in parallel",
+   "notes": ""
+  },
+  {
+   "key": "ccw",
+   "group": "breathing",
+   "label": "Chest wall compliance",
+   "unit": "mL/cmH2O/kg",
+   "mean": 3.54,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "female 200 x TLC ratio 7.24 / 5.25",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "gertler2021"
+   ],
+   "grade": "C",
+   "model_readout": "THORAX",
+   "notes": ""
+  },
+  {
+   "key": "rrs",
+   "group": "breathing",
+   "label": "Respiratory resistance (R5 oscillometry)",
+   "unit": "cmH2O/L/s",
+   "mean": 2.47,
+   "sd": null,
+   "low": 1.71,
+   "high": 3.83,
+   "range_type": "LLN-ULN",
+   "method": "oscillometry R5, male equation, 26 y, 180 cm, BMI 24",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "valach2026"
+   ],
+   "grade": "A",
+   "model_readout": "MOUTH_DS + DS_ALL//DS_ALR",
+   "notes": ""
+  },
+  {
+   "key": "frc",
+   "group": "breathing",
+   "label": "Functional residual capacity (supine)",
+   "unit": "mL/kg",
+   "mean": 32.1,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "GLI 2021 upright 3.42 L minus the supine fall (~1 L)",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "hall2021",
+    "drummond1996"
+   ],
+   "grade": "B/C",
+   "model_readout": "min(ALL + ALR + DS) gas volume",
+   "notes": "~2.5 L supine."
+  },
+  {
+   "key": "tlc",
+   "group": "breathing",
+   "label": "Total lung capacity",
+   "unit": "L",
+   "mean": 7.24,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "GLI 2021 computed (male 26 y 180 cm)",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "hall2021"
+   ],
+   "grade": "A",
+   "model_readout": "none (reference only)",
+   "notes": "VC 5.62, RV 1.53 L."
+  },
+  {
+   "key": "vd",
+   "group": "breathing",
+   "label": "Anatomical dead space",
+   "unit": "mL/kg",
+   "mean": 2.08,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "Hart 1963 equation: 162 mL",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "hart1963"
+   ],
+   "grade": "B",
+   "model_readout": "DS volume",
+   "notes": ""
+  },
+  {
+   "key": "ppl_swing",
+   "group": "breathing",
+   "label": "Pleural (oesophageal) pressure swing",
+   "unit": "cmH2O",
+   "mean": 4,
+   "sd": null,
+   "low": 3,
+   "high": 5,
+   "range_type": "median IQR",
+   "method": "sexes pooled",
+   "age": "healthy adults",
+   "n": 23,
+   "sources": [
+    "lindner2024"
+   ],
+   "grade": "B",
+   "model_readout": "none in this probe: validate_respiratory base.ppl_swing",
+   "notes": ""
+  },
+  {
+   "key": "co2_response",
+   "group": "breathing",
+   "label": "Ventilatory response to CO2",
+   "unit": "L/min/mmHg",
+   "mean": 0.43,
+   "sd": 0.23,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "rebreathing start-to-end slope (125 men)",
+   "age": "men ~24 y",
+   "n": 125,
+   "sources": [
+    "goldberg2017"
+   ],
+   "grade": "A/B",
+   "model_readout": "none in this probe: scripts/probe_co2_response.mjs",
+   "notes": "Reference only (definition not matched to the model's chemoreflex, as in the female)."
+  },
+  {
+   "key": "spo2",
+   "group": "gases",
+   "label": "SpO2",
+   "unit": "%",
+   "mean": 97,
+   "sd": 1.7,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "pulse oximetry, seated (210 men)",
+   "age": "20-39 y, male",
+   "n": 210,
+   "sources": [
+    "goldberg2017"
+   ],
+   "grade": "A/B",
+   "model_readout": "Monitor.spo2_pre",
+   "notes": ""
+  },
+  {
+   "key": "ph",
+   "group": "gases",
+   "label": "Arterial pH",
+   "unit": "-",
+   "mean": 7.4,
+   "sd": null,
+   "low": 7.35,
+   "high": 7.45,
+   "range_type": "textbook range",
+   "method": "sea level",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook",
+    "bushfield2026"
+   ],
+   "grade": "C",
+   "model_readout": "arterial gas",
+   "notes": ""
+  },
+  {
+   "key": "pco2",
+   "group": "gases",
+   "label": "PaCO2",
+   "unit": "mmHg",
+   "mean": 40,
+   "sd": null,
+   "low": 35,
+   "high": 45,
+   "range_type": "textbook range",
+   "method": "sea level; men 1-2 mmHg above women",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook",
+    "klaestrup2011",
+    "bushfield2026"
+   ],
+   "grade": "C",
+   "model_readout": "arterial gas",
+   "notes": "User decision ~40 (the female 38). 1100 m male cohort 37.5 +/- 3.3."
+  },
+  {
+   "key": "hco3",
+   "group": "gases",
+   "label": "Bicarbonate",
+   "unit": "mmol/L",
+   "mean": 24.5,
+   "sd": null,
+   "low": 22,
+   "high": 26,
+   "range_type": "textbook range",
+   "method": "",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook",
+    "bushfield2026"
+   ],
+   "grade": "C",
+   "model_readout": "arterial gas",
+   "notes": ""
+  },
+  {
+   "key": "be",
+   "group": "gases",
+   "label": "Base excess",
+   "unit": "mmol/L",
+   "mean": 0,
+   "sd": null,
+   "low": -2,
+   "high": 2,
+   "range_type": "textbook range",
+   "method": "",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook",
+    "bushfield2026"
+   ],
+   "grade": "C",
+   "model_readout": "arterial gas",
+   "notes": ""
+  },
+  {
+   "key": "po2",
+   "group": "gases",
+   "label": "PaO2",
+   "unit": "mmHg",
+   "mean": 100,
+   "sd": null,
+   "low": 85,
+   "high": 110,
+   "range_type": "equation +/- range",
+   "method": "Crapo: 106.6 - 0.245 x age",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "crapo1999"
+   ],
+   "grade": "B",
+   "model_readout": "arterial gas",
+   "notes": ""
+  },
+  {
+   "key": "etco2",
+   "group": "gases",
+   "label": "End-tidal CO2",
+   "unit": "mmHg",
+   "mean": 37,
+   "sd": 5,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "capnography, seated (210 men: 36.6)",
+   "age": "20-39 y, male",
+   "n": 210,
+   "sources": [
+    "goldberg2017"
+   ],
+   "grade": "A/B",
+   "model_readout": "Monitor.etco2",
+   "notes": ""
+  },
+  {
+   "key": "svo2",
+   "group": "gases",
+   "label": "Mixed venous O2 saturation",
+   "unit": "%",
+   "mean": 75,
+   "sd": null,
+   "low": 70,
+   "high": 80,
+   "range_type": "textbook range",
+   "method": "",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "Monitor.svo2",
+   "notes": "Fick with VO2 255, CO 6.6, Hb 15: ~79 %."
+  },
+  {
+   "key": "vo2",
+   "group": "metabolism",
+   "label": "O2 consumption",
+   "unit": "mL/kg/min",
+   "mean": 3.27,
+   "sd": null,
+   "low": 2.6,
+   "high": 3.6,
+   "range_type": "Mifflin; Byrne lower",
+   "method": "Mifflin male REE 1780 kcal/day + Weir -> 255 mL/min",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "mifflin1990",
+    "byrne2005"
+   ],
+   "grade": "B",
+   "model_readout": "gas exchanger O2 uptake",
+   "notes": ""
+  },
+  {
+   "key": "rq",
+   "group": "metabolism",
+   "label": "Respiratory quotient",
+   "unit": "-",
+   "mean": 0.82,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "post-absorptive",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "CO2 out / O2 uptake",
+   "notes": ""
+  },
+  {
+   "key": "temp",
+   "group": "metabolism",
+   "label": "Core temperature",
+   "unit": "degC",
+   "mean": 37.0,
+   "sd": null,
+   "low": 36.3,
+   "high": 37.8,
+   "range_type": "range",
+   "method": "rectal",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "geneva2019"
+   ],
+   "grade": "A/B",
+   "model_readout": "Monitor.temp",
+   "notes": ""
+  },
+  {
+   "key": "glucose",
+   "group": "metabolism",
+   "label": "Fasting glucose",
+   "unit": "mmol/L",
+   "mean": 4.9,
+   "sd": null,
+   "low": 3.9,
+   "high": 5.5,
+   "range_type": "lab RI",
+   "method": "",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "AA glucose",
+   "notes": ""
+  },
+  {
+   "key": "lactate",
+   "group": "metabolism",
+   "label": "Arterial lactate",
+   "unit": "mmol/L",
+   "mean": 0.8,
+   "sd": 0.4,
+   "low": 0.5,
+   "high": 2.2,
+   "range_type": "mean_sd; RI",
+   "method": "arterial (men)",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "bushfield2026"
+   ],
+   "grade": "B",
+   "model_readout": "Lactate.arterial_lactate",
+   "notes": ""
+  },
+  {
+   "key": "hb",
+   "group": "blood",
+   "label": "Haemoglobin",
+   "unit": "g/dL",
+   "mean": 15.0,
+   "sd": null,
+   "low": 13.7,
+   "high": 17.0,
+   "range_type": "lower limit to lab ULN",
+   "method": "venous (men 149 +/- 10 g/L)",
+   "age": "20-39 y, male",
+   "n": 20,
+   "sources": [
+    "bushfield2026",
+    "textbook"
+   ],
+   "grade": "B/C",
+   "model_readout": "Blood composition",
+   "notes": "Lower limit 137 g/L (Beutler & Waalen 2006, secondary source)."
+  },
+  {
+   "key": "hct",
+   "group": "blood",
+   "label": "Haematocrit",
+   "unit": "%",
+   "mean": 45,
+   "sd": null,
+   "low": 40,
+   "high": 50,
+   "range_type": "lab RI",
+   "method": "",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "hb / MCHC",
+   "notes": ""
+  },
+  {
+   "key": "p50",
+   "group": "blood",
+   "label": "O2 dissociation P50 (adult HbA)",
+   "unit": "mmHg",
+   "mean": 26.8,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "Severinghaus equation",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "severinghaus1979"
+   ],
+   "grade": "B",
+   "model_readout": "Blood.P50_0",
+   "notes": ""
+  },
+  {
+   "key": "blood_volume",
+   "group": "blood",
+   "label": "Blood volume",
+   "unit": "mL/kg",
+   "mean": 67.4,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "Nadler (male) 5.25 L; ICSH red cell mass 27.1 + plasma 40.0 = 67.0 mL/kg",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "nadler1962",
+    "icsh1995"
+   ],
+   "grade": "B/C",
+   "model_readout": "sum of blood compartments",
+   "notes": ""
+  },
+  {
+   "key": "gfr",
+   "group": "blood",
+   "label": "Measured GFR",
+   "unit": "mL/min/1.73m2",
+   "mean": 105,
+   "sd": 9.7,
+   "low": null,
+   "high": null,
+   "range_type": "mean_sd",
+   "method": "inulin/iohexol",
+   "age": "men 20-30 y",
+   "n": 20,
+   "sources": [
+    "pottel2017"
+   ],
+   "grade": "A",
+   "model_readout": "Kidneys.gfr",
+   "notes": "~120 mL/min absolute."
+  },
+  {
+   "key": "urine",
+   "group": "blood",
+   "label": "Urine output",
+   "unit": "mL/kg/h",
+   "mean": 1.0,
+   "sd": null,
+   "low": 0.5,
+   "high": null,
+   "range_type": "oliguria threshold",
+   "method": "",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "Kidneys.urine_flow",
+   "notes": ""
+  },
+  {
+   "key": "na",
+   "group": "blood",
+   "label": "Sodium",
+   "unit": "mmol/L",
+   "mean": 140,
+   "sd": null,
+   "low": 135,
+   "high": 145,
+   "range_type": "lab RI",
+   "method": "plasma",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "AA solutes.na",
+   "notes": ""
+  },
+  {
+   "key": "k",
+   "group": "blood",
+   "label": "Potassium",
+   "unit": "mmol/L",
+   "mean": 4.2,
+   "sd": null,
+   "low": 3.5,
+   "high": 5.0,
+   "range_type": "lab RI",
+   "method": "plasma",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "AA solutes.k",
+   "notes": ""
+  },
+  {
+   "key": "chloride",
+   "group": "blood",
+   "label": "Chloride",
+   "unit": "mmol/L",
+   "mean": 103,
+   "sd": null,
+   "low": 98,
+   "high": 107,
+   "range_type": "lab RI",
+   "method": "plasma",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "AA solutes.cl",
+   "notes": ""
+  },
+  {
+   "key": "albumin",
+   "group": "blood",
+   "label": "Albumin",
+   "unit": "g/L",
+   "mean": 43,
+   "sd": null,
+   "low": 35,
+   "high": 50,
+   "range_type": "lab RI",
+   "method": "plasma",
+   "age": "20-39 y, male",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C",
+   "model_readout": "AA solutes.albumin",
+   "notes": ""
+  },
+  {
+   "key": "pda",
+   "group": "shunts",
+   "label": "Ductus arteriosus flow",
+   "unit": "mL/kg/min",
+   "mean": 0,
+   "sd": null,
+   "low": null,
+   "high": 0.5,
+   "range_type": "closed",
+   "method": "",
+   "age": "adult",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "-",
+   "model_readout": "AAR_DA flow",
+   "notes": ""
+  },
+  {
+   "key": "fo",
+   "group": "shunts",
+   "label": "Foramen ovale flow",
+   "unit": "mL/kg/min",
+   "mean": 0,
+   "sd": null,
+   "low": null,
+   "high": 0.5,
+   "range_type": "closed",
+   "method": "",
+   "age": "adult",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "-",
+   "model_readout": "LA -> RA flow",
+   "notes": ""
+  }
+ ]
+}
