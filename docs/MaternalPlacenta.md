@@ -1,6 +1,6 @@
 # MaternalPlacenta
 
-> **Experimental across gestation.** Calibrated at one point, 36 weeks, in `adult_female_pregnant_36wk` (see [Usage in the scenarios](#usage-in-the-scenarios)); the Pregnancy panel is hidden in the app as unfinished. Its gestational ramp isn't calibrated; see [Assumptions and limitations](#assumptions-and-limitations).
+> **Experimental across gestation.** Calibrated at three points, 24, 30 and 36 weeks, in `adult_female_pregnant_24wk`, `_30wk` and `_36wk`: each scenario's generator trims it to that week's targets (see [Usage in the scenarios](#usage-in-the-scenarios)). The model's own gestational ramp isn't calibrated (see [Assumptions and limitations](#assumptions-and-limitations)), so other weeks are uncalibrated. The Pregnancy panel is hidden in the app as unfinished.
 
 `MaternalPlacenta` is the **mother's** side of the placenta in the adult pregnancy model: the intervillous space (`PL_IVS`), a low-resistance blood lake fed by the spiral arteries off the uterine artery and drained by the uterine veins. It owns no blood. It controls `PL_IVS` and its resistors:
 - the spiral arteries dilate with gestational age, so placental flow grows;
@@ -112,11 +112,22 @@ No shipped scenario has a MaternalPlacenta model; a `models.MaternalPlacenta` en
 
 ## Usage in the scenarios
 
-`adult_female_pregnant_36wk` (`scripts/_make_adult_female_pregnant.mjs`, [PregnancyReference](./PregnancyReference.md)):
-`PL_IVS` is a 150 mL clone of `UT_CAP`; the generator trims `PL_IVS`'s base resistance to a placental flow of ~600 mL/min and
-`mp_vo2` to a uteroplacental O2 consumption (with `Uterus`) of ~22 mL/min, the placenta + fetus as an O2 sink. The linear
-ramp alone gives ~70 mL/min at 36 weeks. `PL_IVS` is listed on `UT_VEN.inputs` so its drainage follows `UT_VEN`.
+`adult_female_pregnant_24wk`, `_30wk` and `_36wk` (`scripts/_make_adult_female_pregnant.mjs --ga 24|30|36`,
+[PregnancyReference](./PregnancyReference.md)): `PL_IVS` is a clone of `UT_CAP`, its volume scaled with the uterine flow. The
+generator trims `PL_IVS`'s base resistance to the week's placental flow and `mp_vo2` to the week's uteroplacental O2
+consumption (with `Uterus`), the placenta + fetus as an O2 sink. `PL_IVS` is listed on `UT_VEN.inputs` so its drainage
+follows `UT_VEN`.
+
+| Week | `PL_IVS` volume | Placental flow target | Settled (probe, 2026-11-28) | O2 sink (uterus + placenta + fetus) | Fetus |
+|---|---|---|---|---|---|
+| 24 | 95 mL | 375 mL/min | 318 | 7.4 mL/min | 0.67 kg |
+| 30 | 120 mL | 485 mL/min | 408 | 14 mL/min | 1.56 kg |
+| 36 | 150 mL | 600 mL/min | 518 | 22 mL/min | 2.8 kg |
+
+The placental flow is ~80-90 % of the uterine flow (textbook, grade C); the generator lands ~15 % below the target (the uterine
+inflow is trimmed first and settles ~6 % low). The linear ramp alone gives ~70 mL/min at 36 weeks.
 
 ## References
 
-None calibrated yet.
+The pregnancy scenarios' targets and sources (placental flow, fetal and placental O2 use: Acharya 2009, Metcalfe 1955,
+Challier 1976, Hadlock 1991) are in [PregnancyReference](./PregnancyReference.md).

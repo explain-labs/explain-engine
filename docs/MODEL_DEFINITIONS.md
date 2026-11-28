@@ -4,9 +4,20 @@ A scenario file is a single JSON document that describes one complete patient/ex
 
 > **This repo is the source of truth for scenarios — edit `model_definitions/` here.**
 >
-> **Only `term_neonate_72h` is shipped.** It was `term_neonate` until 2026-10-26; `Model.load` and `build_patient.mjs` still accept that name (`helpers/ScenarioAliases.js`). `term_neonate_72h` is the literature-validated healthy term
-> neonate at 72 h ([TermNeonateReference](./TermNeonateReference.md)) and the root every other patient is
-> built from.
+> **The root scenario is `term_neonate_72h`**, the literature-validated healthy term neonate at 72 h
+> ([TermNeonateReference](./TermNeonateReference.md)). Every other shipped scenario is generated from it by a script in
+> `scripts/`. It was `term_neonate` until 2026-10-26; `Model.load` and `build_patient.mjs` still accept that name
+> (`helpers/ScenarioAliases.js`). The shipped set (`model_definitions/index.json`):
+>
+> | Scenario | Patient | Generator | Reference |
+> |---|---|---|---|
+> | `term_neonate_72h` | healthy term neonate, 72 h | (root) | [TermNeonateReference](./TermNeonateReference.md) |
+> | `term_neonate_1h`, `_12h`, `_24h` | the transition: 1, 12 and 24 h after birth | `_make_term_transition.mjs --age` | [TermTransitionReference](./TermTransitionReference.md) |
+> | `tof_pink`, `tof`, `tof_severe`, `tof_pa` | tetralogy of Fallot at 72 h, four grades | `_make_tof.mjs` | [TofReference](./TofReference.md) |
+> | `hlhs` | hypoplastic left heart syndrome, 48 h, on PGE1 | `_make_hlhs.mjs` | [HlhsReference](./HlhsReference.md) |
+> | `adult_female` | healthy woman, 26 y, 60 kg, 1.65 m | `_make_adult_female.mjs` | [AdultFemaleReference](./AdultFemaleReference.md) |
+> | `adult_male` | healthy man, 26 y, 78 kg, 1.80 m | `_make_adult_female.mjs --subject male` | [AdultMaleReference](./AdultMaleReference.md) |
+> | `adult_female_pregnant_24wk`, `_30wk`, `_36wk` | `adult_female` pregnant at 24, 30 and 36 weeks | `_make_adult_female_pregnant.mjs --ga` | [PregnancyReference](./PregnancyReference.md) |
 >
 > Consumers generate their own copy from it. In the [explain-ui](https://github.com/explain-labs/explain-ui)
 > web app, `scripts/sync-scenarios.mjs` copies this directory into its `public/model_definitions/`
