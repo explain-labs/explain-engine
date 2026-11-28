@@ -8,6 +8,7 @@
 //   scripts/reference/term_neonate_12h.json    (docs/TermTransitionReference.md)
 //   scripts/reference/tof_pink.json, tof.json, tof_severe.json, tof_pa.json   (docs/TofReference.md)
 //   scripts/reference/adult_female.json        (docs/AdultFemaleReference.md; adds the pvr, svr, hepatic_total, icp, cpp read-outs)
+//   scripts/reference/adult_male.json          (docs/AdultMaleReference.md; the same rows as adult_female, male values)
 //   The probe also reads rows no current set uses (read-outs when the placenta runs, svo2_ra, pda_v_rtl,
 //   spo2_post), for sets made later.
 //
