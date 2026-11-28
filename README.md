@@ -4,7 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 A framework-agnostic, dependency-free physiological simulation engine (whole-body neonatal
-cardiorespiratory model; the one shipped scenario is the healthy term neonate at 72 h). It runs in a dedicated Web Worker (`ModelEngine.js`) and
+cardiorespiratory model, from neonates to adults; the root scenario is the healthy term neonate at 72 h, and the other
+shipped scenarios (transition, ToF, HLHS, adult woman and man, pregnancy) are generated from it: see
+[docs/MODEL_DEFINITIONS.md](docs/MODEL_DEFINITIONS.md)). It runs in a dedicated Web Worker (`ModelEngine.js`) and
 is controlled from the main thread through the `Model` wrapper (`Model.js`).
 
 This repository is self-contained: it has no runtime or build dependencies, and the tooling

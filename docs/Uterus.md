@@ -1,6 +1,6 @@
 # Uterus
 
-> **Experimental pregnancy physiology.** `adult_female` uses it non-pregnant, calibrated at rest (see [Usage in the scenarios](#usage-in-the-scenarios)); the Pregnancy panel is hidden in the app as unfinished. Its pregnancy physiology isn't calibrated; see [Assumptions and limitations](#assumptions-and-limitations).
+> **Experimental pregnancy physiology.** `adult_female` uses it non-pregnant, calibrated at rest, and `adult_female_pregnant_24wk`, `_30wk` and `_36wk` pregnant, each trimmed by its generator to that week's targets (see [Usage in the scenarios](#usage-in-the-scenarios)). The model's own gestational ramp isn't calibrated (see [Assumptions and limitations](#assumptions-and-limitations)); the Pregnancy panel is hidden in the app as unfinished.
 
 `Uterus` turns the adult uterine vascular bed (`UT_ART` → `UT_CAP` → `UT_VEN`) into an organ. It holds no blood. It controls those vessels and adds:
 - a uterine oxygen consumption, with blood-flow and oxygen read-outs;
@@ -115,7 +115,7 @@ Each step (references resolved lazily; skipped without the three vessels; output
 
 ## Assumptions and limitations
 
-- **Pregnancy isn't calibrated.** Resistance falls linearly with gestation, so flow (∝ 1/R) stays low until the last weeks and then jumps; real uterine flow rises steadily from the first trimester. MAP is non-monotonic with gestation. The maternal blood volume expansion, cardiac output rise and fall in SVR of pregnancy aren't modelled.
+- **The gestational ramp isn't calibrated** (the pregnancy scenarios trim the uterine flow per week instead). Resistance falls linearly with gestation, so flow (∝ 1/R) stays low until the last weeks and then jumps; real uterine flow rises steadily from the first trimester. MAP is non-monotonic with gestation. The maternal blood volume expansion, cardiac output rise and fall in SVR of pregnancy aren't modelled.
 - **Scaling-layer use** (see [Factor system](#factor-system)).
 - **Contractions are a fixed waveform.** No uterine electrophysiology, no oxytocin; `montevideo_units` restates the settings.
 - **The coupling is plumbing only.** No combined mother + fetus scenario uses it.
@@ -158,12 +158,27 @@ to a uterine blood flow of 45 mL/min out of the lower body, with the arteriole's
 inflow waveform has a high-resistance Doppler shape (PI 2.7, RI 0.90; reference PI 3.2, P5-P95 1.9-5.0, RI 0.88).
 `ut_vo2` 0.00683 mL/kg/min = 0.41 mL/min (resting smooth muscle x ~55 g, extraction ~5 %), subtracted from
 `Metabolism.vo2` so whole-body VO2 stays 3.2 mL/kg/min. The vessels are not in a ModelScaler group (the pregnancy layers
-live in the scaling layer). `adult_female_pregnant_36wk` (pregnant at 36 weeks; [PregnancyReference](./PregnancyReference.md)): the uterine bed grows x18,
-`UT_VEN`'s resistance is x0.1 (low-impedance inflow, PI ~0.9), and the generator trims `UT_ART` to a total uterine flow of
-~700 mL/min (the linear ramp gives ~205 at 36 weeks). `term_neonate_72h` has no Uterus model.
+live in the scaling layer).
+
+`adult_female_pregnant_24wk`, `_30wk` and `_36wk` (`scripts/_make_adult_female_pregnant.mjs --ga 24|30|36`;
+[PregnancyReference](./PregnancyReference.md)): the uterine bed grows with the uterine mass (~55 g to ~1 kg at 36 weeks, same
+pressures), `UT_VEN`'s resistance is x0.1 (low-impedance inflow) and the generator trims `UT_ART` to the week's total uterine
+flow. The intervillous space is [MaternalPlacenta](./MaternalPlacenta.md).
+
+| Week | Bed growth | Uterine flow target | Settled (probe, 2026-11-28) | Uterine artery PI, model (reference median) |
+|---|---|---|---|---|
+| 24 | x11 | 440 mL/min | 416 | 1.35 (0.94) |
+| 30 | x14 | 570 mL/min | 526 | 1.34 (0.77) |
+| 36 | x18 | 700 mL/min | 649 | 1.15 (0.69) |
+
+The PI is low-impedance but above the reference medians (at release 0.9-1.0; it rose with the +5 mmHg blood pressure of
+2026-11-28; the probe reads it without a range). The 24 and 30-week flows are the 36-week decision (700) scaled by the Flo
+2010 / Konje 2001 longitudinal ratios; the linear
+ramp alone gives ~205 mL/min at 36 weeks. `term_neonate_72h` and `adult_male` have no Uterus model.
 
 ## References
 
 Non-pregnant resting values (`adult_female`): Ziegler 1999 (uterine artery volume flow, PMID 10546712), Bernstein 2002
 (PMID 12039123), Guedes-Martins 2015 (pulsatility index by cycle day, PMID 25742286), Kurjak 1991 (RI, PMID 1936320), Platt
-1990 and Burt 2019 (uterine weight / volume). Pregnancy: none calibrated yet.
+1990 and Burt 2019 (uterine weight / volume). Pregnancy (uterine volume flow and PI by week: Flo 2010, Konje 2001,
+Gómez 2008): see [PregnancyReference](./PregnancyReference.md).

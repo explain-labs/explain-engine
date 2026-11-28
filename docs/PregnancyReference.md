@@ -376,7 +376,8 @@ interstitial -> plasma shift ~18 mL); respiratory suite flags only the intended 
 
 - **Slow interstitial -> plasma shift** of ~20 mL per 30 min (slowing; total fluid conserved); re-seeding the interstitium at
   the end did not stop it.
-- **Uterine artery PI 0.9** against the 36-week median 0.69 (low-impedance regime reached, slightly high).
+- **Uterine artery PI above the medians:** 1.35 / 1.34 / 1.15 at 24 / 30 / 36 weeks against 0.94 / 0.77 / 0.69
+  (low-impedance regime reached; 0.9-1.0 at release, raised by the +5 mmHg blood pressure of 2026-11-28; no range in the probe).
 - **Glucose 4.8 and temperature 36.9** settle a little above their targets (their set-points re-anchor to the resting values).
 - **CO2 sensitivity of pregnancy** (x1.6, Jensen 2005) not modelled.
 - **Supine position / aortocaval compression** not modelled (the scenario is left lateral).
