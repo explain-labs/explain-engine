@@ -4,6 +4,9 @@ This directory documents the **Explain physiological simulation engine** — the
 ES modules in this repository, not any consuming UI layer. Each model class and engine helper has
 its own reference doc; this page is the map.
 
+**For clinicians:** the **[Clinical guide](./CLINICAL_GUIDE.md)** describes the model by organ system for medical
+supervisors, without code, with a one-page summary, the validation status and the limitations.
+
 **New here?** Start with **[ARCHITECTURE](./ARCHITECTURE.md)** — the whole-model developer overview
 (two-thread design, message protocol, build/step loop, the cross-cutting patterns every model uses,
 and how to add a new model). Then dive into the per-class docs below.
@@ -127,7 +130,7 @@ The reusable physical primitives every component model is built from.
 | Doc | Models |
 |---|---|
 | [Ventilator](./Ventilator.md) | Mechanical ventilator physics (modes incl. CPAP/PS/HFOV via ET tube); the base of Sle6000, and the adults' ventilator. |
-| [Sle6000](./Sle6000.md) | SLE6000 neonatal ventilator, the ventilator of every scenario up to 30 kg: the Ventilator driven through the device's modes, settings, circuits and monitored values, with the OxyGenie closed-loop O2 controller. |
+| [Sle6000](./Sle6000.md) | SLE6000 neonatal ventilator, the ventilator of every shipped scenario (the adults included): the Ventilator driven through the device's modes, settings, circuits and monitored values, with the OxyGenie closed-loop O2 controller. |
 | [Ecls](./Ecls.md) | Extracorporeal life support (ECMO): pump, oxygenator, cannulae. |
 | [Monitor](./Monitor.md) | Patient monitor; derives displayed vitals from model state. |
 | [Resuscitation](./Resuscitation.md) | CPR: chest compressions and ventilation cycles. *(experimental)* |

@@ -1,7 +1,7 @@
 # Ventilator
 
-> **In the app the ventilator is the [SLE6000](./Sle6000.md).** Every scenario up to 30 kg uses
-> `Sle6000`, a subclass of this model; only the adult scenarios keep `Ventilator` itself.
+> **In the app the ventilator is the [SLE6000](./Sle6000.md).** Every shipped scenario, the adults
+> included, uses `Sle6000`, a subclass of this model.
 > - This class is the physics underneath, and its API is what Resuscitation, the respiratory suite,
 >   the probes and the calibration scripts call.
 > - Its HFOV, VC and PRVC modes have no control in the app.

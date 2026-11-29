@@ -39,8 +39,8 @@ All props and their defaults are `Resistor`'s: see [Resistor → Properties](./R
 | Property | Typical value | Role |
 |---|---|---|
 | `no_back_flow` | `true` | One-way: no flow when the downstream pressure is higher. |
-| `r_for` | 55 mmHg·s/L | Forward resistance of the open valve (all valves, all scenarios; to be retuned, see [limitations](#assumptions-and-limitations)). |
-| `r_back` | 55 mmHg·s/L | Only acts if `no_back_flow` is turned off (regurgitation). |
+| `r_for` | 55 mmHg·s/L | Forward resistance of the open valve. The scenarios set the outflow valves from Doppler peak velocities (see [usage](#usage-in-the-scenarios)); the atrioventricular valves keep 55 in the neonates. |
+| `r_back` | 55 mmHg·s/L | Only acts if `no_back_flow` is turned off (regurgitation). The scenarios keep it equal to `r_for`. |
 | `no_flow` / `is_enabled` | `false` / `true` | Atresia, or an alternative connection switched off. |
 | `implicit` | `true` on the outflow valves `LV_AA`, `RV_AA` | Stable flow into the stiff aorta (see [Resistor](./Resistor.md#implicit-flow-implicit)). |
 
@@ -61,7 +61,9 @@ Exactly [`Resistor`'s](./Resistor.md#calculation): forward flow `Δp / r_for_eff
 ## Assumptions and limitations
 
 - **Ideal valves.** Instant opening and closing, no leaflet dynamics, no closing backflow, no regurgitation unless configured.
-- **One resistance for every valve, and too high at term.** All valves have `r_for` 55 mmHg·s/L in all scenarios. At term that gives peak open-valve gradients of mitral 7.8, aortic 7.1, tricuspid 5.3 and pulmonary 4.7 mmHg. Normal neonatal velocities (about 0.5–0.7 m/s across the atrioventricular valves, 0.8–1.0 m/s across the outflow valves; ΔP ≈ 4v²) suggest roughly 1–2 and 3–4 mmHg. A linear resistance also gives a gradient proportional to flow, where a real valve's grows with flow². The valve resistances are to be retuned per scenario in the scenario re-validation session.
+- **Outflow valves fitted, atrioventricular valves not.** The aortic and pulmonary resistances are tuned so the peak systolic gradient matches the Doppler peak velocity (ΔP = 4v²; term 0.9 and 0.8 m/s, `scripts/_fix_outflow_valves.mjs`). The mitral and tricuspid valves keep the old 55 mmHg·s/L in the neonates; their E and A velocities are shaped mainly by the inertance (see [Heart](./Heart.md)), not by this resistance.
+- **Linear resistance.** A linear resistance gives a gradient proportional to flow, where a real valve's grows with flow². The turbulent `r_k` term is used only for the stenotic pulmonary valves of the tetralogy scenarios.
+- **Adults are scaled, not fitted.** The adult generators divide every valve resistance by the adult/term flow ratio, so the adult gradients equal the term ones. The female reference has an aortic peak velocity target (1.2 ± 0.2 m/s), see [AdultFemaleReference](./AdultFemaleReference.md).
 - **The type is a label.** The UI shows the same fields for `HeartValve` and `Resistor`. Nothing in the engine branches on the type.
 
 ## Example definition (JSON)
@@ -86,7 +88,7 @@ From `term_neonate_72h.json`, `models.Heart.components.LV_AA` (trimmed to the co
 
 ## Usage in the scenarios
 
-Seven valves in term_neonate_72h, all owned by `Heart`:
+Seven valves in every scenario, all owned by `Heart`:
 
 | Valve | Connection | State |
 |---|---|---|
@@ -94,7 +96,18 @@ Seven valves in term_neonate_72h, all owned by `Heart`:
 | Mitral | `LA_LV` | enabled |
 | Pulmonary | `RV_PA` | enabled |
 | Aortic | `LV_AA` | enabled, implicit |
-| Alternative outflows | `RV_AA`, `LV_PA` | disabled; switched on for a transposition (d-TGA) |
+| Alternative outflows | `RV_AA`, `LV_PA` | disabled; switched on for a transposition (d-TGA) or an overriding aorta |
+
+Forward resistances (`r_back` is the same), mmHg·s/L:
+
+| Scenarios | Mitral, tricuspid | Pulmonary | Aortic | Notes |
+|---|---|---|---|---|
+| term_neonate_1h / 12h / 24h / 72h | 55 | 41.43 | 29.97 | outflow valves from Doppler, term 0.8 / 0.9 m/s |
+| tof_pink, tof, tof_severe | 55 | 41.43 + `r_k` | 29.97 | pulmonary stenosis by the turbulent `r_k` (rising with severity); `RV_AA` enabled at 29.97 (overriding aorta) |
+| tof_pa | 55 | disabled (atresia) | 29.97 | `RV_AA` enabled |
+| hlhs | 55 (mitral disabled) | 41.43 | disabled (atresia) | |
+| adult_female and the three pregnancies | 7.40 | 5.58 | 4.03 | term values ÷ the flow ratio |
+| adult_male | 6.06 | 4.56 | 3.30 | term values ÷ the flow ratio |
 
 ## References
 
