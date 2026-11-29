@@ -1,0 +1,38 @@
+<!-- Print stylesheet + Mermaid rendering for scripts/docs_pdf/export_docs_pdf.sh -->
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+body { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 10pt; line-height: 1.45; color: #111; max-width: none; margin: 0; padding: 0; }
+h1 { font-size: 20pt; margin-top: 0; } h2 { font-size: 14.5pt; margin-top: 1.4em; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+h3 { font-size: 12pt; } h4 { font-size: 10.5pt; }
+h1, h2, h3, h4 { break-after: avoid; page-break-after: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 8.6pt; margin: 0.6em 0; }
+th, td { border: 1px solid #bbb; padding: 3px 5px; vertical-align: top; text-align: left; }
+th { background: #eee; } tr { break-inside: avoid; }
+pre { background: #f5f5f5; padding: 6px 8px; font-size: 8pt; white-space: pre-wrap; word-break: break-word; border-radius: 3px; }
+code { font-family: Menlo, Consolas, monospace; font-size: 0.88em; }
+blockquote { margin: 0.7em 0; padding: 4px 12px; border-left: 3px solid #6a8caf; background: #f3f7fb; break-inside: avoid; }
+a { color: #1a4f8b; text-decoration: none; }
+.pb { break-before: page; page-break-before: always; }
+#TOC { break-after: page; } #TOC ul { list-style: none; padding-left: 1.1em; } #TOC > ul { padding-left: 0; }
+#TOC a { color: #111; }
+header#title-block-header { display: none; }
+div.mermaid { text-align: center; break-inside: avoid; margin: 1em 0; }
+div.mermaid svg { max-width: 100% !important; max-height: 230mm; height: auto; }
+.cover { height: 240mm; display: flex; flex-direction: column; justify-content: center; break-after: page; }
+.cover h1 { font-size: 28pt; } .cover p { font-size: 12pt; color: #444; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  document.querySelectorAll("pre.mermaid").forEach(pre => {
+    const d = document.createElement("div"); d.className = "mermaid";
+    let src = pre.textContent;
+    // a wide left-to-right network is unreadable on A4: print large flowcharts top-to-bottom
+    if (src.split("\n").length > 15) src = src.replace(/^(\s*flowchart\s+)LR\b/m, "$1TB");
+    d.textContent = src; pre.replaceWith(d);
+  });
+  mermaid.initialize({ startOnLoad: false, theme: "neutral" });
+  try { await mermaid.run({ querySelector: "div.mermaid" }); } catch (e) { console.error(e); }
+  document.body.setAttribute("data-ready", "1");
+});
+</script>

@@ -14,3 +14,6 @@ SLE6000_technical.pdf
 SLE6000_*.pdf
 normal_pv_loop.png
 parameter_size.jpeg
+
+# Default output of scripts/docs_pdf/export_docs_pdf.sh
+docs-pdf/
