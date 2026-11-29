@@ -49,7 +49,7 @@ for f in files:
                 stem = os.path.splitext(base)[0]
                 if base.endswith(".md") and stem in names:
                     return f"{mm.group(1)}(#{fid(stem)}--{frag})" if frag else f"{mm.group(1)}(#{fid(stem)})"
-                if base.endswith(".md") or path.startswith("../"):
+                if base.endswith((".md", ".pdf")) or path.startswith("../"):
                     url = "https://github.com/explain-labs/explain-engine/blob/main/" + os.path.normpath(os.path.join("docs", path))
                     return f"{mm.group(1)}({url}{'#' + frag if frag else ''})"
                 return mm.group(0)

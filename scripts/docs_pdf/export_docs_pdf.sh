@@ -6,8 +6,11 @@
 #                                                        in the README's order
 #
 # Usage:
-#   scripts/docs_pdf/export_docs_pdf.sh [--out <dir>] [--only clinical|technical]
+#   scripts/docs_pdf/export_docs_pdf.sh [--docs | --out <dir>] [--only clinical|technical]
 #
+#   --docs  update the committed copies, docs/Explain_Clinical_Guide.pdf and
+#           docs/Explain_Engine_Technical_Documentation.pdf (fixed names, so links to them stay
+#           valid; the engine version is printed inside). Commit them with the doc change.
 #   --out   output directory (default: docs-pdf/ in the repository root, gitignored)
 #   --only  build one of the two
 #
@@ -21,11 +24,13 @@ HERE="$ROOT/scripts/docs_pdf"
 DOCS="$ROOT/docs"
 OUT="$ROOT/docs-pdf"
 ONLY=""
+SUFFIX=1
 while [ $# -gt 0 ]; do
   case "$1" in
+    --docs) OUT="$ROOT/docs"; SUFFIX=0; shift ;;
     --out) OUT="${2:?--out needs a directory}"; shift 2 ;;
     --only) ONLY="${2:?--only needs clinical or technical}"; shift 2 ;;
-    -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "export_docs_pdf: unknown argument $1" >&2; exit 1 ;;
   esac
 done
@@ -42,6 +47,7 @@ command -v pandoc >/dev/null || { echo "export_docs_pdf: pandoc not found" >&2; 
 
 SHA="$(git -C "$ROOT" rev-parse --short HEAD)"
 DATE="$(git -C "$ROOT" log -1 --format=%ad --date=short)"
+TAG=""; [ "$SUFFIX" = 1 ] && TAG="_$SHA"
 mkdir -p "$OUT"; OUT="$(cd "$OUT" && pwd)"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 FROM="gfm+attributes-tex_math_dollars-tex_math_gfm"
@@ -57,7 +63,7 @@ if [ "$ONLY" != "technical" ]; then
   python3 "$HERE/merge_docs.py" "$DOCS" "$TMP/clinical.md" CLINICAL_GUIDE.md
   pandoc "$TMP/clinical.md" -f "$FROM" -t html5 -s -H "$HERE/head.html" \
     --metadata title="Explain: a clinical guide to the model" -o "$TMP/clinical.html"
-  to_pdf "$TMP/clinical.html" "$OUT/Explain_Clinical_Guide_$SHA.pdf"
+  to_pdf "$TMP/clinical.html" "$OUT/Explain_Clinical_Guide$TAG.pdf"
 fi
 
 if [ "$ONLY" != "clinical" ]; then
@@ -65,18 +71,17 @@ if [ "$ONLY" != "clinical" ]; then
   while IFS= read -r f; do FILES+=("$f"); done < <(
     grep -o '](\./[A-Za-z_0-9]*\.md' "$DOCS/README.md" | sed 's/](\.\///' | awk '!s[$0]++' | grep -v '^CLINICAL_GUIDE.md$')
   python3 "$HERE/merge_docs.py" "$DOCS" "$TMP/tech_body.md" "${FILES[@]}"
+  # the cover goes in before the body so it precedes pandoc's table of contents
   {
     echo '<div class="cover">'
     echo '<h1>Explain Engine — Technical Documentation</h1>'
     echo '<p>The per-model reference for students and developers: architecture, every model class and helper, the scenario format, testing, and the patient reference sets.</p>'
     echo "<p>Engine version $SHA ($DATE). Source: github.com/explain-labs/explain-engine, docs/.</p>"
     echo '</div>'
-    echo
-    cat "$TMP/tech_body.md"
-  } > "$TMP/tech.md"
-  pandoc "$TMP/tech.md" -f "$FROM" -t html5 -s --toc --toc-depth=1 -H "$HERE/head.html" \
+  } > "$TMP/cover.html"
+  pandoc "$TMP/tech_body.md" -f "$FROM" -t html5 -s --toc --toc-depth=1 -H "$HERE/head.html" -B "$TMP/cover.html" \
     --metadata title="Explain Engine — Technical Documentation" -o "$TMP/tech.html"
-  to_pdf "$TMP/tech.html" "$OUT/Explain_Engine_Technical_Documentation_$SHA.pdf"
+  to_pdf "$TMP/tech.html" "$OUT/Explain_Engine_Technical_Documentation$TAG.pdf"
   ndocs=$(ls "$DOCS"/*.md | wc -l | tr -d ' ')
   # every doc except the clinical guide should be in the technical PDF
   [ "${#FILES[@]}" -eq $((ndocs - 1)) ] || echo "  note: ${#FILES[@]} of $((ndocs - 1)) docs are linked from docs/README.md; the rest are not in the PDF"
