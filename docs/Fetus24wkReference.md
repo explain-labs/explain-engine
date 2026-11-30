@@ -108,8 +108,8 @@ human fetus.
 
 | Variable | Unit | Reference | Range | Grade | Sources | Notes |
 |---|---|---|---|---|---|---|
-| Duct flow PA->Ao, share of the cardiac cycle (`da_rtl`) | % | 100 | 95–100 | B | Rudolph AM; [Mielke G, Benda N](https://doi.org/10.1046/j.1469-0705.2000.00082.x) | [A] Fetal duct: right-to-left (PA -> descending aorta) through the whole cycle. |
-| Foramen flow R->L, share of the cardiac cycle (`fo_rtl`) | % | 100 | 95–100 | B | Rudolph AM | [A] Fetal foramen: right-to-left only. |
+| Duct flow PA->Ao, share of the duct's flow volume (`da_rtl`) | % | 100 | 95–100 | B | Rudolph AM; [Mielke G, Benda N](https://doi.org/10.1046/j.1469-0705.2000.00082.x) | [A] Fetal duct: right-to-left (PA -> descending aorta) through the whole cycle. Measured by volume (revised 2026-11-30; was the share of time steps, which counts the sign chatter of a near-zero flow). |
+| Foramen flow R->L, share of the foramen's flow volume (`fo_rtl`) | % | 100 | 95–100 | B | Rudolph AM | [A] Fetal foramen: right-to-left only; the flap (septum primum) closes against the septum secundum when LA pressure rises, and in the fetal lamb RA pressure stays slightly above LA in all phases (Rudolph ch. 1). Measured by volume, i.e. left-to-right < 5 % of the foramen volume (revised 2026-11-30; the share of time steps counted the sign chatter of the flap resistor near zero gradient). |
 | Aortic isthmus: forward flow through systole (`isthmus_forward`) | - |  |  | B | [Chabaneix J et al](https://doi.org/10.1002/uog.13345) | [A] Reference only (qualitative): isthmic systolic index ~0.2 up to 22-23 wk; the end-systolic reversal from RV dominance appears only from ~28 wk (0 at 30-31 wk). |
 | Duct peak systolic velocity (`pda_v_peak`) | m/s |  |  | - | [Mielke G, Benda N](https://doi.org/10.1046/j.1469-0705.2000.00082.x) | [A] Reference only: Mielke & Benda 2000 has GA tables (not in the abstract); value still to be added. |
 | Ductus arteriosus diameter (anatomy) (`pda_diam`) | mm | 2.45 | 2–2.9 | B | Szpinda M, ductus arteriosus morphometry regression (diameter 0 | [A] Reference only: Szpinda 0.2072 + 0.0935 x 24. In the model the duct size is the lever for PA = Ao. |

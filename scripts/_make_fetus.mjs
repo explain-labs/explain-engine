@@ -69,13 +69,14 @@ const PROFILES = {
       // the fetal RV: walls about as thick as the LV's (Rudolph ch. 8: equal mass and compliance curves at birth, the RV
       // thins only after birth; Pinson 1991). The term base carries a thinned postnatal RV (el_max 0.32, el_k 0.57 x LV).
       RV_EL_RATIO: 0.8,    // agreed 2026-11-30 (equal walls, ~1.5x larger chamber -> lower volume-stiffness, Laplace); RV el_max = x LV el_max (systolic)
-      RV_ELK_RATIO: 0.6,   // agreed 2026-11-30 (as above; sets the RV share by RV filling); RV el_k = x LV el_k (diastolic)
+      RV_ELK_RATIO: 0.52,  // agreed 2026-11-30 (0.6, then 0.52 once the foramen flap was competent: RV share 55.1); RV el_k = x LV el_k (diastolic)
       RV_UVOL_RATIO: 1.64, // RV u_vol = x LV u_vol (the larger fetal RV chamber; tuned to the reference RV ESV)
       DA_DIAM: 3.76,       // start: fetus_25wk 3.9 x Szpinda 2.45/2.54 mm (a lever: PA = Ao is the target)
       DA_LEN: 7.7,         // start: fetus_25wk 7.9 x (24/25)
       FO_DIAM: 3.3, FO_SEPTUM: 1.66, // start: fetus_25wk x (0.65/0.7)^(1/3)
       FO_SVC_FRACTION: 0.0, // only IVC blood crosses the foramen (preferential streaming)
-      FO_LR: 10,           // foramen flap valve: left-to-right resistance x (Shunts.fo_lr_factor; 10 = engine default)
+      FO_LR: 100,          // agreed 2026-11-30: a competent foramen flap (Shunts.fo_lr_factor; engine default 10 left 8.7 % of
+                           // the foramen volume flowing L->R at atrial contraction, 100 leaves ~1 %)
       COR_R: 2.99, BRAIN_R: 0.35, UB_R: 2.34, INT_R: 1.64, LS_R: 1.8, // start: bed resistances x
       CBF_SET: 0.065,      // reference: CBF 100 mL/kg/min x 0.65 kg (L/min)
       // --- placenta (start: fetus_25wk, resistances x0.80 for UV 170 mL/kg/min at MAP 33) ---

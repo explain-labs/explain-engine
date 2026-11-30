@@ -874,7 +874,7 @@
   {
    "key": "da_rtl",
    "group": "shunts",
-   "label": "Duct flow PA->Ao, share of the cardiac cycle",
+   "label": "Duct flow PA->Ao, share of the duct's flow volume",
    "unit": "%",
    "mean": 100,
    "sd": null,
@@ -889,13 +889,13 @@
     "mielke2000"
    ],
    "grade": "B",
-   "model_readout": "time fraction with Pda flow PA->Ao (read-out to add)",
-   "notes": "[A] Fetal duct: right-to-left (PA -> descending aorta) through the whole cycle."
+   "model_readout": "share of |AAR_DA flow| volume going PA->Ao",
+   "notes": "[A] Fetal duct: right-to-left (PA -> descending aorta) through the whole cycle. Measured by volume (revised 2026-11-30; was the share of time steps, which counts the sign chatter of a near-zero flow)."
   },
   {
    "key": "fo_rtl",
    "group": "shunts",
-   "label": "Foramen flow R->L, share of the cardiac cycle",
+   "label": "Foramen flow R->L, share of the foramen's flow volume",
    "unit": "%",
    "mean": 100,
    "sd": null,
@@ -909,8 +909,8 @@
     "rudolph"
    ],
    "grade": "B",
-   "model_readout": "time fraction with Shunts.flow_fo R->L (read-out to add)",
-   "notes": "[A] Fetal foramen: right-to-left only."
+   "model_readout": "share of |LA_RAIVCI + LA_RASVC flow| volume going R->L",
+   "notes": "[A] Fetal foramen: right-to-left only; the flap (septum primum) closes against the septum secundum when LA pressure rises, and in the fetal lamb RA pressure stays slightly above LA in all phases (Rudolph ch. 1). Measured by volume, i.e. left-to-right < 5 % of the foramen volume (revised 2026-11-30; the share of time steps counted the sign chatter of the flap resistor near zero gradient)."
   },
   {
    "key": "isthmus_forward",

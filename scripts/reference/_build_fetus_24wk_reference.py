@@ -126,10 +126,10 @@ v("dv_share", "flows", "Ductus venosus shunt fraction of UV flow", "%", 30, None
   "Reference only: DV shunting is higher at mid-gestation and falls toward 28-32 wk.")
 
 # ---------------- shunts ----------------
-v("da_rtl", "shunts", "Duct flow PA->Ao, share of the cardiac cycle", "%", 100, 95, 100, "A", ["rudolph", "mielke2000"], "B", "time fraction with Pda flow PA->Ao (read-out to add)",
-  "Fetal duct: right-to-left (PA -> descending aorta) through the whole cycle.")
-v("fo_rtl", "shunts", "Foramen flow R->L, share of the cardiac cycle", "%", 100, 95, 100, "A", ["rudolph"], "B", "time fraction with Shunts.flow_fo R->L (read-out to add)",
-  "Fetal foramen: right-to-left only.")
+v("da_rtl", "shunts", "Duct flow PA->Ao, share of the duct's flow volume", "%", 100, 95, 100, "A", ["rudolph", "mielke2000"], "B", "share of |AAR_DA flow| volume going PA->Ao",
+  "Fetal duct: right-to-left (PA -> descending aorta) through the whole cycle. Measured by volume (revised 2026-11-30; was the share of time steps, which counts the sign chatter of a near-zero flow).")
+v("fo_rtl", "shunts", "Foramen flow R->L, share of the foramen's flow volume", "%", 100, 95, 100, "A", ["rudolph"], "B", "share of |LA_RAIVCI + LA_RASVC flow| volume going R->L",
+  "Fetal foramen: right-to-left only; the flap (septum primum) closes against the septum secundum when LA pressure rises, and in the fetal lamb RA pressure stays slightly above LA in all phases (Rudolph ch. 1). Measured by volume, i.e. left-to-right < 5 % of the foramen volume (revised 2026-11-30; the share of time steps counted the sign chatter of the flap resistor near zero gradient).")
 v("isthmus_forward", "shunts", "Aortic isthmus: forward flow through systole", "-", None, None, None, "A", ["chabaneix2014"], "B", REF,
   "Reference only (qualitative): isthmic systolic index ~0.2 up to 22-23 wk; the end-systolic reversal from RV dominance appears only from ~28 wk (0 at 30-31 wk).")
 v("pda_v_peak", "shunts", "Duct peak systolic velocity", "m/s", None, None, None, "A", ["mielke2000"], "-", REF,
