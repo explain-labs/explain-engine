@@ -154,7 +154,7 @@ v("ua_ph", "gases", "Umbilical artery pH", "-", 7.38, 7.34, 7.42, "H", ["siggaar
 v("uv_ua_pco2", "gases", "UA minus UV pCO2", "mmHg", 5, 3, 9, "A", ["siggaard1995"], "B", "derived", "~5 mmHg at every GA (Siggaard-Andersen).")
 v("aa_so2", "gases", "Ascending aorta (pre-ductal) SO2", "%", 72, 64, 80, "D", ["rudolph", "siggaard1995"], "C", "AA so2",
   "UV 89 - ~17 (term UV - AA 15; better streaming at 24 wk with the larger foramen share). Fetal lamb AA 65 at UV 80-85 (Rudolph).")
-v("svc_so2", "gases", "SVC SO2", "%", 48, 38, 58, "D", ["rudolph", "siggaard1995"], "C", "SVC so2", "AA - ~24 (term 20; fetal lamb 25).")
+v("svc_so2", "gases", "SVC SO2", "%", 60, 52, 66, "D", ["rudolph", "siggaard1995", "sun2015"], "C", "SVC so2", "Fick from the agreed targets (revised 2026-11-30; was AA - 24 = 48): head and arms take ~65 % of VO2 5.6 (Sun 2015 brain share) from an SVC flow of ~30 % of CVO 450 (~135 mL/kg/min) at Hb 12.4 -> AA - SVC ~12-14 points. The term/lamb gap of 20-25 cannot coexist with the 24 wk SVC flow share: it would need the whole-fetus VO2 in the upper body.")
 v("ivc_so2", "gases", "Thoracic IVC SO2", "%", 76, 68, 84, "D", ["rudolph"], "C", "IVCI so2", "Mix of umbilical vein (38 % of CVO, 89 %) and lower-body venous return (30 %, ~60 %).")
 v("dao_so2", "gases", "Descending aorta SO2", "%", 70, 62, 80, "D", ["siggaard1995"], "B/C", "AD so2", "= umbilical artery.")
 v("p50", "gases", "Hb-O2 P50 (standard)", "mmHg", 18.5, 17.5, 19.5, "A", ["dehalleux2002"], "B", "Blood.P50_0", "De Halleux 2002: 18.5 +/- 0.8 at 25.1 +/- 1 wk (Hemox, pH 7.4, 37 degC).")

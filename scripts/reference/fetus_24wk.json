@@ -1230,21 +1230,22 @@
    "group": "gases",
    "label": "SVC SO2",
    "unit": "%",
-   "mean": 48,
+   "mean": 60,
    "sd": null,
-   "low": 38,
-   "high": 58,
+   "low": 52,
+   "high": 66,
    "range_type": "range",
    "method": "",
    "age": "24+0 wk in utero",
    "n": null,
    "sources": [
     "rudolph",
-    "siggaard1995"
+    "siggaard1995",
+    "sun2015"
    ],
    "grade": "C",
    "model_readout": "SVC so2",
-   "notes": "[D] AA - ~24 (term 20; fetal lamb 25)."
+   "notes": "[D] Fick from the agreed targets (revised 2026-11-30; was AA - 24 = 48): head and arms take ~65 % of VO2 5.6 (Sun 2015 brain share) from an SVC flow of ~30 % of CVO 450 (~135 mL/kg/min) at Hb 12.4 -> AA - SVC ~12-14 points. The term/lamb gap of 20-25 cannot coexist with the 24 wk SVC flow share: it would need the whole-fetus VO2 in the upper body."
   },
   {
    "key": "ivc_so2",

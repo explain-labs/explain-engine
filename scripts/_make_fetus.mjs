@@ -79,11 +79,11 @@ const PROFILES = {
       CBF_SET: 0.065,      // reference: CBF 100 mL/kg/min x 0.65 kg (L/min)
       // --- placenta (start: fetus_25wk, resistances x0.80 for UV 170 mL/kg/min at MAP 33) ---
       UMB_ART_RES: 1800, PLF_RES: 3990, UMB_VEN_RES: 265,
-      PL_R: 1.0,           // all three placental resistances x (umbilical flow / placental share)
-      DIF_O2: 0.0003,      // agreed 2026-11-30 (sweep: UV pO2 43.5, AA 71, IVC 78); 0.012 left the UV equilibrated with the pool
+      PL_R: 0.8,           // agreed 2026-11-30 (placental share 38 %, UV flow 175); all three placental resistances x (umbilical flow / placental share)
+      DIF_O2: 0.00025,     // agreed 2026-11-30 (with VO2 5.6 + PL_R 0.8: UV pO2 42.8, UA SO2 72); 0.012 left the UV equilibrated with the pool
       DIF_CO2: 0.016,
       // --- metabolism, blood, kidney, environment ---
-      VO2_METABOLISM: 4.65, // start: fetus_25wk 4.98 x 5.6/6.0 (reference VO2 5.6, myocardium in Mob)
+      VO2_METABOLISM: 3.95, // agreed 2026-11-30: whole-fetus VO2 5.62 (reference 5.6; the myocardium is added by Mob)
       BRAIN_VO2_FRAC: 0.65, // start
       RESP_Q: 0.95,         // reference (ovine)
       GLUCOSE: 4.2,         // reference
