@@ -80,7 +80,7 @@ const PROFILES = {
       // --- placenta (start: fetus_25wk, resistances x0.80 for UV 170 mL/kg/min at MAP 33) ---
       UMB_ART_RES: 1800, PLF_RES: 3990, UMB_VEN_RES: 265,
       PL_R: 0.8,           // agreed 2026-11-30 (placental share 38 %, UV flow 175); all three placental resistances x (umbilical flow / placental share)
-      DIF_O2: 0.00025,     // agreed 2026-11-30 (with VO2 5.6 + PL_R 0.8: UV pO2 42.8, UA SO2 72); 0.012 left the UV equilibrated with the pool
+      DIF_O2: 0.0003,      // agreed 2026-11-30 (after the PL_MAT lactate fix: UV pO2 42, UA SO2 72); 0.012 left the UV equilibrated with the pool
       DIF_CO2: 0.016,
       // --- metabolism, blood, kidney, environment ---
       VO2_METABOLISM: 3.95, // agreed 2026-11-30: whole-fetus VO2 5.62 (reference 5.6; the myocardium is added by Mob)
@@ -92,7 +92,8 @@ const PROFILES = {
       REABS_WATER: 0.833, REABS_NACL: 0.90, // start (fetal urine is reference only)
       AMNIOTIC_TEMP: 37.12, // mother 36.97 + 0.15 (amniotic fluid between mother and fetus)
       SETPOINT_TEMP: 37.37, // reference: mother 36.97 + 0.4 (the core rests at the set-point; loss_trim balances)
-      H_FLUID: 60,          // start: heat transfer to the amniotic fluid (W/m2/K); the rest is the auto-seeded trim
+      H_FLUID: 44,          // agreed 2026-11-30: heat transfer to the amniotic fluid (W/m2/K), sized so the auto-seeded trim is ~0
+                            // (at 60 the skin path lost 1.22 W > production 0.89 W and the trim became a hidden heater)
     },
   },
 };
