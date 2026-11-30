@@ -255,6 +255,11 @@ log.push(`metabolism: vo2 ${L.VO2_METABOLISM}, resp_q ${L.RESP_Q}, brain share $
 // amniotic fluid (MODEL LIMITATION: in the fetus ~85 % leaves through the placenta, which carries no heat here)
 Object.assign(M.Thermoregulation, { env_temp: L.AMNIOTIC_TEMP, radiant_temp: null, rel_humidity: 1.0, respiratory_heat_loss: false,
   h_convective: L.H_FLUID, setpoint_temp: L.SETPOINT_TEMP, bat_gain: 0.0, loss_trim_seeded: false, _warmup_counter: 0.0 });
+// the core only resets to the set-point at the init of a fresh build: the term base is a saved state, so its core
+// (~37.0) stayed and the re-seeded trim balanced there (36.99, not 37.37). Start the core and the blood at the set-point.
+M.Thermoregulation.core_temp = L.SETPOINT_TEMP;
+M.Blood.set_perfusion_target(L.SETPOINT_TEMP);
+for (const m of fetalBlood) if (typeof m.temp === "number") m.temp = L.SETPOINT_TEMP;
 log.push(`environment: amniotic ${L.AMNIOTIC_TEMP} degC, h ${L.H_FLUID}, set-point ${L.SETPOINT_TEMP}, no brown fat, no evaporation`);
 // 2g. heart rate, brain
 M.Heart.heart_rate_ref = L.HR_REF;
