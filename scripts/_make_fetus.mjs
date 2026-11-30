@@ -150,6 +150,18 @@ function addPlacentaDiagram(dd) {
   }
 }
 
+// the apnoeic-bradycardia reflex (CR_PO2_HR -> Heart.hr_chemo_factor) is gated on by Respiration.unventilated, which is
+// true in a fetus; its neonatal range (set 60, min 30 mmHg) would read the normal fetal AA pO2 as asphyxia. Re-range it to
+// the fetal resting AA pO2: set = resting (no effect at rest), min = set / 2 (full bradycardia at half the resting pO2)
+function anchorFetalBradycardia(ctx, tag) {
+  const { M, log } = ctx;
+  const cr = M.CR_PO2_HR;
+  const { po2 } = RA.avgOver(ctx, 10, () => ({ po2: M[cr.input_model][cr.input_prop] }));
+  const b = `${cr.min_value}/${cr.set_value}`;
+  cr.set_value = po2; cr.min_value = po2 / 2;
+  log.push(`CR_PO2_HR (${tag}): min/set ${b} -> ${cr.min_value.toFixed(2)}/${cr.set_value.toFixed(2)} mmHg (resting AA pO2)`);
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 const dir = new URL("../model_definitions/", import.meta.url);
 const j = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8"));
@@ -247,6 +259,8 @@ const holdMap = () => {
   const gap = Number.isFinite(mm?.abp_pre_pres_mean_int) && Number.isFinite(mm?.abp_pre_pres_mean) ? mm.abp_pre_pres_mean_int - mm.abp_pre_pres_mean : 0;
   M.BR_MAP.set_value = L.MAP + gap;
 };
+eng.calc(30);
+anchorFetalBradycardia(ctx, "before settle");
 RA.reseedInterstitium(ctx);
 for (let t = 0; t < SETTLE; t += 60) { holdMap(); eng.calc(Math.min(60, SETTLE - t)); }
 const pre = RA.avgOver(ctx, 10, () => ({ hr: M.Monitor.heart_rate, map: M.AA.pres, efhr: M.EF_HR.effector, efsvr: M.EF_SVR.effector, efh: M.EF_HEART.effector, ar: M.Brain.autoreg_factor ?? NaN }));
@@ -263,6 +277,7 @@ RA.reanchorMaintenance(ctx); // intake = resting urine: stands in for the placen
 RA.reanchorBaroreflex(ctx);
 eng.calc(60);
 RA.reanchorChemoreflex(ctx);
+anchorFetalBradycardia(ctx, "at rest");
 RA.reanchorBrain(ctx);
 RA.relearnHeartFunction(ctx);
 eng.calc(FINAL);
