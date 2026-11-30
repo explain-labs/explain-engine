@@ -77,7 +77,8 @@ const PROFILES = {
       FO_SVC_FRACTION: 0.0, // only IVC blood crosses the foramen (preferential streaming)
       FO_LR: 100,          // agreed 2026-11-30: a competent foramen flap (Shunts.fo_lr_factor; engine default 10 left 8.7 % of
                            // the foramen volume flowing L->R at atrial contraction, 100 leaves ~1 %)
-      COR_R: 2.99, BRAIN_R: 0.35, UB_R: 2.34, INT_R: 1.64, LS_R: 1.8, // start: bed resistances x
+      COR_R: 2.99, BRAIN_R: 0.20, UB_R: 2.34, INT_R: 1.64, LS_R: 1.8, // start: bed resistances x
+      // BRAIN_R 0.35 -> 0.20 (2026-12-01): at 0.35 the brain autoregulation rested at 0.22 (floor 0.15, almost no dilation reserve); 0.20 rests ~0.9 after reload, CBF unchanged
       CBF_SET: 0.065,      // reference: CBF 100 mL/kg/min x 0.65 kg (L/min)
       // --- placenta (start: fetus_25wk, resistances x0.80 for UV 170 mL/kg/min at MAP 33) ---
       UMB_ART_RES: 1800, PLF_RES: 3990, UMB_VEN_RES: 265,
