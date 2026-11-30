@@ -60,7 +60,9 @@ const PROFILES = {
       FETAL_PVR: 9.5,      // start: raw r_for/r_back x on the pulmonary vessels (fluid-filled, unexpanded lungs)
       PVR: 3.0,            // start: pulmonary resistances x (scaling layer) on top
       CONT_LEFT: 1.0, CONT_RIGHT: 1.2, RELAX: 1.12, // start
-      HEART_EL_MAX: 4.86, HEART_EL_MIN: 2.5,       // start: heart chambers el_max / el_min x (scaling layer)
+      HEART_EL_MAX: 4.86,  // start: heart chambers el_max x (scaling layer)
+      HEART_DIAST: 1.0,    // heart chambers diastolic curve x: el_min AND el_k scaling layers (el_min is 0 in every chamber of
+                           // the term base, so the diastolic curve is el_k alone; the old HEART_EL_MIN lever multiplied zero)
       ART_EL: 7.14,        // start: large arteries el_base x (implicit aorta)
       VEN_UVOL: 0.85,      // start: VLB/VUB unstressed volume x
       RV_EL_MIN: 0.8,      // start: raw RV el_min x
@@ -184,7 +186,7 @@ const scaleLayer = (names, p, f) => { for (const n of names) if (M[n]) M[n][p] =
 scaleLayer(sc.blood_systemic.resistance, "r_factor_scaling_ps", L.SVR);
 for (const n of ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"]) if (M[n]) { M[n].r_for *= L.FETAL_PVR; M[n].r_back *= L.FETAL_PVR; }
 scaleLayer(sc.blood_pulmonary.resistance, "r_factor_scaling_ps", L.PVR);
-for (const n of ["LA", "LV", "RAIVCI", "RASVC", "RV"]) { M[n].el_max_factor_scaling_ps = L.HEART_EL_MAX; M[n].el_min_factor_scaling_ps = L.HEART_EL_MIN; }
+for (const n of ["LA", "LV", "RAIVCI", "RASVC", "RV"]) { M[n].el_max_factor_scaling_ps = L.HEART_EL_MAX; M[n].el_min_factor_scaling_ps = L.HEART_DIAST; M[n].el_k_factor_scaling_ps = L.HEART_DIAST; }
 if (L.ART_EL !== 1) {
   enableImplicitAorta(model);
   for (const n of ["AA", "AAR", "AD", "RLB", "RUB", "INT_ART", "KID_ART", "LS_ART", "BR_ART"]) if (M[n]) M[n].el_base_factor_scaling_ps = L.ART_EL;
@@ -197,7 +199,7 @@ for (const n of ["VLB", "VUB"]) if (M[n]) M[n].u_vol *= L.VEN_UVOL;
 const bed = (names, f) => { for (const n of names) if (M[n]) { M[n].r_for *= f; M[n].r_back *= f; } };
 bed(["BR_ART", "BR_CAP", "BR_VEN"], L.BRAIN_R); bed(["INT_ART", "INT_CAP", "INT_VEN"], L.INT_R); bed(["LS_ART", "LS_CAP", "LS_VEN"], L.LS_R);
 bed(["RUB"], L.UB_R); bed(["AA_COR"], L.COR_R);
-log.push(`circulation: SVR x${L.SVR}, PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} el_min x${L.HEART_EL_MIN}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_min x${L.RV_EL_MIN}, u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
+log.push(`circulation: SVR x${L.SVR}, PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} diastolic (el_min, el_k) x${L.HEART_DIAST}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_min x${L.RV_EL_MIN}, u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
 log.push(`beds: brain x${L.BRAIN_R}, upper body x${L.UB_R}, gut x${L.INT_R}, liver/spleen x${L.LS_R}, coronary x${L.COR_R}`);
 
 // 2. the fetal transform
