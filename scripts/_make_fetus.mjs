@@ -75,6 +75,7 @@ const PROFILES = {
       DA_LEN: 7.7,         // start: fetus_25wk 7.9 x (24/25)
       FO_DIAM: 3.3, FO_SEPTUM: 1.66, // start: fetus_25wk x (0.65/0.7)^(1/3)
       FO_SVC_FRACTION: 0.0, // only IVC blood crosses the foramen (preferential streaming)
+      FO_LR: 10,           // foramen flap valve: left-to-right resistance x (Shunts.fo_lr_factor; 10 = engine default)
       COR_R: 2.99, BRAIN_R: 0.35, UB_R: 2.34, INT_R: 1.64, LS_R: 1.8, // start: bed resistances x
       CBF_SET: 0.065,      // reference: CBF 100 mL/kg/min x 0.65 kg (L/min)
       // --- placenta (start: fetus_25wk, resistances x0.80 for UV 170 mL/kg/min at MAP 33) ---
@@ -226,7 +227,7 @@ log.push(`placenta: PL_* volumes x${plF.toFixed(3)} (${(plNow * 1000).toFixed(1)
 // 2b. shunts: the duct wide open and unconstricted (both ends the same diameter), the foramen, the split right atrium
 Object.assign(M.Pda, { diameter_ao_max: L.DA_DIAM, diameter_pa_max: L.DA_DIAM, diameter_relative: 1.0, length: L.DA_LEN });
 M.AAR_DA.no_flow = false;
-Object.assign(M.Shunts, { diameter_fo: L.FO_DIAM, atrial_septal_width: L.FO_SEPTUM, fo_svc_fraction: L.FO_SVC_FRACTION, ips_res: 1e8 });
+Object.assign(M.Shunts, { fo_lr_factor: L.FO_LR, diameter_fo: L.FO_DIAM, atrial_septal_width: L.FO_SEPTUM, fo_svc_fraction: L.FO_SVC_FRACTION, ips_res: 1e8 });
 Object.assign(M.RAIVCI_RASVC, { no_flow: true, no_back_flow: true, mix_flow: 0 });
 log.push(`shunts: duct ${L.DA_DIAM} mm x ${L.DA_LEN} mm wide open; foramen ${L.FO_DIAM} mm (septum ${L.FO_SEPTUM}, SVC share ${L.FO_SVC_FRACTION}); intrapulmonary shunts closed; right atrium split`);
 // 2c. inert, fluid-filled lungs: no breathing, no alveolar exchange
