@@ -60,14 +60,17 @@ const PROFILES = {
       R_BODY_PL: 1.0,      // body AND placenta resistances x together (raises pressure, keeps the body/placenta split)
       FETAL_PVR: 9.5,      // start: raw r_for/r_back x on the pulmonary vessels (fluid-filled, unexpanded lungs)
       PVR: 3.0,            // start: pulmonary resistances x (scaling layer) on top
-      CONT_LEFT: 1.0, CONT_RIGHT: 1.2, RELAX: 1.12, // start
+      CONT_LEFT: 1.0, CONT_RIGHT: 1.0, RELAX: 1.12, // no RV boost: the fetal RV gets fetal walls instead (RV_EL_RATIO)
       HEART_EL_MAX: 4.86,  // start: heart chambers el_max x (scaling layer)
       HEART_DIAST: 4.0,    // agreed 2026-11-30 (sweep 1-6: CVO 482, EDV 2.0/3.1, CVP 1.8); heart chambers diastolic curve x: el_min AND el_k scaling layers (el_min is 0 in every chamber of
                            // the term base, so the diastolic curve is el_k alone; the old HEART_EL_MIN lever multiplied zero)
       ART_EL: 7.14,        // start: large arteries el_base x (implicit aorta)
       VEN_UVOL: 0.85,      // start: VLB/VUB unstressed volume x
-      RV_EL_MIN: 0.8,      // start: raw RV el_min x
-      RV_UVOL_RATIO: 1.64, // start: RV u_vol = x LV u_vol
+      // the fetal RV: walls about as thick as the LV's (Rudolph ch. 8: equal mass and compliance curves at birth, the RV
+      // thins only after birth; Pinson 1991). The term base carries a thinned postnatal RV (el_max 0.32, el_k 0.57 x LV).
+      RV_EL_RATIO: 1.0,    // RV el_max = x LV el_max (systolic)
+      RV_ELK_RATIO: 1.0,   // RV el_k = x LV el_k (diastolic)
+      RV_UVOL_RATIO: 1.64, // RV u_vol = x LV u_vol (the larger fetal RV chamber; tuned to the reference RV ESV)
       DA_DIAM: 3.76,       // start: fetus_25wk 3.9 x Szpinda 2.45/2.54 mm (a lever: PA = Ao is the target)
       DA_LEN: 7.7,         // start: fetus_25wk 7.9 x (24/25)
       FO_DIAM: 3.3, FO_SEPTUM: 1.66, // start: fetus_25wk x (0.65/0.7)^(1/3)
@@ -195,12 +198,12 @@ if (L.ART_EL !== 1) {
 M.Heart.cont_factor_left = L.CONT_LEFT; M.Heart.cont_factor_right = L.CONT_RIGHT;
 M.Heart.relax_factor_left = L.RELAX; M.Heart.relax_factor_right = L.RELAX;
 M.RV.u_vol = M.LV.u_vol * L.RV_UVOL_RATIO;
-M.RV.el_min *= L.RV_EL_MIN;
+M.RV.el_max = M.LV.el_max * L.RV_EL_RATIO; M.RV.el_k = M.LV.el_k * L.RV_ELK_RATIO;
 for (const n of ["VLB", "VUB"]) if (M[n]) M[n].u_vol *= L.VEN_UVOL;
 const bed = (names, f) => { for (const n of names) if (M[n]) { M[n].r_for *= f; M[n].r_back *= f; } };
 bed(["BR_ART", "BR_CAP", "BR_VEN"], L.BRAIN_R); bed(["INT_ART", "INT_CAP", "INT_VEN"], L.INT_R); bed(["LS_ART", "LS_CAP", "LS_VEN"], L.LS_R);
 bed(["RUB"], L.UB_R); bed(["AA_COR"], L.COR_R);
-log.push(`circulation: SVR x${L.SVR} (body+placenta x${L.R_BODY_PL}), PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} diastolic (el_min, el_k) x${L.HEART_DIAST}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_min x${L.RV_EL_MIN}, u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
+log.push(`circulation: SVR x${L.SVR} (body+placenta x${L.R_BODY_PL}), PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} diastolic (el_min, el_k) x${L.HEART_DIAST}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_max ${L.RV_EL_RATIO} / el_k ${L.RV_ELK_RATIO} / u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
 log.push(`beds: brain x${L.BRAIN_R}, upper body x${L.UB_R}, gut x${L.INT_R}, liver/spleen x${L.LS_R}, coronary x${L.COR_R}`);
 
 // 2. the fetal transform
