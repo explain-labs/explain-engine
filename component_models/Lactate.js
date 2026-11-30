@@ -92,7 +92,9 @@ export class Lactate extends BaseModelClass {
       this._blood_components = [];
       for (const name in this._model_engine.models) {
         const m = this._model_engine.models[name];
-        if (m && m.solutes && m.solutes.lact !== undefined && m.blood_pool !== false) this._blood_components.push(m);
+        // a fixed_composition compartment (the maternal pool PL_MAT) is an infinite reservoir: it keeps its
+        // composition, so the clearance must not pull it toward this patient's baseline (as Blood and Drugs)
+        if (m && m.solutes && m.solutes.lact !== undefined && m.blood_pool !== false && !m.fixed_composition) this._blood_components.push(m);
       }
     }
   }
