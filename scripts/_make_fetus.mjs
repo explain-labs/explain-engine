@@ -79,7 +79,9 @@ const PROFILES = {
       CBF_SET: 0.065,      // reference: CBF 100 mL/kg/min x 0.65 kg (L/min)
       // --- placenta (start: fetus_25wk, resistances x0.80 for UV 170 mL/kg/min at MAP 33) ---
       UMB_ART_RES: 1800, PLF_RES: 3990, UMB_VEN_RES: 265,
-      DIF_O2: 0.012, DIF_CO2: 0.016,
+      PL_R: 1.0,           // all three placental resistances x (umbilical flow / placental share)
+      DIF_O2: 0.0003,      // agreed 2026-11-30 (sweep: UV pO2 43.5, AA 71, IVC 78); 0.012 left the UV equilibrated with the pool
+      DIF_CO2: 0.016,
       // --- metabolism, blood, kidney, environment ---
       VO2_METABOLISM: 4.65, // start: fetus_25wk 4.98 x 5.6/6.0 (reference VO2 5.6, myocardium in Mob)
       BRAIN_VO2_FRAC: 0.65, // start
@@ -213,7 +215,7 @@ const plNow = PL_FETAL.reduce((s, n) => s + M[n].vol, 0);
 const plF = (L.PL_BV * L.WEIGHT / 1000) / plNow;
 for (const n of PL_FETAL) { M[n].vol *= plF; M[n].u_vol *= plF; }
 const PL = M.Placenta;
-Object.assign(PL, { placenta_running: true, umb_clamped: false, umb_art_res: L.UMB_ART_RES * L.R_BODY_PL, umb_ven_res: L.UMB_VEN_RES * L.R_BODY_PL, plf_res: L.PLF_RES * L.R_BODY_PL,
+Object.assign(PL, { placenta_running: true, umb_clamped: false, umb_art_res: L.UMB_ART_RES * L.R_BODY_PL * L.PL_R, umb_ven_res: L.UMB_VEN_RES * L.R_BODY_PL * L.PL_R, plf_res: L.PLF_RES * L.R_BODY_PL * L.PL_R,
   dif_o2: L.DIF_O2, dif_co2: L.DIF_CO2, mat_to2: P.maternal.to2, mat_tco2: P.maternal.tco2 });
 // the maternal pool: the mother's blood (her Hb, P50, plasma chemistry, temperature)
 const MAT = M.PL_MAT;
