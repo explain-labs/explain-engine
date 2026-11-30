@@ -57,6 +57,7 @@ const PROFILES = {
       PL_BV: 36,           // reference: placental blood 30 % of 120 mL/kg = 36 mL/kg (sets the PL_* volumes)
       // --- circulation (start: fetus_25wk final profile) ---
       SVR: 2.0,            // start: systemic resistances x (ModelScaler scaling layer)
+      R_BODY_PL: 1.0,      // body AND placenta resistances x together (raises pressure, keeps the body/placenta split)
       FETAL_PVR: 9.5,      // start: raw r_for/r_back x on the pulmonary vessels (fluid-filled, unexpanded lungs)
       PVR: 3.0,            // start: pulmonary resistances x (scaling layer) on top
       CONT_LEFT: 1.0, CONT_RIGHT: 1.2, RELAX: 1.12, // start
@@ -183,7 +184,7 @@ eng.scale("weight_scale", L.WEIGHT);
 log.push(`size: ${TERM_W} -> ${L.WEIGHT} kg (volume groups x${(L.WEIGHT / TERM_W).toFixed(4)})`);
 const sc = model.scaler_config;
 const scaleLayer = (names, p, f) => { for (const n of names) if (M[n]) M[n][p] = f; };
-scaleLayer(sc.blood_systemic.resistance, "r_factor_scaling_ps", L.SVR);
+scaleLayer(sc.blood_systemic.resistance, "r_factor_scaling_ps", L.SVR * L.R_BODY_PL);
 for (const n of ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"]) if (M[n]) { M[n].r_for *= L.FETAL_PVR; M[n].r_back *= L.FETAL_PVR; }
 scaleLayer(sc.blood_pulmonary.resistance, "r_factor_scaling_ps", L.PVR);
 for (const n of ["LA", "LV", "RAIVCI", "RASVC", "RV"]) { M[n].el_max_factor_scaling_ps = L.HEART_EL_MAX; M[n].el_min_factor_scaling_ps = L.HEART_DIAST; M[n].el_k_factor_scaling_ps = L.HEART_DIAST; }
@@ -199,7 +200,7 @@ for (const n of ["VLB", "VUB"]) if (M[n]) M[n].u_vol *= L.VEN_UVOL;
 const bed = (names, f) => { for (const n of names) if (M[n]) { M[n].r_for *= f; M[n].r_back *= f; } };
 bed(["BR_ART", "BR_CAP", "BR_VEN"], L.BRAIN_R); bed(["INT_ART", "INT_CAP", "INT_VEN"], L.INT_R); bed(["LS_ART", "LS_CAP", "LS_VEN"], L.LS_R);
 bed(["RUB"], L.UB_R); bed(["AA_COR"], L.COR_R);
-log.push(`circulation: SVR x${L.SVR}, PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} diastolic (el_min, el_k) x${L.HEART_DIAST}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_min x${L.RV_EL_MIN}, u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
+log.push(`circulation: SVR x${L.SVR} (body+placenta x${L.R_BODY_PL}), PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} diastolic (el_min, el_k) x${L.HEART_DIAST}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_min x${L.RV_EL_MIN}, u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
 log.push(`beds: brain x${L.BRAIN_R}, upper body x${L.UB_R}, gut x${L.INT_R}, liver/spleen x${L.LS_R}, coronary x${L.COR_R}`);
 
 // 2. the fetal transform
@@ -209,7 +210,7 @@ const plNow = PL_FETAL.reduce((s, n) => s + M[n].vol, 0);
 const plF = (L.PL_BV * L.WEIGHT / 1000) / plNow;
 for (const n of PL_FETAL) { M[n].vol *= plF; M[n].u_vol *= plF; }
 const PL = M.Placenta;
-Object.assign(PL, { placenta_running: true, umb_clamped: false, umb_art_res: L.UMB_ART_RES, umb_ven_res: L.UMB_VEN_RES, plf_res: L.PLF_RES,
+Object.assign(PL, { placenta_running: true, umb_clamped: false, umb_art_res: L.UMB_ART_RES * L.R_BODY_PL, umb_ven_res: L.UMB_VEN_RES * L.R_BODY_PL, plf_res: L.PLF_RES * L.R_BODY_PL,
   dif_o2: L.DIF_O2, dif_co2: L.DIF_CO2, mat_to2: P.maternal.to2, mat_tco2: P.maternal.tco2 });
 // the maternal pool: the mother's blood (her Hb, P50, plasma chemistry, temperature)
 const MAT = M.PL_MAT;
@@ -271,6 +272,14 @@ RA.reanchorBrain(ctx);
 RA.reanchorHormonesGlucose(ctx);
 RA.reanchorKidney(ctx);
 anchorFetalBradycardia(ctx, "before settle");
+// the baroreflex keeps the neonatal shape scaled to the fetal pressure: min 25 / set 60.6 / max 100 is nearly symmetric
+// (35 below, 39 above); left at 25/100 around a fetal set of ~36 the low side is ~6x steeper than the high side, so the
+// pulsatile input reads "too low" at the target mean and the re-anchor folds a standing HR/tone push into the base
+{
+  const B = M.BR_MAP, f = L.MAP / B.set_value, b = `${B.min_value}/${B.set_value}/${B.max_value}`;
+  B.min_value *= f; B.max_value *= f; B.set_value = L.MAP;
+  log.push(`BR_MAP min/set/max ${b} -> ${B.min_value.toFixed(1)}/${B.set_value.toFixed(1)}/${B.max_value.toFixed(1)} (neonatal shape x${f.toFixed(3)})`);
+}
 RA.reseedInterstitium(ctx);
 for (let t = 0; t < SETTLE; t += 60) { holdMap(); eng.calc(Math.min(60, SETTLE - t)); }
 const pre = RA.avgOver(ctx, 10, () => ({ hr: M.Monitor.heart_rate, map: M.AA.pres, efhr: M.EF_HR.effector, efsvr: M.EF_SVR.effector, efh: M.EF_HEART.effector, ar: M.Brain.autoreg_factor ?? NaN }));
