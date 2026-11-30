@@ -57,9 +57,9 @@ const PROFILES = {
       PL_BV: 36,           // reference: placental blood 30 % of 120 mL/kg = 36 mL/kg (sets the PL_* volumes)
       // --- circulation (start: fetus_25wk final profile) ---
       SVR: 2.0,            // start: systemic resistances x (ModelScaler scaling layer)
-      R_BODY_PL: 1.0,      // body AND placenta resistances x together (raises pressure, keeps the body/placenta split)
+      R_BODY_PL: 1.4,      // agreed 2026-11-30; body AND placenta resistances x together (raises pressure, keeps the body/placenta split)
       FETAL_PVR: 9.5,      // start: raw r_for/r_back x on the pulmonary vessels (fluid-filled, unexpanded lungs)
-      PVR: 3.0,            // start: pulmonary resistances x (scaling layer) on top
+      PVR: 4.2,            // agreed 2026-11-30 (3.0 x 1.4 with R_BODY_PL): pulmonary resistances x (scaling layer) on top
       CONT_LEFT: 1.0, CONT_RIGHT: 1.0, RELAX: 1.12, // no RV boost: the fetal RV gets fetal walls instead (RV_EL_RATIO)
       HEART_EL_MAX: 4.86,  // start: heart chambers el_max x (scaling layer)
       HEART_DIAST: 4.0,    // agreed 2026-11-30 (sweep 1-6: CVO 482, EDV 2.0/3.1, CVP 1.8); heart chambers diastolic curve x: el_min AND el_k scaling layers (el_min is 0 in every chamber of
@@ -68,8 +68,8 @@ const PROFILES = {
       VEN_UVOL: 0.85,      // start: VLB/VUB unstressed volume x
       // the fetal RV: walls about as thick as the LV's (Rudolph ch. 8: equal mass and compliance curves at birth, the RV
       // thins only after birth; Pinson 1991). The term base carries a thinned postnatal RV (el_max 0.32, el_k 0.57 x LV).
-      RV_EL_RATIO: 1.0,    // RV el_max = x LV el_max (systolic)
-      RV_ELK_RATIO: 1.0,   // RV el_k = x LV el_k (diastolic)
+      RV_EL_RATIO: 0.8,    // agreed 2026-11-30 (equal walls, ~1.5x larger chamber -> lower volume-stiffness, Laplace); RV el_max = x LV el_max (systolic)
+      RV_ELK_RATIO: 0.6,   // agreed 2026-11-30 (as above; sets the RV share by RV filling); RV el_k = x LV el_k (diastolic)
       RV_UVOL_RATIO: 1.64, // RV u_vol = x LV u_vol (the larger fetal RV chamber; tuned to the reference RV ESV)
       DA_DIAM: 3.76,       // start: fetus_25wk 3.9 x Szpinda 2.45/2.54 mm (a lever: PA = Ao is the target)
       DA_LEN: 7.7,         // start: fetus_25wk 7.9 x (24/25)
