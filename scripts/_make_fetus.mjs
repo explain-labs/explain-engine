@@ -262,6 +262,14 @@ const holdMap = () => {
   M.BR_MAP.set_value = L.MAP + gap;
 };
 eng.calc(30);
+// the term set-points read the normal fetus as sick: Hormones volume_setpoint 0.30 L (term blood volume) vs ~0.05 L ->
+// catecholamines (hr_cat_factor 1.6, HR ~205); CR_PO2 set 72 vs AA ~34 mmHg; brain o2_ref 9.6 vs ~6.2 mmol/L (autoreg at
+// its floor); kidney myogenic set 41 vs ~31 mmHg. Settled under that drive, the baroreflex re-anchor then caught the
+// pressure after the drive was removed (~30, not 33). Anchor them at the fetal state before the settle.
+RA.reanchorChemoreflex(ctx);
+RA.reanchorBrain(ctx);
+RA.reanchorHormonesGlucose(ctx);
+RA.reanchorKidney(ctx);
 anchorFetalBradycardia(ctx, "before settle");
 RA.reseedInterstitium(ctx);
 for (let t = 0; t < SETTLE; t += 60) { holdMap(); eng.calc(Math.min(60, SETTLE - t)); }
