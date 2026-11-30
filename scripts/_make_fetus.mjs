@@ -61,7 +61,7 @@ const PROFILES = {
       PVR: 3.0,            // start: pulmonary resistances x (scaling layer) on top
       CONT_LEFT: 1.0, CONT_RIGHT: 1.2, RELAX: 1.12, // start
       HEART_EL_MAX: 4.86,  // start: heart chambers el_max x (scaling layer)
-      HEART_DIAST: 1.0,    // heart chambers diastolic curve x: el_min AND el_k scaling layers (el_min is 0 in every chamber of
+      HEART_DIAST: 4.0,    // agreed 2026-11-30 (sweep 1-6: CVO 482, EDV 2.0/3.1, CVP 1.8); heart chambers diastolic curve x: el_min AND el_k scaling layers (el_min is 0 in every chamber of
                            // the term base, so the diastolic curve is el_k alone; the old HEART_EL_MIN lever multiplied zero)
       ART_EL: 7.14,        // start: large arteries el_base x (implicit aorta)
       VEN_UVOL: 0.85,      // start: VLB/VUB unstressed volume x
