@@ -6,13 +6,13 @@ message: "If you use this software, please cite it as below."
 title: "Explain: a whole-body physiological simulation engine"
 abstract: >-
   Explain is a framework-agnostic, dependency-free physiological simulation
-  engine modelling whole-body neonatal and adult cardiorespiratory physiology
-  (heart, circulation, respiration, blood gases, metabolism, and a library of
-  calibrated patient scenarios). It runs inside a Web Worker and is driven
-  through a small message-based API.
+  engine modelling whole-body fetal, neonatal and adult cardiorespiratory
+  physiology, including pregnancy (heart, circulation, placenta, respiration,
+  blood gases, metabolism, and a library of calibrated patient scenarios).
+  It runs inside a Web Worker and is driven through a small message-based API.
 type: software
-version: "0.2.0"
-date-released: "2026-10-14"
+version: "0.3.0"
+date-released: "2026-12-01"
 authors:
   - given-names: Tim
     family-names: Antonius
@@ -24,5 +24,7 @@ keywords:
   - physiology
   - simulation
   - neonatology
+  - fetal physiology
+  - pregnancy
   - cardiorespiratory modelling
 doi: "10.5281/zenodo.21389096"  # concept (all-versions) DOI; resolves to the latest version
