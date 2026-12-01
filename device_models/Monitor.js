@@ -86,6 +86,7 @@ export class Monitor extends BaseModelClass {
     this._beats_counter = 0; // counts the number of beats since the last flow read-out
     this._beats_time = 0.0; // counts the time since the last flow read-out
     this._qrs_interval_counter = 0.0; // time since the previous beat (beat-to-beat interval); reset on each beat
+    this._hr_seen_beat = false; // a beat has been seen since the start: the first beat after a load has no previous beat
   }
 
   init_model(args = {}) {
@@ -213,8 +214,12 @@ export class Monitor extends BaseModelClass {
       const interval = this._qrs_interval_counter;
       this._qrs_interval_counter = 0.0;
       this._asystole_counter = 0.0;
-      // the interval that ends an asystole is not a beat-to-beat interval (cf. the RR window)
-      if (interval > 0.0 && interval <= this.asystole_time) {
+      // the interval that ends an asystole is not a beat-to-beat interval (cf. the RR window), nor is the
+      // first one after a load: it runs from the load, not from a beat (a saved scenario stores no beat
+      // history, and its first beat comes ~0.1 s in, which read as ~590 bpm for 12 beats)
+      const first = !this._hr_seen_beat;
+      this._hr_seen_beat = true;
+      if (!first && interval > 0.0 && interval <= this.asystole_time) {
         const btb_hr = 60.0 / interval;
         this._hr_list.push(btb_hr);
         this._hr_sum += btb_hr;
@@ -222,7 +227,8 @@ export class Monitor extends BaseModelClass {
       while (this._hr_list.length > this.hr_avg_beats) {
         this._hr_sum -= this._hr_list.shift();
       }
-      this.heart_rate = this._hr_list.length > 0 ? this._hr_sum / this._hr_list.length : 0.0;
+      // until the first beat-to-beat interval, keep the scenario's stored heart_rate (0 after an asystole)
+      if (this._hr_list.length > 0) this.heart_rate = this._hr_sum / this._hr_list.length;
 
       this._latch_minmax();
     }
