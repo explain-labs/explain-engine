@@ -105,6 +105,9 @@ const PROFILES = {
       ONCOTIC: 14.0,        // plasma oncotic pressure at the reference albumin (mmHg); term cord ~19-21 (Hauch 1995), rises with GA
                             // (Ekblad 1985, Loeb 1983); 24 wk extrapolated (grade C)
       GFR_KG: 1.2,          // target GFR (mL/min/kg), fetal sheep 1.1-1.6 (Robillard 1977, Hill & Lumbers 1988); kf is fitted to it
+      P_BOWMAN: 5.0,        // agreed 2026-12-01: Bowman's capsule pressure (mmHg; term 8). Model assumption (grade C, no fetal
+                            // measurement): with the saved heart the glomerular pressure is ~23.6, which against 8 + 14 left an NFP of
+                            // 1.3 mmHg (kf fitted to 7.7e-6, GFR -75 % per mmHg); 5 restores a working filtration margin
       AMNIOTIC_TEMP: 37.12, // mother 36.97 + 0.15 (amniotic fluid between mother and fetus)
       SETPOINT_TEMP: 37.37, // reference: mother 36.97 + 0.4 (the core rests at the set-point; loss_trim balances)
       H_FLUID: 44,          // agreed 2026-11-30: heat transfer to the amniotic fluid (W/m2/K), sized so the auto-seeded trim is ~0
@@ -266,8 +269,8 @@ const fr = M.Metabolism.metabolic_active_models, brOld = fr.BR_CAP;
 for (const n of Object.keys(fr)) fr[n] = n === "BR_CAP" ? L.BRAIN_VO2_FRAC : fr[n] * (1 - L.BRAIN_VO2_FRAC) / (1 - brOld);
 const K = M.Kidneys;
 K.reabsorption_fraction = L.REABS_WATER; K.reabsorption_fractions.na = L.REABS_NACL; K.reabsorption_fractions.cl = L.REABS_NACL;
-K.oncotic_base = L.ONCOTIC;
-log.push(`metabolism: vo2 ${L.VO2_METABOLISM}, resp_q ${L.RESP_Q}, brain share ${L.BRAIN_VO2_FRAC}; kidney water ${L.REABS_WATER}, NaCl ${L.REABS_NACL}`);
+K.oncotic_base = L.ONCOTIC; K.p_bowman = L.P_BOWMAN;
+log.push(`metabolism: vo2 ${L.VO2_METABOLISM}, resp_q ${L.RESP_Q}, brain share ${L.BRAIN_VO2_FRAC}; kidney water ${L.REABS_WATER}, NaCl ${L.REABS_NACL}, oncotic ${L.ONCOTIC}, Bowman ${L.P_BOWMAN}`);
 // 2f. amniotic environment: no evaporation, no respiratory loss, no brown fat; heat leaves through the skin into the
 // amniotic fluid (MODEL LIMITATION: in the fetus ~85 % leaves through the placenta, which carries no heat here)
 Object.assign(M.Thermoregulation, { env_temp: L.AMNIOTIC_TEMP, radiant_temp: null, rel_humidity: 1.0, respiratory_heat_loss: false,
