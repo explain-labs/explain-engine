@@ -282,6 +282,13 @@ log.push(`environment: amniotic ${L.AMNIOTIC_TEMP} degC, h ${L.H_FLUID}, set-poi
 M.Heart.heart_rate_ref = L.HR_REF;
 M.Brain.cbf_setpoint = L.CBF_SET;
 model.weight = L.WEIGHT; model.height = L.HEIGHT; model.gestational_age = Number(GA); model.age = 0;
+// the interstitium keeps the volume it was seeded with (isf_volume_per_kg x the term weight: 1.276 L = 1963 mL/kg for
+// 0.65 kg); the weight scaling never touches it. Re-seed it at the fetal weight (concentrations kept).
+{
+  const I = M.Interstitium, b = I.isf_volume;
+  I.isf_volume = I.isf_volume_per_kg * L.WEIGHT; I.isf_volume_rest = I.isf_volume;
+  log.push(`Interstitium isf_volume ${(b * 1000).toFixed(0)} -> ${(I.isf_volume * 1000).toFixed(0)} mL (${I.isf_volume_per_kg} L/kg x ${L.WEIGHT} kg)`);
+}
 
 // kidney: fit the filtration coefficient so GFR = L.GFR_KG at the current state (kf has no scaling layer use: bake it)
 function fitKf(tag) {
