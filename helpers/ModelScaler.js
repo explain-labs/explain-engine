@@ -287,13 +287,25 @@ export default class ModelScaler {
 
     this._bake(all, "u_vol", "u_vol_factor_scaling_ps");
     this._bake(all, "el_base", "el_base_factor_scaling_ps");
-    // a HeartChamber's el_k is scaled by its diastolic modulation, which contains the el_min scaling:
-    // carry that factor into el_k before baking el_min, or the diastolic curve would soften
+    // a HeartChamber's el_k is scaled by its diastolic modulation, which contains the el_min scaling, AND by its own
+    // el_k scaling layer; both add to the base: el_k_eff = el_k * (1 + (fk - 1) + (fm - 1) + ...). Carry both into el_k
+    // before baking el_min (or the diastolic curve would soften) and reset the el_k layer (left in place it was counted
+    // again on the larger el_k: fk = fm = 4 ran at 7x and baked to 16x)
     for (const name of all) {
       const comp = this._model.models[name];
-      const f = comp?.el_min_factor_scaling_ps;
-      if (comp && comp.model_type === "HeartChamber" && f !== undefined && f !== 1.0 && comp.el_k !== undefined) comp.el_k *= f;
+      if (!comp || comp.model_type !== "HeartChamber" || comp.el_k === undefined) continue;
+      const fm = comp.el_min_factor_scaling_ps ?? 1.0, fk = comp.el_k_factor_scaling_ps ?? 1.0;
+      if (fk === 1.0 && fm === 1.0) continue;
+      const g = fk + fm - 1.0;
+      if (!(g > 0.0)) continue;
+      // g can be exactly 1 with both layers set (fk 1.5, fm 0.5): el_k stays, but the el_k layer must still be reset,
+      // or the generic bake below would multiply el_k by fk while the el_min bake drops (fm - 1)
+      if (g !== 1.0) comp.el_k *= g;
+      if (comp.el_k_factor_scaling_ps !== undefined) comp.el_k_factor_scaling_ps = 1.0;
+      if (g !== 1.0 && comp.el_k_factor_ps !== undefined && comp.el_k_factor_ps !== 1.0) comp.el_k_factor_ps = 1.0 + (comp.el_k_factor_ps - 1.0) / g;
     }
+    // every other model's el_k layer is an ordinary scaling layer (HeartChambers' is reset above)
+    this._bake(all, "el_k", "el_k_factor_scaling_ps");
     this._bake(all, "el_min", "el_min_factor_scaling_ps");
     this._bake(all, "el_max", "el_max_factor_scaling_ps");
     this._bake_resistance(all);

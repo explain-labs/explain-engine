@@ -1,8 +1,8 @@
 # Scenario migration: bake the ModelScaler scaling layer into the base values (format-preserving),
 # exactly as ModelScaler.incorporate() does on a live model:
 #   u_vol, el_base, el_min, el_max *= their *_factor_scaling_ps;  r_for, r_back *= r_factor_scaling_ps
-#   (a BloodVessel also gets el_base *= f^alpha, its R->E coupling; a HeartChamber el_k *= the el_min
-#   factor), then the layer -> 1.0. On additive models the matching *_factor_ps becomes 1 + (ps-1)/f so
+#   (a BloodVessel also gets el_base *= f^alpha, its R->E coupling; el_k *= el_k_factor_scaling_ps, and a
+#   HeartChamber's el_k *= fk + fm - 1, its own layer plus the el_min layer of its diastolic modulation), then the layer -> 1.0. On additive models the matching *_factor_ps becomes 1 + (ps-1)/f so
 #   its absolute effect is unchanged.
 # Only components named in the scenario's scaler_config are baked (as incorporate does).
 # The generators stored their size calibration in this layer, which the bot's/lessons' absolute
@@ -52,9 +52,22 @@ for f in files:
                     e[f"{base}_factor_ps"] = 1 + (ps - 1) / fct
         # a HeartChamber's diastolic modulation (which contains el_min_factor_scaling_ps) also scales
         # its non-linear el_k: carry the el_min scaling into el_k as well
-        fm = c.get("el_min_factor_scaling_ps")
-        if c.get("model_type") == "HeartChamber" and isinstance(fm, (int, float)) and fm != 1.0 and "el_k" in c:
-            e["el_k"] = c["el_k"] * fm
+        # and by its own el_k layer; both add to the base, so el_k *= fk + fm - 1 (as ModelScaler.incorporate)
+        fm = c.get("el_min_factor_scaling_ps"); fk = c.get("el_k_factor_scaling_ps")
+        fm = fm if isinstance(fm, (int, float)) else 1.0; fk = fk if isinstance(fk, (int, float)) else 1.0
+        if "el_k" in c:
+            if c.get("model_type") == "HeartChamber":
+                g = fk + fm - 1.0
+                if (fk != 1.0 or fm != 1.0) and g > 0.0:
+                    # g can be exactly 1 with both layers set: el_k stays, the el_k layer is still reset
+                    if g != 1.0: e["el_k"] = c["el_k"] * g
+                    if fk != 1.0: e["el_k_factor_scaling_ps"] = 1
+                    kps = c.get("el_k_factor_ps")
+                    if g != 1.0 and isinstance(kps, (int, float)) and kps != 1.0: e["el_k_factor_ps"] = 1 + (kps - 1) / g
+            elif fk != 1.0:
+                e["el_k"] = c["el_k"] * fk; e["el_k_factor_scaling_ps"] = 1
+                kps = c.get("el_k_factor_ps")
+                if additive and isinstance(kps, (int, float)) and kps != 1.0: e["el_k_factor_ps"] = 1 + (kps - 1) / fk
         fr = c.get("r_factor_scaling_ps")
         if isinstance(fr, (int, float)) and fr != 1.0:
             for k in ("r_for", "r_back"):
