@@ -36,7 +36,9 @@ A bedside monitor shows the vital signs a neonatal team watches: heart rate (fro
 
 **Heart rate** — on each ventricular beat (`Heart.ncc_ventricular === 1`), the beat-to-beat rate is
 `60 / interval` (interval = time since the previous beat). A running window of the last `hr_avg_beats`
-rates is kept (with a running sum) and averaged into `heart_rate`, so it updates every beat.
+rates is kept (with a running sum) and averaged into `heart_rate`, so it updates every beat. The first beat
+after a load only starts the clock: a saved scenario stores no beat history, so its interval would run from
+the load (~0.1 s, read as ~590 bpm). Until the second beat `heart_rate` keeps the scenario's stored value.
 
 **Asystole** — when no beat arrives for `asystole_time` (6 s), `heart_rate` reads 0 and its window is
 cleared, the beat-averaged `flows` and the derived `fo_flow`/`do2_br`/`do2_lb` read 0, and the per-beat
