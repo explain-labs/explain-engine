@@ -46,16 +46,16 @@ Each method skips a name the scenario lacks or a component without that property
 ## `incorporate()`: baking the layer
 
 For every component named anywhere in `scaler_config`:
-- `u_vol`, `el_base`, `el_min`, `el_max` are multiplied by their scaling factor;
+- `u_vol`, `el_base`, `el_min`, `el_max`, `el_k` are multiplied by their scaling factor;
 - `r_for` and `r_back` by `r_factor_scaling_ps`;
 - the layer returns to 1.0, and `_prev` to 1.0.
 
 Three rules keep the baked model exactly as it was:
 - **BloodVessel R→E coupling.** A vessel's elastance includes `r_total_factor^alpha`, so a baked resistance factor `f` also multiplies `el_base` by `f^alpha`.
-- **HeartChamber `el_k`.** A chamber's diastolic modulation, which contains the `el_min` scaling, also scales its non-linear `el_k`, so `el_k` is multiplied by the `el_min` factor.
+- **HeartChamber `el_k`.** A chamber's diastolic modulation, which contains the `el_min` scaling, also scales its non-linear `el_k`, and both add to the base together with the chamber's own `el_k` layer. So `el_k` is multiplied by `fk + fm − 1` (`el_k` and `el_min` factors), not by each in turn: a chamber with both at 4 runs at 7× and must bake to 7×.
 - **Additive models** (all but BloodVessel). Their persistent layer acts as a fraction of the base, so `*_factor_ps` becomes `1 + (ps − 1)/f` and keeps its absolute effect.
 
-What the bake cannot preserve exactly is the heart chambers' ANS term, which is additive as a fraction of the base. Once baked it acts on the actual contractility rather than the unscaled base, so after a bake the sympathetic inotropy and lusitropy are proportional.
+What the bake cannot preserve exactly is the heart chambers' ANS term (and HeartFunction's remodel factors, the same kind of term), which is additive as a fraction of the base. Once baked it acts on the actual contractility rather than the unscaled base, so after a bake the sympathetic inotropy and lusitropy are proportional.
 
 **Why the shipped scenarios are baked.** The factor groups write the layer absolutely, so a calibration left in it is overwritten by the first `scale` command. A scenario that carried its size calibration there would see "scale systemic_resistances 1.2" *lower* its MAP, and `reset` would undo the calibration. `scripts/_bake_scaling.py` bakes such a scenario, and `build_patient.mjs` ends with `incorporate`.
 
