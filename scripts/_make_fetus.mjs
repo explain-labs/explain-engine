@@ -170,6 +170,8 @@ PROFILES[30] = lateProfile(30, { maternal: MATERNAL_30, WEIGHT: 1.35, HEIGHT: 0.
   HB_GDL: 13.7, P50: 18.6, GLUCOSE: 4.1, AMNIOTIC_TEMP: 37.10, SETPOINT_TEMP: 37.35,
   ONCOTIC: 16.0,   // start: between 14 at 24 wk and the term cord ~19-21 (grade C)
   PL_R: 0.42,      // agreed 2026-12-01: umbilical flow 157 -> 166 mL/kg/min (scaled start 0.455)
+  VO2_METABOLISM: 4.21, // agreed 2026-12-01: umbilical-Fick VO2 5.25 -> 5.51 (3.95 at 24 wk gave 5.62: the myocardial share scales differently)
+  PVR: 1.415,          // agreed 2026-12-01: x0.82 on the scaled start 1.726: lung share 15.2 -> 18.0, foramen/duct 24/40
   RV_UVOL_RATIO: 2.8, // agreed 2026-12-01: RV ESV 0.84 -> ~1.08 mL/kg, EF 68 -> ~62 (a pure volume shift: outputs unchanged)
   DIF_O2: 0.00125, // agreed 2026-12-01: 2x the scaled start (4x 24 wk): UV pO2 34.7 -> 38.9 against the pool's 43, near-equilibrium as Siggaard-Andersen describes at week 30
 });
