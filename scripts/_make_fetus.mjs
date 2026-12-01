@@ -159,6 +159,8 @@ function lateProfile(ga, t) {
       DA_LEN: b.DA_LEN * kl, FO_DIAM: b.FO_DIAM * kl, FO_SEPTUM: b.FO_SEPTUM * kl,
       DIF_O2: b.DIF_O2 / kw, DIF_CO2: b.DIF_CO2 / kw, // diffusing capacity ~ placental size
       CBF_SET: 0.1 * t.WEIGHT,                    // 100 mL/kg/min
+      H_FLUID: b.H_FLUID * kl,                    // agreed 2026-12-01: heat production ~ mass, skin area ~ mass^(2/3), the core-amniotic
+                                                  // difference fixed -> h ~ mass^(1/3) (no placental heat path); trim 30 wk -0.002 W, 36 wk +0.10 W
       ...Object.fromEntries(Object.entries(t).filter(([k]) => !["maternal", "LUNG_SHARE", "PL_SHARE"].includes(k))),
     },
   };
