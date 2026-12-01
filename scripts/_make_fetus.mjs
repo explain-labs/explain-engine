@@ -168,7 +168,10 @@ function lateProfile(ga, t) {
 // references (agreed 2026-12-01); HEIGHT approximate (body surface only; the Fenton 50th was not available)
 PROFILES[30] = lateProfile(30, { maternal: MATERNAL_30, WEIGHT: 1.35, HEIGHT: 0.40, HR_REF: 142, MAP: 39, PL_BV: 30.8, LUNG_SHARE: 18, PL_SHARE: 38,
   HB_GDL: 13.7, P50: 18.6, GLUCOSE: 4.1, AMNIOTIC_TEMP: 37.10, SETPOINT_TEMP: 37.35,
-  ONCOTIC: 16.0 }); // start: between 14 at 24 wk and the term cord ~19-21 (grade C)
+  ONCOTIC: 16.0,   // start: between 14 at 24 wk and the term cord ~19-21 (grade C)
+  PL_R: 0.42,      // agreed 2026-12-01: umbilical flow 157 -> 166 mL/kg/min (scaled start 0.455)
+  DIF_O2: 0.00125, // agreed 2026-12-01: 2x the scaled start (4x 24 wk): UV pO2 34.7 -> 38.9 against the pool's 43, near-equilibrium as Siggaard-Andersen describes at week 30
+});
 PROFILES[36] = lateProfile(36, { maternal: MATERNAL_36, WEIGHT: 2.7, HEIGHT: 0.47, HR_REF: 139, MAP: 46, PL_BV: 26.2, LUNG_SHARE: 18, PL_SHARE: 25,
   HB_GDL: 14.5, P50: 19.4, GLUCOSE: 3.9, AMNIOTIC_TEMP: 37.12, SETPOINT_TEMP: 37.37,
   ONCOTIC: 18.0 }); // start (grade C)
