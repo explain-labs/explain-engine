@@ -54,7 +54,7 @@ Every 1 s:
    O2 demand  = vo2 · factors · weight / 60 / 22.414 · Δt · f                (mmol, as Metabolism)
    lactate   += anaerobic · O2 demand · lact_per_o2_deficit · prod_gain      (mmol, into that bed)
    ```
-3. **Clearance:** every blood compartment's `lact` relaxes toward `lact_baseline` by `lact_clearance · Δt`.
+3. **Clearance:** every blood compartment's `lact` relaxes toward `lact_baseline` by `lact_clearance · Δt`. A `fixed_composition` compartment (the maternal pool `PL_MAT`) is left out, as in `Blood` and `Drugs`: it is an infinite reservoir that keeps its composition.
 
 **Example** (term_neonate_72h, FiO2 0.08): after 3 min SaO2 is 48 %, the worst bed is 42 % anaerobic and lactate 1.6 mmol/L; 3 min later it is 3.2 mmol/L with the worst bed fully anaerobic.
 
