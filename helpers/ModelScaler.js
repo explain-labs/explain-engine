@@ -295,11 +295,14 @@ export default class ModelScaler {
       const comp = this._model.models[name];
       if (!comp || comp.model_type !== "HeartChamber" || comp.el_k === undefined) continue;
       const fm = comp.el_min_factor_scaling_ps ?? 1.0, fk = comp.el_k_factor_scaling_ps ?? 1.0;
+      if (fk === 1.0 && fm === 1.0) continue;
       const g = fk + fm - 1.0;
-      if (g === 1.0 || !(g > 0.0)) continue;
-      comp.el_k *= g;
+      if (!(g > 0.0)) continue;
+      // g can be exactly 1 with both layers set (fk 1.5, fm 0.5): el_k stays, but the el_k layer must still be reset,
+      // or the generic bake below would multiply el_k by fk while the el_min bake drops (fm - 1)
+      if (g !== 1.0) comp.el_k *= g;
       if (comp.el_k_factor_scaling_ps !== undefined) comp.el_k_factor_scaling_ps = 1.0;
-      if (comp.el_k_factor_ps !== undefined && comp.el_k_factor_ps !== 1.0) comp.el_k_factor_ps = 1.0 + (comp.el_k_factor_ps - 1.0) / g;
+      if (g !== 1.0 && comp.el_k_factor_ps !== undefined && comp.el_k_factor_ps !== 1.0) comp.el_k_factor_ps = 1.0 + (comp.el_k_factor_ps - 1.0) / g;
     }
     // every other model's el_k layer is an ordinary scaling layer (HeartChambers' is reset above)
     this._bake(all, "el_k", "el_k_factor_scaling_ps");

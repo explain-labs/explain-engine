@@ -58,11 +58,12 @@ for f in files:
         if "el_k" in c:
             if c.get("model_type") == "HeartChamber":
                 g = fk + fm - 1.0
-                if g != 1.0 and g > 0.0:
-                    e["el_k"] = c["el_k"] * g
+                if (fk != 1.0 or fm != 1.0) and g > 0.0:
+                    # g can be exactly 1 with both layers set: el_k stays, the el_k layer is still reset
+                    if g != 1.0: e["el_k"] = c["el_k"] * g
                     if fk != 1.0: e["el_k_factor_scaling_ps"] = 1
                     kps = c.get("el_k_factor_ps")
-                    if isinstance(kps, (int, float)) and kps != 1.0: e["el_k_factor_ps"] = 1 + (kps - 1) / g
+                    if g != 1.0 and isinstance(kps, (int, float)) and kps != 1.0: e["el_k_factor_ps"] = 1 + (kps - 1) / g
             elif fk != 1.0:
                 e["el_k"] = c["el_k"] * fk; e["el_k_factor_scaling_ps"] = 1
                 kps = c.get("el_k_factor_ps")
