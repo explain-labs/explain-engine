@@ -19,6 +19,7 @@ A scenario file is a single JSON document that describes one complete patient/ex
 > | `adult_male` | healthy man, 26 y, 78 kg, 1.80 m | `_make_adult_female.mjs --subject male` | [AdultMaleReference](./AdultMaleReference.md) |
 > | `adult_female_pregnant_24wk`, `_30wk`, `_36wk` | `adult_female` pregnant at 24, 30 and 36 weeks | `_make_adult_female_pregnant.mjs --ga` | [PregnancyReference](./PregnancyReference.md) |
 > | `fetus_24wk` | fetus in utero, 24+0 weeks, 0.65 kg | `_make_fetus.mjs --ga 24` | [Fetus24wkReference](./Fetus24wkReference.md), [fetal_circulation](./fetal_circulation.md) |
+> | `fetus_30wk`, `fetus_36wk` | fetus in utero, 30+0 weeks (1.35 kg) and 36+0 weeks (2.7 kg) | `_make_fetus.mjs --ga 30\|36` | [Fetus30wkReference](./Fetus30wkReference.md), [Fetus36wkReference](./Fetus36wkReference.md), [fetal_circulation](./fetal_circulation.md#30-and-36-weeks) |
 >
 > Consumers generate their own copy from it. In the [explain-ui](https://github.com/explain-labs/explain-ui)
 > web app, `scripts/sync-scenarios.mjs` copies this directory into its `public/model_definitions/`
