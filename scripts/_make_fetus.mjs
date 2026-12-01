@@ -406,6 +406,25 @@ const dd = j.diagram_definition;
 addPlacentaDiagram(dd);
 Object.assign(dd.settings, P.diagram);
 if (dd.components.TITLE) dd.components.TITLE.label = P.title;
+// refresh the computed gas read-outs of every blood compartment that carries them: Blood only re-solves AA, AD, IVCI, SVC,
+// RAIVCI, RASVC and PA, so the rest kept what the term base saved (AAR pO2 110 / SO2 98, COR 0 / 0, the idle ECLS tubing).
+// The solver brackets pH and pO2 around the compartment's previous values (prev_ph / prev_po2), so from a term start one
+// call stops at the bracket edge (AAR came out 30.8 / pH 7.300 against AD 28.4 / 7.354 at the same content): iterate.
+{
+  const { calc_blood_composition } = await import("../component_models/BloodComposition.js");
+  let n = 0, worst = 0;
+  for (const c of Object.values(M)) {
+    if (typeof c?.so2 !== "number" || typeof c.to2 !== "number" || !c.solutes || c.fixed_composition) continue;
+    let it = 0, d = 1;
+    for (; it < 50 && d > 1e-5; it++) {
+      const ph0 = c.ph, po0 = c.po2;
+      c._bc_cache_initialized = false; calc_blood_composition(c);
+      d = Math.max(Math.abs(c.ph - ph0), Math.abs(c.po2 - po0) / 100);
+    }
+    n++; worst = Math.max(worst, it);
+  }
+  log.push(`gas read-outs refreshed in ${n} compartments (at most ${worst} solver passes)`); say("  " + log.at(-1));
+}
 j.model_definition = serializeState(model);
 j.model_definition._baseline_weight = L.WEIGHT;
 const text = JSON.stringify(j, null, 2);
