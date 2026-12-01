@@ -283,7 +283,7 @@ if (FETAL) {
     bv_body: toKgMl(bloodVol), bv_fetoplacental: toKgMl(bloodVol + plVol), bv_placental_fraction: (100 * plVol) / (bloodVol + plVol),
     vo2: o2up * 60 * O2_ML_PER_MMOL / W, rq: co2out / o2up,
     // fetal shunt directions (share of the window's steps), the fetal-maternal temperature gradient, the size
-    da_rtl: daTotVol > 0 ? (100 * daRtlVol) / daTotVol : NaN, fo_rtl: foTotVol > 0 ? (100 * foRtlVol) / foTotVol : NaN,
+    da_rtl: daTotVol > 0 ? Math.min(100, (100 * daRtlVol) / daTotVol) : NaN, fo_rtl: foTotVol > 0 ? Math.min(100, (100 * foRtlVol) / foTotVol) : NaN, // clamp: summing |q| and -q can round to 100 + 1e-14
     temp_gradient: vit.temp - (M.PL_MAT?.temp ?? NaN), weight: W,
   });
 }

@@ -172,6 +172,8 @@ One instance in every scenario, with autoregulation on. Stored values at rest:
 |---|---|---|---|---|
 | term_neonate_72h | 6.0 | 0.98 | 4.75 | 1.6 |
 | fetus_24wk | 2.8 | 0.833 | 0.72 | 11 (Bowman 5, oncotic 14: [fetal_circulation](./fetal_circulation.md)) |
+| fetus_30wk | 4.7 | 0.833 | 1.6 | 11 (Bowman 5, oncotic 16) |
+| fetus_36wk | 4.4 | 0.833 | 3.1 | 11.5 (Bowman 5, oncotic 18) |
 
 ## References
 

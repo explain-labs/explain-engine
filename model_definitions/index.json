@@ -13,5 +13,7 @@
   "adult_female_pregnant_30wk",
   "adult_female_pregnant_24wk",
   "adult_male",
-  "fetus_24wk"
+  "fetus_24wk",
+  "fetus_30wk",
+  "fetus_36wk"
 ]

@@ -1,8 +1,9 @@
 // Generator: term_neonate_72h -> a healthy human fetus in utero, one lever profile per gestation.
 //   24: fetus_24wk - 24+0 weeks, 0.65 kg, not in labour (docs/Fetus24wkReference.md, scripts/reference/fetus_24wk.json)
+//   30: fetus_30wk - 30+0 weeks, 1.35 kg (docs/Fetus30wkReference.md); 36: fetus_36wk - 36+0 weeks, 2.7 kg (docs/Fetus36wkReference.md)
 //
-//   node scripts/_make_fetus.mjs --ga 24 [--settle 300] [--final 300] [--write | --out FILE] [--set LEVER=value ...]
-//   check: node scripts/probe_term_reference.mjs fetus_24wk --ref scripts/reference/fetus_24wk.json [--file FILE]
+//   node scripts/_make_fetus.mjs --ga 24|30|36 [--settle 300] [--final 300] [--write | --out FILE] [--set LEVER=value ...]
+//   check: node scripts/probe_term_reference.mjs fetus_<ga>wk --ref scripts/reference/fetus_<ga>wk.json [--file FILE]
 //
 // Why from term_neonate_72h: it is the validated baseline; the fetus shares its physiology and differs by size, maturity
 // and the fetal circulation. The fetal transform is the one of the 2026-10 fetal builds (scripts/_make_fetus_validated.mjs,
@@ -115,6 +116,77 @@ const PROFILES = {
     },
   },
 };
+
+// 30 and 36 wk (step 2 of the 30/36 build, 2026-12-01): the 24 wk levers carried over with explicit size and pressure scaling,
+// as START values for the step-3/4 tuning. Weight scaling is volume-only and the placenta is in no scaler group, so the 24 wk
+// resistances and elastances are absolute values for a 0.65 kg body: R ~ MAP / flow (flow ~ weight x share), E ~ P / V
+// (V ~ weight), anatomical sizes ~ weight^(1/3) or the Szpinda duct regression. Targets from docs/Fetus{30,36}wkReference.md.
+// the maternal pools: blood leaving the intervillous space (PL_IVS) of adult_female_pregnant_30wk / _36wk after a 30 s run
+const MATERNAL_30 = {
+  to2: 5.719, tco2: 23.29, temp: 36.95, P50: 26.8, // pO2 43.1, pCO2 36.0, pH 7.39, SO2 78.7 %
+  solutes: { na: 136.603, k: 4.237, ca: 1.006, cl: 103.509, lact: 1.0, mg: 0.756, albumin: 36.804, phosphates: 1.185, uma: 5.816, hemoglobin: 7.358, glucose: 4.801 },
+};
+const MATERNAL_36 = {
+  to2: 5.466, tco2: 23.55, temp: 36.97, P50: 26.8, // pO2 39.9, pCO2 37.3, pH 7.38, SO2 73.9 %
+  solutes: { na: 136.662, k: 4.251, ca: 1.007, cl: 103.543, lact: 1.0, mg: 0.757, albumin: 36.828, phosphates: 1.193, uma: 5.884, hemoglobin: 7.489, glucose: 4.805 },
+};
+function lateProfile(ga, t) {
+  const b = PROFILES[24].L;
+  const kw = b.WEIGHT / t.WEIGHT;              // inverse size: flow ~ weight
+  const kp = t.MAP / b.MAP;                    // pressure
+  const kl = Math.cbrt(t.WEIGHT / b.WEIGHT);   // linear size
+  const szp = (g) => 0.2072 + 0.0935 * g;      // Szpinda duct diameter (mm)
+  const hbMmol = t.HB_GDL * 0.6206;
+  return {
+    name: `fetus_${ga}wk`,
+    title: `FETUS (${ga} WK, ${t.WEIGHT} KG, IN UTERO)`,
+    refDoc: `docs/Fetus${ga}wkReference.md`,
+    diagram: { to2_lo: +(0.31 * hbMmol).toFixed(1), to2_hi: +(0.95 * hbMmol).toFixed(1) }, // the 24 wk window as fractions of Hb
+    description:
+      `Fetus in utero at ${ga} weeks (${t.WEIGHT} kg), not in labour: the placenta is the gas exchanger against the mother's ` +
+      `intervillous blood (adult_female_pregnant_${ga}wk), the lungs are fluid-filled, the ductus arteriosus and foramen ovale ` +
+      `are wide open (right-to-left), fetal haemoglobin, amniotic environment. Validated against docs/Fetus${ga}wkReference.md.`,
+    maternal: t.maternal,
+    L: {
+      ...b,
+      SVR: b.SVR * kp * kw,                       // body flow ~ weight
+      PVR: b.PVR * kp * kw * (13 / t.LUNG_SHARE), // lung share 13 -> 18 %
+      PL_R: b.PL_R * kp * kw * (38 / t.PL_SHARE), // placental flow ~ weight x share
+      HEART_EL_MAX: b.HEART_EL_MAX * kp * kw,     // E ~ P / V
+      HEART_DIAST: b.HEART_DIAST * kw,            // same filling pressures, larger volumes
+      ART_EL: b.ART_EL * kp * kw,
+      DA_DIAM: b.DA_DIAM * szp(ga) / szp(24),
+      DA_LEN: b.DA_LEN * kl, FO_DIAM: b.FO_DIAM * kl, FO_SEPTUM: b.FO_SEPTUM * kl,
+      DIF_O2: b.DIF_O2 / kw, DIF_CO2: b.DIF_CO2 / kw, // diffusing capacity ~ placental size
+      CBF_SET: 0.1 * t.WEIGHT,                    // 100 mL/kg/min
+      H_FLUID: b.H_FLUID * kl,                    // agreed 2026-12-01: heat production ~ mass, skin area ~ mass^(2/3), the core-amniotic
+                                                  // difference fixed -> h ~ mass^(1/3) (no placental heat path); trim 30 wk -0.002 W, 36 wk +0.10 W
+      ...Object.fromEntries(Object.entries(t).filter(([k]) => !["maternal", "LUNG_SHARE", "PL_SHARE"].includes(k))),
+    },
+  };
+}
+// references (agreed 2026-12-01); HEIGHT approximate (body surface only; the Fenton 50th was not available)
+PROFILES[30] = lateProfile(30, { maternal: MATERNAL_30, WEIGHT: 1.35, HEIGHT: 0.40, HR_REF: 142, MAP: 39, PL_BV: 30.8, LUNG_SHARE: 18, PL_SHARE: 38,
+  HB_GDL: 13.7, P50: 18.6, GLUCOSE: 4.1, AMNIOTIC_TEMP: 37.10, SETPOINT_TEMP: 37.35,
+  ONCOTIC: 16.0,   // start: between 14 at 24 wk and the term cord ~19-21 (grade C)
+  PL_R: 0.42,      // agreed 2026-12-01: umbilical flow 157 -> 166 mL/kg/min (scaled start 0.455)
+  VO2_METABOLISM: 4.21, // agreed 2026-12-01: umbilical-Fick VO2 5.25 -> 5.51 (3.95 at 24 wk gave 5.62: the myocardial share scales differently)
+  PVR: 1.415,          // agreed 2026-12-01: x0.82 on the scaled start 1.726: lung share 15.2 -> 18.0, foramen/duct 24/40
+  BRAIN_R: 0.135,     // agreed 2026-12-01: brain autoregulation 0.49 -> 1.04 after reload (CBF unchanged)
+  RV_UVOL_RATIO: 2.8, // agreed 2026-12-01: RV ESV 0.84 -> ~1.08 mL/kg, EF 68 -> ~62 (a pure volume shift: outputs unchanged)
+  DIF_O2: 0.00125, // agreed 2026-12-01: 2x the scaled start (4x 24 wk): UV pO2 34.7 -> 38.9 against the pool's 43, near-equilibrium as Siggaard-Andersen describes at week 30
+});
+PROFILES[36] = lateProfile(36, { maternal: MATERNAL_36, WEIGHT: 2.7, HEIGHT: 0.47, HR_REF: 139, MAP: 46, PL_BV: 26.2, LUNG_SHARE: 18, PL_SHARE: 25,
+  HB_GDL: 14.5, P50: 19.4, GLUCOSE: 3.9, AMNIOTIC_TEMP: 37.12, SETPOINT_TEMP: 37.37,
+  ONCOTIC: 18.0,     // start (grade C)
+  DIF_O2: 0.0025,       // agreed 2026-12-01: 2x the scaled start: UV pO2 31.6 -> 35.5 against the pool's 39.9 (the gap Siggaard-Andersen describes toward term)
+  VO2_METABOLISM: 4.31, // agreed 2026-12-01: umbilical-Fick VO2 5.13 -> 5.50 (as at 30 wk: the myocardial share scales differently)
+  RV_UVOL_RATIO: 2.8,   // agreed 2026-12-01 (as 30 wk): RV ESV 0.93 -> 1.17, EF 68 -> 63
+  H_FLUID: 80,          // agreed 2026-12-01: the weight^(1/3) rule gives 70.7; the stronger heart and the VO2 correction raised the heat
+                        // production (trim +0.43 W at 70.7, +0.14 at 77)
+  HEART_DIAST: 2.2,  // agreed 2026-12-01: the size rule (16 / f) left the ventricles too stiff (CVO 373, CVP 6.0); the diastolic curve is
+                     // quadratic (P = el_k (V - V0)^2), but 16 / f^2 overshoots (CVO 525): 2.2 = 16 f^-1.4 gives CVO 438, LV SV 1.34, CVP 4.5
+});
 const P = PROFILES[GA];
 if (!P) { say(`--ga ${Object.keys(PROFILES).join("|")}`); process.exit(1); }
 const L = { ...P.L };
@@ -240,7 +312,7 @@ Object.assign(PL, { placenta_running: true, umb_clamped: false, umb_art_res: L.U
 const MAT = M.PL_MAT;
 Object.assign(MAT.solutes, P.maternal.solutes);
 MAT.P50_0 = P.maternal.P50; MAT.temp = P.maternal.temp; MAT.to2 = P.maternal.to2; MAT.tco2 = P.maternal.tco2;
-log.push(`placenta: PL_* volumes x${plF.toFixed(3)} (${(plNow * 1000).toFixed(1)} -> ${(L.PL_BV * L.WEIGHT).toFixed(1)} mL); umb_art ${L.UMB_ART_RES}, plf ${L.PLF_RES}, umb_ven ${L.UMB_VEN_RES}; dif o2/co2 ${L.DIF_O2}/${L.DIF_CO2}; maternal pool = adult_female_pregnant_24wk intervillous outflow (to2 ${P.maternal.to2}, tco2 ${P.maternal.tco2}, Hb ${P.maternal.solutes.hemoglobin}, P50 ${P.maternal.P50})`);
+log.push(`placenta: PL_* volumes x${plF.toFixed(3)} (${(plNow * 1000).toFixed(1)} -> ${(L.PL_BV * L.WEIGHT).toFixed(1)} mL); umb_art ${L.UMB_ART_RES}, plf ${L.PLF_RES}, umb_ven ${L.UMB_VEN_RES}; dif o2/co2 ${L.DIF_O2}/${L.DIF_CO2}; maternal pool = adult_female_pregnant_${GA}wk intervillous outflow (to2 ${P.maternal.to2}, tco2 ${P.maternal.tco2}, Hb ${P.maternal.solutes.hemoglobin}, P50 ${P.maternal.P50})`);
 // 2b. shunts: the duct wide open and unconstricted (both ends the same diameter), the foramen, the split right atrium
 Object.assign(M.Pda, { diameter_ao_max: L.DA_DIAM, diameter_pa_max: L.DA_DIAM, diameter_relative: 1.0, length: L.DA_LEN });
 M.AAR_DA.no_flow = false;
