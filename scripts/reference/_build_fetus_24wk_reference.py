@@ -249,6 +249,7 @@ gestational age, singleton, not in labour, the mother at rest. Compiled 2026-11-
 The machine-readable version is [`scripts/reference/fetus_24wk.json`](../scripts/reference/fetus_24wk.json), built (with this
 page) by `scripts/reference/_build_fetus_24wk_reference.py` and read by
 `scripts/probe_term_reference.mjs fetus_24wk --ref scripts/reference/fetus_24wk.json`. Per-kg values use 0.65 kg.
+How the scenario is built and where it lands against these values: [fetal_circulation](./fetal_circulation.md).
 
 ## Rule: the hybrid route
 
