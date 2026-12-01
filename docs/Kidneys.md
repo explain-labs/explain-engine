@@ -171,6 +171,7 @@ One instance in every scenario, with autoregulation on. Stored values at rest:
 | Scenario | `kf` (×1e-6) | Water reabs. | GFR (mL/min) | Urine (mL/kg/h) |
 |---|---|---|---|---|
 | term_neonate_72h | 6.0 | 0.98 | 4.75 | 1.6 |
+| fetus_24wk | 2.8 | 0.833 | 0.72 | 11 (Bowman 5, oncotic 14: [fetal_circulation](./fetal_circulation.md)) |
 
 ## References
 

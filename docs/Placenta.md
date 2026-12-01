@@ -63,7 +63,7 @@ None of its own. It writes the base `r_for`/`r_back` of its vessels; their own f
 ## Assumptions and limitations
 
 - **No gestational age inside.** The constants in the code are term values (cord 55 cm, umbilical-artery cross-section 0.147 cm²). A fetal build sets the props per gestation (`_ga_tables.mjs`).
-- **Gas exchange runs at full equilibration.** At the shipped settings fetal capillary blood equilibrates completely with the maternal pool: umbilical-vein pCO2 equals `PL_MAT` pCO2. So `mat_to2`/`mat_tco2` are the effective gas setpoints, and `dif_o2`/`dif_co2` have little authority. Calibrate fetal gases through the maternal contents.
+- **Gas exchange runs at full equilibration at the default constants.** At the code defaults fetal capillary blood equilibrates completely with the maternal pool: umbilical-vein pCO2 equals `PL_MAT` pCO2, `mat_to2`/`mat_tco2` are the effective gas setpoints and `dif_o2`/`dif_co2` have little authority. `fetus_24wk` lowers `dif_o2` to 0.0003 so the umbilical vein stays short of the pool, as in the human placenta (UV pO2 42 against 51 mmHg); there `dif_o2` is a real lever.
 - **The maternal pool is an infinite reservoir.** `PL_MAT` is `fixed_composition` with adult blood (`P50_0` 26.7). `mat_to2`/`mat_tco2` are contents (mmol/L), not partial pressures; they must be consistent with the pool's haemoglobin and P50.
   - **term_neonate_72h** ships haemoglobin 7.5 mmol/L with 3.825 / 24.29 mmol/L. The code defaults (6.85 / 23) date from a pool with neonatal blood.
   - **`Blood` writes to `PL_MAT` too** (`set_solute`, `set_P50`). Changing a fetal haemoglobin changes the maternal pool as well; `build_patient.mjs` snapshots and restores it.
@@ -99,6 +99,7 @@ One instance in every scenario. It owns `PL_UMB_ART`, `PL_FETAL_ART`, `PL_FETAL_
 | Scenario | Running | Resistances art / ven / placenta | `mat_to2` / `mat_tco2` | Fetoplacental blood |
 |---|---|---|---|---|
 | term_neonate_72h | no (clamped) | – | – | – |
+| fetus_24wk | yes | 2016 / 297 / 4469 | 6.32 / 22.75 (`adult_female_pregnant_24wk` intervillous outflow) | 119 mL/kg, 31 % in the placenta |
 
 ## References
 

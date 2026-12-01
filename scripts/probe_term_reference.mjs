@@ -9,7 +9,8 @@
 //   scripts/reference/tof_pink.json, tof.json, tof_severe.json, tof_pa.json   (docs/TofReference.md)
 //   scripts/reference/adult_female.json        (docs/AdultFemaleReference.md; adds the pvr, svr, hepatic_total, icp, cpp read-outs)
 //   scripts/reference/adult_male.json          (docs/AdultMaleReference.md; the same rows as adult_female, male values)
-//   The probe also reads rows no current set uses (read-outs when the placenta runs, svo2_ra, pda_v_rtl,
+//   scripts/reference/fetus_24wk.json          (docs/Fetus24wkReference.md; fetal read-outs switch on when the placenta runs)
+//   The probe also reads rows no current set uses ( svo2_ra, pda_v_rtl,
 //   spo2_post), for sets made later.
 //
 // Usage:
@@ -84,7 +85,10 @@ let ivciSo2 = 0, svcSo2 = 0, paSo2 = 0;
 // per-beat peak pressures (RV, LV, PA), latched at each ventricular activation: VSD restrictiveness and RVOT gradient
 const beatPk = { rv: -Infinity, lv: -Infinity, pa: -Infinity, q: -Infinity }, pkList = { rv: [], lv: [], pa: [], q: [] };
 // ductal flow direction and Doppler per beat (open duct only): time right-to-left, peak systolic and end-diastolic velocity
-let daRtoL = 0, daSteps = 0, beatVmax = -Infinity, beatVmin = Infinity; const vPeaks = [], vEnds = [];
+// fetal shunt direction by VOLUME (share of the shunt's volume that goes right-to-left): a step count is polluted by the
+// step-to-step sign chatter of a flap/orifice resistor near zero gradient, a volume share is not
+let foRtlVol = 0, foTotVol = 0, daRtlVol = 0, daTotVol = 0;
+let foRtoL = 0, daRtoL = 0, daSteps = 0, beatVmax = -Infinity, beatVmin = Infinity; const vPeaks = [], vEnds = [];
 // ventricular dP/dt per beat. Peak: the largest rate of pressure rise in the chamber. Echo: the mean rate while the
 // ventricle-atrium gradient climbs the range a regurgitant jet is timed over, 4->36 mmHg left (1->3 m/s) and 4->16 mmHg
 // right (1->2 m/s), so it compares with echo thresholds; it is much lower than the peak.
@@ -144,6 +148,7 @@ for (let i = 0; i < steps; i++) {
   // the PA (the Monitor's SvO2 site) also receives oxygenated aortic blood
   if (M.Pda && M.Pda.diameter_relative > 0) {
     daSteps++; if (M.AAR_DA.flow < 0) daRtoL++;
+    { const q = M.AAR_DA.flow ?? 0; daTotVol += Math.abs(q); if (q < 0) daRtlVol -= q; }
     const v = M.Pda.velocity_doppler; if (v > beatVmax) beatVmax = v; if (v < beatVmin) beatVmin = v;
     if (M.Heart?.ncc_ventricular === 1) { if (Number.isFinite(beatVmax)) { vPeaks.push(beatVmax); vEnds.push(beatVmin); } beatVmax = -Infinity; beatVmin = Infinity; }
   }
@@ -154,6 +159,8 @@ for (let i = 0; i < steps; i++) {
   }
   if (FETAL) {
     for (const n of fetalFlows) add(n, M[n]?.flow);
+    if ((M.LA_RAIVCI?.flow ?? 0) + (M.LA_RASVC?.flow ?? 0) < 0) foRtoL++; // foramen flow right-to-left this step
+    { const q = (M.LA_RAIVCI?.flow ?? 0) + (M.LA_RASVC?.flow ?? 0); foTotVol += Math.abs(q); if (q < 0) foRtlVol -= q; }
     if (i % 25 === 0) {
       gasN++;
       for (const [site, n] of Object.entries(gasSites)) {
@@ -275,6 +282,9 @@ if (FETAL) {
     aa_so2: g("aa_so2"), ivc_so2: g("ivc_so2"), svc_so2: g("svc_so2"), dao_so2: g("dao_so2"),
     bv_body: toKgMl(bloodVol), bv_fetoplacental: toKgMl(bloodVol + plVol), bv_placental_fraction: (100 * plVol) / (bloodVol + plVol),
     vo2: o2up * 60 * O2_ML_PER_MMOL / W, rq: co2out / o2up,
+    // fetal shunt directions (share of the window's steps), the fetal-maternal temperature gradient, the size
+    da_rtl: daTotVol > 0 ? (100 * daRtlVol) / daTotVol : NaN, fo_rtl: foTotVol > 0 ? (100 * foRtlVol) / foTotVol : NaN,
+    temp_gradient: vit.temp - (M.PL_MAT?.temp ?? NaN), weight: W,
   });
 }
 const extras = {

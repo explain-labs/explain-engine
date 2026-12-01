@@ -1,0 +1,1914 @@
+{
+ "name": "fetus_24wk",
+ "description": "Literature reference values for a human fetus in utero at 24+0 weeks (0.65 kg): healthy, appropriate for gestational age, singleton, mother at rest (adult_female_pregnant_24wk), not in labour. Hybrid route: term-fetus value x the within-study 24-vs-40 wk change where one study covers both ages, absolute 24 wk values otherwise. Grades: A human fetal data at ~24 wk; B wider GA band, synthesis or short interpolation; B/C extrapolated; C derived, carried over, method-dependent or ovine ('C ovine').",
+ "state": "fetus in utero, 24+0 wk, 0.65 kg; placenta is the gas exchanger against a fixed maternal pool (intervillous outflow of adult_female_pregnant_24wk); fluid-filled lungs, no fetal breathing; wide-open ductus arteriosus and foramen ovale (right-to-left); fetal haemoglobin; amniotic environment",
+ "compiled": "2026-11-30",
+ "doc": "docs/Fetus24wkReference.md",
+ "base": "term_neonate_72h",
+ "sources": {
+  "acharya2005": {
+   "cite": "Acharya G et al. Reference ranges for umbilical vein blood flow in the second half of pregnancy based on longitudinal data. Prenat Diagn 2005;25:99-111",
+   "doi": "10.1002/pd.1091",
+   "pmid": "15712315"
+  },
+  "amorimcosta2016": {
+   "cite": "Amorim-Costa C et al. Gender-specific reference charts for cardiotocographic parameters throughout normal pregnancy (9701 fetuses). Eur J Obstet Gynecol Reprod Biol 2016;199:102-7",
+   "doi": "10.1016/j.ejogrb.2016.01.036",
+   "pmid": "26921476"
+  },
+  "asakura2004": {
+   "cite": "Asakura H. Fetal and neonatal thermoregulation. J Nippon Med Sch 2004;71:360-70",
+   "doi": null,
+   "pmid": null
+  },
+  "bokenkamp2001": {
+   "cite": "Bökenkamp A et al. Fetal serum concentrations of cystatin C and beta2-microglobulin as predictors of postnatal kidney function. Am J Obstet Gynecol 2001;185:468-75",
+   "doi": "10.1067/mob.2001.115283",
+   "pmid": "11518911"
+  },
+  "carter2015": {
+   "cite": "Carter AM. Placental gas exchange and the oxygen supply to the fetus. Compr Physiol 2015;5:1381-403",
+   "doi": "10.1002/cphy.c140073",
+   "pmid": "26140722"
+  },
+  "chabaneix2014": {
+   "cite": "Chabaneix J et al. Profiling left and right ventricular proportional output during fetal life with a novel systolic index in the aortic isthmus (260 fetuses, 18-37 wk). Ultrasound Obstet Gynecol 2014;44:176-81",
+   "doi": "10.1002/uog.13345",
+   "pmid": "24585706"
+  },
+  "dehalleux2002": {
+   "cite": "De Halleux V et al. The effect of blood transfusion on the hemoglobin oxygen dissociation curve of very early preterm infants during the first week of life (11 infants, 25.1 +/- 1 wk). Semin Perinatol 2002;26:411-5",
+   "doi": "10.1053/sper.2002.37313",
+   "pmid": "12537312"
+  },
+  "economides1989": {
+   "cite": "Economides DL, Nicolaides KH. Blood glucose and oxygen tension levels in small-for-gestational-age fetuses. Am J Obstet Gynecol 1989;160:385-9",
+   "doi": "10.1016/0002-9378(89)90453-5",
+   "pmid": "2916623"
+  },
+  "eshbroder2004": {
+   "cite": "Esh-Broder E et al. Free-hand 3D echocardiography in the evaluation of fetal cardiac ejection fraction. Ultrasound Obstet Gynecol 2004;23:546-51",
+   "doi": "10.1002/uog.1059",
+   "pmid": "15170793"
+  },
+  "fenton2013": {
+   "cite": "Fenton TR, Kim JH. A systematic review and meta-analysis to revise the Fenton growth chart for preterm infants. BMC Pediatr 2013;13:59",
+   "doi": "10.1186/1471-2431-13-59",
+   "pmid": "23601190"
+  },
+  "fetus_term": {
+   "cite": "Term-fetus anchor: the author-agreed fetus_term reference values (40+0 wk, 3.545 kg), 2026-10-19 (scripts/reference/term_fetus.json at git 9386764, removed 2026-10-25)",
+   "doi": null,
+   "pmid": null
+  },
+  "hamill2011": {
+   "cite": "Hamill N et al. Fetal cardiac ventricular volume, cardiac output, and ejection fraction determined with 4D ultrasound (STIC/VOCAL). Am J Obstet Gynecol 2011;205:76.e1-10",
+   "doi": "10.1016/j.ajog.2011.02.028",
+   "pmid": "21531373"
+  },
+  "johnson2000": {
+   "cite": "Johnson P, Maxwell DJ, Tynan MJ, Allan LD. Intracardiac pressures in the human fetus (39 fetuses, 16-29 wk). Heart 2000;84:59-63",
+   "doi": "10.1136/heart.84.1.59",
+   "pmid": "10862590"
+  },
+  "kiserud2006": {
+   "cite": "Kiserud T et al. Fetal cardiac output, distribution to the placenta and impact of placental compromise. Ultrasound Obstet Gynecol 2006;28:126-36",
+   "doi": "10.1002/uog.2832",
+   "pmid": "16826560"
+  },
+  "kiserud2006dv": {
+   "cite": "Kiserud T et al. Ductus venosus shunting in growth-restricted fetuses and the effect of umbilical circulatory compromise. Ultrasound Obstet Gynecol 2006;28:143-9",
+   "doi": "10.1002/uog.2784",
+   "pmid": "16770753"
+  },
+  "macgregor1988": {
+   "cite": "MacGregor SN et al. Prediction of fetoplacental blood volume in isoimmunized pregnancy. Am J Obstet Gynecol 1988;159:1493-7",
+   "doi": "10.1016/0002-9378(88)90581-9",
+   "pmid": "3207128"
+  },
+  "marconi1996": {
+   "cite": "Marconi AM et al. The impact of gestational age and fetal growth on the maternal-fetal glucose concentration difference. Obstet Gynecol 1996;87:937-42",
+   "doi": "10.1016/0029-7844(96)00048-8",
+   "pmid": "8649702"
+  },
+  "messing2013": {
+   "cite": "Messing B et al. Fetal tricuspid annular plane systolic excursion (f-TAPSE). Ultrasound Obstet Gynecol 2013;42:182-8",
+   "doi": "10.1002/uog.12375",
+   "pmid": "23288668"
+  },
+  "mielke2000": {
+   "cite": "Mielke G, Benda N. Blood flow velocity waveforms of the fetal pulmonary artery and the ductus arteriosus: reference ranges from 13 weeks to term. Ultrasound Obstet Gynecol 2000;15:213-8",
+   "doi": "10.1046/j.1469-0705.2000.00082.x",
+   "pmid": "10846777"
+  },
+  "mielke2001": {
+   "cite": "Mielke G, Benda N. Cardiac output and central distribution of blood flow in the human fetus (222 fetuses, 13-41 wk). Circulation 2001;103:1662-8",
+   "doi": "10.1161/01.cir.103.12.1662",
+   "pmid": "11273994"
+  },
+  "moniz1985": {
+   "cite": "Moniz CF et al. Normal reference ranges for biochemical substances relating to renal, hepatic, and bone function in fetal and maternal plasma throughout pregnancy. J Clin Pathol 1985;38:468-72",
+   "doi": null,
+   "pmid": null
+  },
+  "nicolaides1988": {
+   "cite": "Nicolaides KH et al. Fetal haemoglobin by gestational age (mean and -2 SD table, 18-34 wk), as reproduced in clinical-trial protocol NCT03842189",
+   "doi": null,
+   "pmid": null
+  },
+  "nicolaides1989": {
+   "cite": "Nicolaides KH, Economides DL, Soothill PW. Blood gases, pH, and lactate in appropriate- and small-for-gestational-age fetuses. Am J Obstet Gynecol 1989;161:996-1001",
+   "doi": "10.1016/0002-9378(89)90770-9",
+   "pmid": "2801852"
+  },
+  "phillipos1994": {
+   "cite": "Phillipos EZ et al. The echocardiographic assessment of the human fetal foramen ovale. J Am Soc Echocardiogr 1994;7:257-63",
+   "doi": "10.1016/s0894-7317(14)80396-9",
+   "pmid": "8060642"
+  },
+  "pregnant24": {
+   "cite": "Maternal side: the calibrated adult_female_pregnant_24wk scenario (docs/PregnancyReference.md), intervillous outflow PL_IVS after a 30 s run",
+   "doi": null,
+   "pmid": null
+  },
+  "prsa2014": {
+   "cite": "Prsa M et al. Reference ranges of blood flow in the major vessels of the normal human fetal circulation at term by phase-contrast MRI. Circ Cardiovasc Imaging 2014;7:663-70",
+   "doi": "10.1161/CIRCIMAGING.113.001859",
+   "pmid": "24874055"
+  },
+  "rabinowitz1989": {
+   "cite": "Rabinowitz R et al. Measurement of fetal urine production in normal pregnancy by real-time ultrasonography. Am J Obstet Gynecol 1989;161:1264-6",
+   "doi": "10.1016/0002-9378(89)90679-0",
+   "pmid": "2686448"
+  },
+  "radaelli2012": {
+   "cite": "Radaelli T et al. Estimation of fetal oxygen uptake in human term pregnancies (26 term pregnancies, umbilical flow x uv-ua O2 content). J Matern Fetal Neonatal Med 2012;25:174-9",
+   "doi": "10.3109/14767058.2011.566948",
+   "pmid": "21473676"
+  },
+  "rasanen1996": {
+   "cite": "Rasanen J et al. Role of the pulmonary circulation in the distribution of human fetal cardiac output during the second half of pregnancy (63 fetuses). Circulation 1996;94:1068-73",
+   "doi": "10.1161/01.cir.94.5.1068",
+   "pmid": "8790048"
+  },
+  "rudolph": {
+   "cite": "Rudolph AM. Congenital Diseases of the Heart: Clinical-Physiological Considerations, 3rd ed. Wiley-Blackwell 2009, ch. 1 (fetal lamb pressures, gases, saturations)",
+   "doi": null,
+   "pmid": null
+  },
+  "segar2002": {
+   "cite": "Segar JL et al. Effects of fetal ovine adrenalectomy on sympathetic and baroreflex responses at birth (fetal sheep 140-141 d). Am J Physiol Regul Integr Comp Physiol 2002;283:R460-7 (ovine)",
+   "doi": "10.1152/ajpregu.00056.2002",
+   "pmid": "12121859"
+  },
+  "siggaard1995": {
+   "cite": "Siggaard-Andersen O, Huch R. The oxygen status of fetal blood. Acta Anaesthesiol Scand 1995;39 Suppl 107:129-35 (synthesis of cordocentesis data, weeks 30 and 40; http://www.siggaard-andersen.dk/FetalBlood.pdf)",
+   "doi": null,
+   "pmid": null
+  },
+  "simioni2012": {
+   "cite": "Simioni C et al. Fetal cardiac output and ejection fraction by STIC: male vs female fetuses. Rev Bras Cir Cardiovasc 2012;27:275-82",
+   "doi": "10.5935/1678-9741.20120058",
+   "pmid": "22996979"
+  },
+  "soothill1986": {
+   "cite": "Soothill PW et al. Effect of gestational age on fetal and intervillous blood gas and acid-base values in human pregnancy. Fetal Ther 1986;1:168-75",
+   "doi": "10.1159/000262264",
+   "pmid": "3454532"
+  },
+  "sun2015": {
+   "cite": "Sun L et al. Reduced fetal cerebral oxygen consumption is associated with smaller brain size in fetuses with congenital heart disease (30 normal controls at 36 wk). Circulation 2015;131:1313-23",
+   "doi": "10.1161/CIRCULATIONAHA.114.013051",
+   "pmid": "25762062"
+  },
+  "szpinda": {
+   "cite": "Szpinda M, ductus arteriosus morphometry regression (diameter 0.2072 + 0.0935 x GA mm), as quoted in component_models/Pda.js",
+   "doi": null,
+   "pmid": null
+  },
+  "touboul2008": {
+   "cite": "Touboul C et al. Normal fetal urine production rate estimated with 3D ultrasonography (VOCAL). Am J Obstet Gynecol 2008;199:57.e1-5",
+   "doi": "10.1016/j.ajog.2007.12.012",
+   "pmid": "18295175"
+  },
+  "vanzadelhoff2023": {
+   "cite": "van Zadelhoff AC et al. Age-dependent changes in arterial blood pressure in neonates during the first week of life: reference values and development of a model. Br J Anaesth 2023;130:585-94",
+   "doi": "10.1016/j.bja.2023.01.024",
+   "pmid": "36858885"
+  },
+  "vo2review": {
+   "cite": "Human fetal VO2 estimates as quoted in Cetin I et al., 'The hypoxic fetus as a patient: adaptations to the intrauterine environment' (Univ. Milan): Bonds 1986 calorimetry 6.8 mL/min/kg; Acharya & Sitras umbilical uptake 0.29 mmol/min/kg; Radaelli 0.24 mmol/min/kg; fetal lamb (Philipps) 8.1 mL/min/kg",
+   "doi": null,
+   "pmid": null
+  },
+  "wassink2014": {
+   "cite": "Wassink G et al. Does maturity affect cephalic perfusion and T/QRS ratio during prolonged umbilical cord occlusion in fetal sheep? Obstet Gynecol Int 2014:314159 (ovine)",
+   "doi": "10.1155/2014/314159",
+   "pmid": "24693290"
+  },
+  "zhang2016": {
+   "cite": "Zhang J et al. Evaluation of right ventricular function in fetal hypoplastic left heart syndrome using STIC (151 normal controls, mean 30.2 wk). Cardiovasc Ultrasound 2016;14:12",
+   "doi": "10.1186/s12947-016-0056-5",
+   "pmid": "27066831"
+  }
+ },
+ "variables": [
+  {
+   "key": "hr",
+   "group": "hemodynamics",
+   "label": "Heart rate (CTG baseline)",
+   "unit": "bpm",
+   "mean": 145,
+   "sd": null,
+   "low": 130,
+   "high": 160,
+   "range_type": "range",
+   "method": "cardiotocography",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "amorimcosta2016"
+   ],
+   "grade": "A/B",
+   "model_readout": "Monitor.heart_rate",
+   "notes": "[H] Term 136 + the 9 bpm fall from 24 to 40 wk within Amorim-Costa 2016 (9701 CTGs)."
+  },
+  {
+   "key": "map",
+   "group": "hemodynamics",
+   "label": "Mean arterial pressure",
+   "unit": "mmHg",
+   "mean": 33,
+   "sd": null,
+   "low": 28,
+   "high": 38,
+   "range_type": "range",
+   "method": "chronic catheter, fetal sheep",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "rudolph",
+    "wassink2014",
+    "vanzadelhoff2023",
+    "segar2002"
+   ],
+   "grade": "C ovine",
+   "model_readout": "Monitor.minmax.abp_pre_pres_mean",
+   "notes": "[H] Term 50 x 0.65: fetal lamb MAP rises linearly from 25-30 mmHg at ~60 d to 55-60 near term (Rudolph ch. 1); 24/40 = 0.6 of gestation = lamb ~88 d -> 37.4/57.5. Cross-checks: Wassink 2014 ovine 0.6 GA ~36; born at 24 wk MAP ~34 at 24 h (van Zadelhoff 2023), and birth raises MAP (lambs +13 in the first hour, Segar 2002). No human fetal arterial pressure exists."
+  },
+  {
+   "key": "sbp",
+   "group": "hemodynamics",
+   "label": "Systolic arterial pressure",
+   "unit": "mmHg",
+   "mean": 42,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "rudolph"
+   ],
+   "grade": "C ovine",
+   "model_readout": "Monitor.minmax.abp_pre_pres_max",
+   "notes": "[H] MAP 33 + 2/3 of PP 13."
+  },
+  {
+   "key": "dbp",
+   "group": "hemodynamics",
+   "label": "Diastolic arterial pressure",
+   "unit": "mmHg",
+   "mean": 29,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "rudolph"
+   ],
+   "grade": "C ovine",
+   "model_readout": "Monitor.minmax.abp_pre_pres_min",
+   "notes": "[H] MAP 33 - PP 13 / 3."
+  },
+  {
+   "key": "pp",
+   "group": "hemodynamics",
+   "label": "Pulse pressure",
+   "unit": "mmHg",
+   "mean": 13,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "rudolph"
+   ],
+   "grade": "C ovine",
+   "model_readout": "derived sbp - dbp",
+   "notes": "[H] Term 20 x 0.65 (same lamb ratio as MAP)."
+  },
+  {
+   "key": "pa_ao",
+   "group": "hemodynamics",
+   "label": "PA minus aorta, mean pressure",
+   "unit": "mmHg",
+   "mean": 0,
+   "sd": null,
+   "low": 0,
+   "high": 2,
+   "range_type": "range",
+   "method": "direct intracardiac",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "johnson2000",
+    "rudolph"
+   ],
+   "grade": "B",
+   "model_readout": "Monitor PAP mean - ABP mean",
+   "notes": "[A] Wide-open duct: no LV-RV pressure difference in direct human measurements 16-29 wk (Johnson 2000); aorta = PA in fetal lambs from ~60 d to near term (Rudolph)."
+  },
+  {
+   "key": "cvp",
+   "group": "hemodynamics",
+   "label": "Atrial (central venous) pressure",
+   "unit": "mmHg",
+   "mean": 3,
+   "sd": null,
+   "low": 1,
+   "high": 5,
+   "range_type": "range",
+   "method": "direct intracardiac",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "johnson2000",
+    "rudolph"
+   ],
+   "grade": "C",
+   "model_readout": "Monitor.minmax.cvp_pres_mean",
+   "notes": "[A] Johnson 2000: atrial pressures equal and constant 16-29 wk (value in the full text only); fetal lamb RA 2-3, LA 1-2 lower (Rudolph). Relative to amniotic pressure."
+  },
+  {
+   "key": "lv_sv",
+   "group": "heart",
+   "label": "LV stroke volume",
+   "unit": "mL/kg",
+   "mean": 1.27,
+   "sd": null,
+   "low": 1.02,
+   "high": 1.52,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "mielke2001"
+   ],
+   "grade": "C",
+   "model_readout": "LVO / HR",
+   "notes": "[D] CVO 450 x LV 41 % / HR 145."
+  },
+  {
+   "key": "rv_sv",
+   "group": "heart",
+   "label": "RV stroke volume",
+   "unit": "mL/kg",
+   "mean": 1.8,
+   "sd": null,
+   "low": 1.44,
+   "high": 2.16,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "mielke2001"
+   ],
+   "grade": "C",
+   "model_readout": "RVO / HR",
+   "notes": "[D] CVO 450 x RV 58 % / HR 145."
+  },
+  {
+   "key": "lv_ef",
+   "group": "heart",
+   "label": "LV ejection fraction",
+   "unit": "%",
+   "mean": 70,
+   "sd": null,
+   "low": 60,
+   "high": 78,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "hamill2011",
+    "simioni2012",
+    "eshbroder2004"
+   ],
+   "grade": "C",
+   "model_readout": "derived",
+   "notes": "[H] As term (ratio 1.0): 4D-echo shows no clear GA trend; method-dependent and the LV/RV order differs between studies."
+  },
+  {
+   "key": "rv_ef",
+   "group": "heart",
+   "label": "RV ejection fraction",
+   "unit": "%",
+   "mean": 62,
+   "sd": null,
+   "low": 55,
+   "high": 70,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "zhang2016",
+    "hamill2011"
+   ],
+   "grade": "C",
+   "model_readout": "derived",
+   "notes": "[H] As term (ratio 1.0)."
+  },
+  {
+   "key": "lv_edv",
+   "group": "heart",
+   "label": "LV end-diastolic volume",
+   "unit": "mL/kg",
+   "mean": 1.81,
+   "sd": null,
+   "low": 1.36,
+   "high": 2.26,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "hamill2011"
+   ],
+   "grade": "C",
+   "model_readout": "LV.vol max",
+   "notes": "[D] LV SV / EF 0.70 (+/-25 %)."
+  },
+  {
+   "key": "lv_esv",
+   "group": "heart",
+   "label": "LV end-systolic volume",
+   "unit": "mL/kg",
+   "mean": 0.54,
+   "sd": null,
+   "low": 0.41,
+   "high": 0.68,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "hamill2011"
+   ],
+   "grade": "C",
+   "model_readout": "LV.vol min",
+   "notes": "[D] EDV - SV (+/-25 %)."
+  },
+  {
+   "key": "rv_edv",
+   "group": "heart",
+   "label": "RV end-diastolic volume",
+   "unit": "mL/kg",
+   "mean": 2.9,
+   "sd": null,
+   "low": 2.18,
+   "high": 3.63,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "zhang2016"
+   ],
+   "grade": "C",
+   "model_readout": "RV.vol max",
+   "notes": "[D] RV SV / EF 0.62 (+/-25 %)."
+  },
+  {
+   "key": "rv_esv",
+   "group": "heart",
+   "label": "RV end-systolic volume",
+   "unit": "mL/kg",
+   "mean": 1.1,
+   "sd": null,
+   "low": 0.83,
+   "high": 1.38,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "zhang2016"
+   ],
+   "grade": "C",
+   "model_readout": "RV.vol min",
+   "notes": "[D] EDV - SV (+/-25 %)."
+  },
+  {
+   "key": "rv_tapse",
+   "group": "heart",
+   "label": "TAPSE",
+   "unit": "mm",
+   "mean": 4.4,
+   "sd": null,
+   "low": 3.0,
+   "high": 6.0,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "messing2013"
+   ],
+   "grade": "B",
+   "model_readout": "none (reference only; no read-out)",
+   "notes": "[A] Messing 2013: 3.6 mm at 21 wk + 0.28 mm/wk (the term anchor 8.7 is from the same study)."
+  },
+  {
+   "key": "mv_ea",
+   "group": "heart",
+   "label": "Mitral E/A ratio",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only (step 1): value still to be sourced from a fetal GA series; fetal filling is A-wave dominant (E/A < 1)."
+  },
+  {
+   "key": "tv_ea",
+   "group": "heart",
+   "label": "Tricuspid E/A ratio",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only (step 1): value still to be sourced from a fetal GA series; fetal filling is A-wave dominant (E/A < 1)."
+  },
+  {
+   "key": "lv_mpi",
+   "group": "heart",
+   "label": "LV myocardial performance (Tei) index",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only (step 1): value still to be sourced from a fetal GA series; fetal filling is A-wave dominant (E/A < 1)."
+  },
+  {
+   "key": "av_vpeak",
+   "group": "heart",
+   "label": "Aortic valve peak velocity",
+   "unit": "m/s",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only (step 1): value still to be sourced from a fetal GA series; fetal filling is A-wave dominant (E/A < 1)."
+  },
+  {
+   "key": "pv_vpeak",
+   "group": "heart",
+   "label": "Pulmonary valve peak velocity",
+   "unit": "m/s",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only (step 1): value still to be sourced from a fetal GA series; fetal filling is A-wave dominant (E/A < 1)."
+  },
+  {
+   "key": "cvo",
+   "group": "flows",
+   "label": "Combined ventricular output",
+   "unit": "mL/kg/min",
+   "mean": 450,
+   "sd": null,
+   "low": 350,
+   "high": 550,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "mielke2001",
+    "kiserud2006"
+   ],
+   "grade": "A/B",
+   "model_readout": "LVO + RVO",
+   "notes": "[H] Term 450 x 1.0: CVO per kg flat with GA (Mielke 2001 425, 13-41 wk; Kiserud 2006 400, 18-41 wk)."
+  },
+  {
+   "key": "rv_share",
+   "group": "flows",
+   "label": "RV share of combined output",
+   "unit": "%",
+   "mean": 58,
+   "sd": null,
+   "low": 55,
+   "high": 62,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "mielke2001",
+    "rasanen1996"
+   ],
+   "grade": "A",
+   "model_readout": "RVO / CVO",
+   "notes": "[H] Term 58 x 1.0: RV/LV 1.42, not GA-dependent (Mielke 2001)."
+  },
+  {
+   "key": "lung_share",
+   "group": "flows",
+   "label": "Pulmonary blood flow, share of CVO",
+   "unit": "%",
+   "mean": 13,
+   "sd": null,
+   "low": 8,
+   "high": 20,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "rasanen1996",
+    "mielke2001"
+   ],
+   "grade": "B",
+   "model_readout": "(PAAL_LL_ART + PAAR_RL_ART) / CVO",
+   "notes": "[H] Term 18 x 0.71: Rasanen 1996 lungs 13 % at 20 wk -> 25 % at 30 wk, flat after -> ~18 at 24 / 25 at term. Mielke 11 % (all GA)."
+  },
+  {
+   "key": "fo_share",
+   "group": "flows",
+   "label": "Foramen ovale flow (R->L), share of CVO",
+   "unit": "%",
+   "mean": 29,
+   "sd": null,
+   "low": 22,
+   "high": 37,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "mielke2001",
+    "rasanen1996"
+   ],
+   "grade": "B",
+   "model_readout": "Shunts.flow_fo / CVO",
+   "notes": "[I] Identity LV 42 - lungs 13. Rasanen's own 24/40 ratio would give ~37 (inconsistent with the LV share); Mielke 33 %."
+  },
+  {
+   "key": "da_share",
+   "group": "flows",
+   "label": "Ductus arteriosus flow (PA->Ao), share of CVO",
+   "unit": "%",
+   "mean": 45,
+   "sd": null,
+   "low": 38,
+   "high": 52,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "mielke2001",
+    "rasanen1996"
+   ],
+   "grade": "B",
+   "model_readout": "Pda.flow_pa / CVO",
+   "notes": "[I] Identity RV 58 - lungs 13; Mielke 46 %, Rasanen: DA share unchanged with GA."
+  },
+  {
+   "key": "placental_share",
+   "group": "flows",
+   "label": "Placental (umbilical) share of CVO",
+   "unit": "%",
+   "mean": 38,
+   "sd": null,
+   "low": 30,
+   "high": 45,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "kiserud2006",
+    "prsa2014"
+   ],
+   "grade": "B",
+   "model_readout": "umbilical flow / CVO",
+   "notes": "[H] Term 25 x 1.57: Kiserud 2006 one third of CVO through most of the second half, one fifth after 32 wk (33/21). Kiserud's absolute ~33 % is the cross-check. Author's choice 38."
+  },
+  {
+   "key": "uv_flow",
+   "group": "flows",
+   "label": "Umbilical vein flow",
+   "unit": "mL/kg/min",
+   "mean": 170,
+   "sd": null,
+   "low": 130,
+   "high": 210,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "kiserud2006",
+    "acharya2005"
+   ],
+   "grade": "A/B",
+   "model_readout": "PL_UMB_VEN_IVCI.flow",
+   "notes": "[I] 38 % x 450. Acharya 2005 (longitudinal): UV flow per kg falls toward term."
+  },
+  {
+   "key": "svc_share",
+   "group": "flows",
+   "label": "SVC flow, share of CVO",
+   "unit": "%",
+   "mean": 30,
+   "sd": null,
+   "low": 20,
+   "high": 40,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fetus_term",
+    "sun2015",
+    "prsa2014"
+   ],
+   "grade": "C",
+   "model_readout": "SVC return / CVO",
+   "notes": "[H] As term (ratio 1.0, no within-study series): fetal MRI exists only after 30 wk."
+  },
+  {
+   "key": "dao_share",
+   "group": "flows",
+   "label": "Descending aorta flow, share of CVO",
+   "unit": "%",
+   "mean": 68,
+   "sd": null,
+   "low": 55,
+   "high": 78,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "prsa2014"
+   ],
+   "grade": "C",
+   "model_readout": "AD flow / CVO",
+   "notes": "[D] Lower-body share as at term (55 - 25 = 30 %) + placenta 38 %; includes the umbilical arteries."
+  },
+  {
+   "key": "cbf",
+   "group": "flows",
+   "label": "Cerebral blood flow",
+   "unit": "mL/kg/min",
+   "mean": 100,
+   "sd": null,
+   "low": 75,
+   "high": 125,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "sun2015"
+   ],
+   "grade": "C",
+   "model_readout": "Brain inflow",
+   "notes": "[D] ~75 % of SVC flow (0.75 x 0.30 x 450), as at term."
+  },
+  {
+   "key": "dv_share",
+   "group": "flows",
+   "label": "Ductus venosus shunt fraction of UV flow",
+   "unit": "%",
+   "mean": 30,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "kiserud2006dv"
+   ],
+   "grade": "B",
+   "model_readout": "none (no ductus venosus in the model)",
+   "notes": "[A] Reference only: DV shunting is higher at mid-gestation and falls toward 28-32 wk."
+  },
+  {
+   "key": "da_rtl",
+   "group": "shunts",
+   "label": "Duct flow PA->Ao, share of the duct's flow volume",
+   "unit": "%",
+   "mean": 100,
+   "sd": null,
+   "low": 95,
+   "high": 100,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "rudolph",
+    "mielke2000"
+   ],
+   "grade": "B",
+   "model_readout": "share of |AAR_DA flow| volume going PA->Ao",
+   "notes": "[A] Fetal duct: right-to-left (PA -> descending aorta) through the whole cycle. Measured by volume (revised 2026-11-30; was the share of time steps, which counts the sign chatter of a near-zero flow)."
+  },
+  {
+   "key": "fo_rtl",
+   "group": "shunts",
+   "label": "Foramen flow R->L, share of the foramen's flow volume",
+   "unit": "%",
+   "mean": 100,
+   "sd": null,
+   "low": 95,
+   "high": 100,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "rudolph"
+   ],
+   "grade": "B",
+   "model_readout": "share of |LA_RAIVCI + LA_RASVC flow| volume going R->L",
+   "notes": "[A] Fetal foramen: right-to-left only; the flap (septum primum) closes against the septum secundum when LA pressure rises, and in the fetal lamb RA pressure stays slightly above LA in all phases (Rudolph ch. 1). Measured by volume, i.e. left-to-right < 5 % of the foramen volume (revised 2026-11-30; the share of time steps counted the sign chatter of the flap resistor near zero gradient)."
+  },
+  {
+   "key": "isthmus_forward",
+   "group": "shunts",
+   "label": "Aortic isthmus: forward flow through systole",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "chabaneix2014"
+   ],
+   "grade": "B",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only (qualitative): isthmic systolic index ~0.2 up to 22-23 wk; the end-systolic reversal from RV dominance appears only from ~28 wk (0 at 30-31 wk)."
+  },
+  {
+   "key": "pda_v_peak",
+   "group": "shunts",
+   "label": "Duct peak systolic velocity",
+   "unit": "m/s",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "mielke2000"
+   ],
+   "grade": "-",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only: Mielke & Benda 2000 has GA tables (not in the abstract); value still to be added."
+  },
+  {
+   "key": "pda_diam",
+   "group": "shunts",
+   "label": "Ductus arteriosus diameter (anatomy)",
+   "unit": "mm",
+   "mean": 2.45,
+   "sd": null,
+   "low": 2.0,
+   "high": 2.9,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "szpinda"
+   ],
+   "grade": "B",
+   "model_readout": "none (Pda.diameter_ao_max is a calibration lever)",
+   "notes": "[A] Reference only: Szpinda 0.2072 + 0.0935 x 24. In the model the duct size is the lever for PA = Ao."
+  },
+  {
+   "key": "fo_diam",
+   "group": "shunts",
+   "label": "Foramen ovale diameter",
+   "unit": "mm",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "phillipos1994"
+   ],
+   "grade": "C",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only: grows linearly with GA (numbers not in the abstract)."
+  },
+  {
+   "key": "uv_po2",
+   "group": "gases",
+   "label": "Umbilical vein pO2",
+   "unit": "mmHg",
+   "mean": 45,
+   "sd": null,
+   "low": 38,
+   "high": 51,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "soothill1986",
+    "nicolaides1989",
+    "pregnant24"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_VEN po2",
+   "notes": "[H] Term 31.5 + the within-synthesis change (-0.85 mmHg/wk). Siggaard-Andersen week-30 -> week-40 trend extended back to 24 wk (no week-24 table; Soothill 1986 / Nicolaides 1989 give regressions only in figures). Must stay below the maternal pool (51): near-equilibrium before 30 wk."
+  },
+  {
+   "key": "uv_so2",
+   "group": "gases",
+   "label": "Umbilical vein SO2",
+   "unit": "%",
+   "mean": 89,
+   "sd": null,
+   "low": 82,
+   "high": 94,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_VEN so2",
+   "notes": "[D] From pO2 45 at P50 18.5 (the ratio route overshoots the 100 % ceiling)."
+  },
+  {
+   "key": "uv_pco2",
+   "group": "gases",
+   "label": "Umbilical vein pCO2",
+   "unit": "mmHg",
+   "mean": 35,
+   "sd": null,
+   "low": 31,
+   "high": 39,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "nicolaides1989",
+    "pregnant24"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_VEN pco2",
+   "notes": "[H] Term 38 - 0.21 mmHg/wk x 16. Siggaard-Andersen week-30 -> week-40 trend extended back to 24 wk (no week-24 table; Soothill 1986 / Nicolaides 1989 give regressions only in figures). = maternal pool 35."
+  },
+  {
+   "key": "uv_ph",
+   "group": "gases",
+   "label": "Umbilical vein pH",
+   "unit": "-",
+   "mean": 7.41,
+   "sd": null,
+   "low": 7.37,
+   "high": 7.45,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "nicolaides1989"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_VEN ph",
+   "notes": "[H] Siggaard-Andersen week-30 -> week-40 trend extended back to 24 wk (no week-24 table; Soothill 1986 / Nicolaides 1989 give regressions only in figures)."
+  },
+  {
+   "key": "uv_be",
+   "group": "gases",
+   "label": "Umbilical vein base excess",
+   "unit": "mmol/L",
+   "mean": -2.5,
+   "sd": null,
+   "low": -5,
+   "high": 0,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "soothill1986"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_VEN be",
+   "notes": "[A] As the earlier fetal sets."
+  },
+  {
+   "key": "ua_so2",
+   "group": "gases",
+   "label": "Umbilical artery SO2",
+   "unit": "%",
+   "mean": 70,
+   "sd": null,
+   "low": 62,
+   "high": 80,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "nicolaides1989",
+    "radaelli2012"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_ART so2",
+   "notes": "[H] Siggaard trend gives ~72; set to 70 so the Fick balance closes with VO2 5.6 (UV flow 170, Hb 12.4: gap ~20 points)."
+  },
+  {
+   "key": "ua_po2",
+   "group": "gases",
+   "label": "Umbilical artery pO2",
+   "unit": "mmHg",
+   "mean": 29.5,
+   "sd": null,
+   "low": 24,
+   "high": 35,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "nicolaides1989"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_ART po2",
+   "notes": "[H] Term 23 + 0.41 mmHg/wk x 16. Siggaard-Andersen week-30 -> week-40 trend extended back to 24 wk (no week-24 table; Soothill 1986 / Nicolaides 1989 give regressions only in figures)."
+  },
+  {
+   "key": "ua_pco2",
+   "group": "gases",
+   "label": "Umbilical artery pCO2",
+   "unit": "mmHg",
+   "mean": 40,
+   "sd": null,
+   "low": 36,
+   "high": 45,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "nicolaides1989"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_ART pco2",
+   "notes": "[H] Siggaard-Andersen week-30 -> week-40 trend extended back to 24 wk (no week-24 table; Soothill 1986 / Nicolaides 1989 give regressions only in figures)."
+  },
+  {
+   "key": "ua_ph",
+   "group": "gases",
+   "label": "Umbilical artery pH",
+   "unit": "-",
+   "mean": 7.38,
+   "sd": null,
+   "low": 7.34,
+   "high": 7.42,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "nicolaides1989"
+   ],
+   "grade": "B/C",
+   "model_readout": "PL_UMB_ART ph",
+   "notes": "[H] Siggaard-Andersen week-30 -> week-40 trend extended back to 24 wk (no week-24 table; Soothill 1986 / Nicolaides 1989 give regressions only in figures)."
+  },
+  {
+   "key": "uv_ua_pco2",
+   "group": "gases",
+   "label": "UA minus UV pCO2",
+   "unit": "mmHg",
+   "mean": 5,
+   "sd": null,
+   "low": 3,
+   "high": 9,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995"
+   ],
+   "grade": "B",
+   "model_readout": "derived",
+   "notes": "[A] ~5 mmHg at every GA (Siggaard-Andersen)."
+  },
+  {
+   "key": "aa_so2",
+   "group": "gases",
+   "label": "Ascending aorta (pre-ductal) SO2",
+   "unit": "%",
+   "mean": 72,
+   "sd": null,
+   "low": 64,
+   "high": 80,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "rudolph",
+    "siggaard1995"
+   ],
+   "grade": "C",
+   "model_readout": "AA so2",
+   "notes": "[D] UV 89 - ~17 (term UV - AA 15; better streaming at 24 wk with the larger foramen share). Fetal lamb AA 65 at UV 80-85 (Rudolph)."
+  },
+  {
+   "key": "svc_so2",
+   "group": "gases",
+   "label": "SVC SO2",
+   "unit": "%",
+   "mean": 60,
+   "sd": null,
+   "low": 52,
+   "high": 66,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "rudolph",
+    "siggaard1995",
+    "sun2015"
+   ],
+   "grade": "C",
+   "model_readout": "SVC so2",
+   "notes": "[D] Fick from the agreed targets (revised 2026-11-30; was AA - 24 = 48): head and arms take ~65 % of VO2 5.6 (Sun 2015 brain share) from an SVC flow of ~30 % of CVO 450 (~135 mL/kg/min) at Hb 12.4 -> AA - SVC ~12-14 points. The term/lamb gap of 20-25 cannot coexist with the 24 wk SVC flow share: it would need the whole-fetus VO2 in the upper body."
+  },
+  {
+   "key": "ivc_so2",
+   "group": "gases",
+   "label": "Thoracic IVC SO2",
+   "unit": "%",
+   "mean": 76,
+   "sd": null,
+   "low": 68,
+   "high": 84,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "rudolph"
+   ],
+   "grade": "C",
+   "model_readout": "IVCI so2",
+   "notes": "[D] Mix of umbilical vein (38 % of CVO, 89 %) and lower-body venous return (30 %, ~60 %)."
+  },
+  {
+   "key": "dao_so2",
+   "group": "gases",
+   "label": "Descending aorta SO2",
+   "unit": "%",
+   "mean": 70,
+   "sd": null,
+   "low": 62,
+   "high": 80,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995"
+   ],
+   "grade": "B/C",
+   "model_readout": "AD so2",
+   "notes": "[D] = umbilical artery."
+  },
+  {
+   "key": "p50",
+   "group": "gases",
+   "label": "Hb-O2 P50 (standard)",
+   "unit": "mmHg",
+   "mean": 18.5,
+   "sd": null,
+   "low": 17.5,
+   "high": 19.5,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "dehalleux2002"
+   ],
+   "grade": "B",
+   "model_readout": "Blood.P50_0",
+   "notes": "[A] De Halleux 2002: 18.5 +/- 0.8 at 25.1 +/- 1 wk (Hemox, pH 7.4, 37 degC)."
+  },
+  {
+   "key": "mat_po2",
+   "group": "maternal",
+   "label": "Maternal pool pO2",
+   "unit": "mmHg",
+   "mean": 51.2,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). Intervillous outflow (maternal artery 101)."
+  },
+  {
+   "key": "mat_pco2",
+   "group": "maternal",
+   "label": "Maternal pool pCO2",
+   "unit": "mmHg",
+   "mean": 34.9,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). Maternal artery 31.4."
+  },
+  {
+   "key": "mat_ph",
+   "group": "maternal",
+   "label": "Maternal pool pH",
+   "unit": "-",
+   "mean": 7.4,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). Maternal artery 7.44."
+  },
+  {
+   "key": "mat_so2",
+   "group": "maternal",
+   "label": "Maternal pool SO2",
+   "unit": "%",
+   "mean": 85.8,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). "
+  },
+  {
+   "key": "mat_to2",
+   "group": "maternal",
+   "label": "Maternal pool O2 content (Placenta.mat_to2)",
+   "unit": "mmol/L",
+   "mean": 6.32,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). Model input."
+  },
+  {
+   "key": "mat_tco2",
+   "group": "maternal",
+   "label": "Maternal pool CO2 content (Placenta.mat_tco2)",
+   "unit": "mmol/L",
+   "mean": 22.75,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). Model input."
+  },
+  {
+   "key": "mat_hb",
+   "group": "maternal",
+   "label": "Maternal Hb",
+   "unit": "g/dL",
+   "mean": 12.0,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). PL_MAT haemoglobin 7.45 mmol/L."
+  },
+  {
+   "key": "mat_p50",
+   "group": "maternal",
+   "label": "Maternal P50",
+   "unit": "mmHg",
+   "mean": 26.8,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "pregnant24"
+   ],
+   "grade": "C",
+   "model_readout": "none (model input, PL_MAT)",
+   "notes": "[A] Input, not a target: the fixed maternal pool is the blood leaving the intervillous space of adult_female_pregnant_24wk (a venous equilibrator: the umbilical vein approaches it). PL_MAT P50."
+  },
+  {
+   "key": "hb",
+   "group": "blood",
+   "label": "Hemoglobin",
+   "unit": "g/dL",
+   "mean": 12.4,
+   "sd": null,
+   "low": 10.4,
+   "high": 14.4,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "nicolaides1988",
+    "siggaard1995"
+   ],
+   "grade": "B",
+   "model_readout": "Blood hemoglobin",
+   "notes": "[A] Nicolaides 1988 table: 12.6 at 25 wk, ~0.2 g/dL per week."
+  },
+  {
+   "key": "hct",
+   "group": "blood",
+   "label": "Hematocrit",
+   "unit": "%",
+   "mean": 37,
+   "sd": null,
+   "low": 31,
+   "high": 43,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "nicolaides1988"
+   ],
+   "grade": "C",
+   "model_readout": "derived",
+   "notes": "[D] Hb / MCHC ~33.5."
+  },
+  {
+   "key": "hbf",
+   "group": "blood",
+   "label": "Fetal haemoglobin fraction",
+   "unit": "%",
+   "mean": 95,
+   "sd": null,
+   "low": 90,
+   "high": 98,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "siggaard1995",
+    "dehalleux2002"
+   ],
+   "grade": "B",
+   "model_readout": "Blood (via P50)",
+   "notes": "[A] Siggaard 0.93 at 30 wk, higher earlier; De Halleux 92.9 +/- 1.1 at 25 wk."
+  },
+  {
+   "key": "bv_fetoplacental",
+   "group": "blood",
+   "label": "Fetoplacental blood volume",
+   "unit": "mL/kg",
+   "mean": 120,
+   "sd": null,
+   "low": 100,
+   "high": 140,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "macgregor1988"
+   ],
+   "grade": "C",
+   "model_readout": "sum of fetal + PL_* blood volumes / weight",
+   "notes": "[A] Per kg falls with GA (MacGregor 1988)."
+  },
+  {
+   "key": "bv_body",
+   "group": "blood",
+   "label": "Fetal body blood volume",
+   "unit": "mL/kg",
+   "mean": 84,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "macgregor1988"
+   ],
+   "grade": "C",
+   "model_readout": "fetal compartments / weight",
+   "notes": "[D] 70 % of 120."
+  },
+  {
+   "key": "bv_placental_fraction",
+   "group": "blood",
+   "label": "Placental share of fetoplacental blood",
+   "unit": "%",
+   "mean": 30,
+   "sd": null,
+   "low": 22,
+   "high": 40,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "macgregor1988"
+   ],
+   "grade": "C",
+   "model_readout": "PL_* volume / total",
+   "notes": "[D] Placenta:fetus mass ratio ~0.26 at 24 wk."
+  },
+  {
+   "key": "vo2",
+   "group": "metabolism",
+   "label": "Oxygen consumption (umbilical uptake)",
+   "unit": "mL/kg/min",
+   "mean": 5.6,
+   "sd": null,
+   "low": 4.5,
+   "high": 7.0,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "radaelli2012",
+    "carter2015",
+    "vo2review"
+   ],
+   "grade": "B/C",
+   "model_readout": "umbilical Fick VO2",
+   "notes": "[H] Human term umbilical uptake 0.25 +/- 0.12 mmol/kg/min (Radaelli 2012) x 1.0: per kg constant with fetal mass/GA in sheep (Carter 2015). Ties to UV flow 170, Hb 12.4 and the UV-UA gap (UA ~70 %). The earlier fetuses used 6.0-6.5 (review estimates)."
+  },
+  {
+   "key": "rq",
+   "group": "metabolism",
+   "label": "Respiratory quotient",
+   "unit": "-",
+   "mean": 0.95,
+   "sd": null,
+   "low": 0.85,
+   "high": 1.0,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "vo2review"
+   ],
+   "grade": "C ovine",
+   "model_readout": "Metabolism.resp_q",
+   "notes": "[A] Fetal lamb: glucose + lactate + amino-acid oxidation."
+  },
+  {
+   "key": "glucose",
+   "group": "metabolism",
+   "label": "Plasma glucose (UV)",
+   "unit": "mmol/L",
+   "mean": 4.2,
+   "sd": null,
+   "low": 3.6,
+   "high": 4.8,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "marconi1996",
+    "economides1989",
+    "pregnant24"
+   ],
+   "grade": "B/C",
+   "model_readout": "Blood glucose",
+   "notes": "[H] Mother 4.7 - gradient ~0.5. Marconi 1996: fetal glucose falls and the maternal-fetal gradient rises with GA (term fetus 3.7, gradient ~1.0)."
+  },
+  {
+   "key": "lactate",
+   "group": "metabolism",
+   "label": "Lactate",
+   "unit": "mmol/L",
+   "mean": 1.0,
+   "sd": null,
+   "low": 0.6,
+   "high": 1.6,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "nicolaides1989",
+    "soothill1986"
+   ],
+   "grade": "C",
+   "model_readout": "Blood lactate",
+   "notes": "[A] Stable across GA in AGA fetuses; cord lactate at birth is a labour value."
+  },
+  {
+   "key": "temp",
+   "group": "metabolism",
+   "label": "Core temperature",
+   "unit": "degC",
+   "mean": 37.3,
+   "sd": null,
+   "low": 37.1,
+   "high": 37.6,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "asakura2004",
+    "pregnant24"
+   ],
+   "grade": "B",
+   "model_readout": "Thermoregulation core temp",
+   "notes": "[H] Mother (36.8 reference, ~37.0 in her model) + ~0.4 degC."
+  },
+  {
+   "key": "temp_gradient",
+   "group": "metabolism",
+   "label": "Fetal minus maternal temperature",
+   "unit": "degC",
+   "mean": 0.4,
+   "sd": null,
+   "low": 0.3,
+   "high": 0.6,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "asakura2004"
+   ],
+   "grade": "B",
+   "model_readout": "core temp - maternal temp",
+   "notes": "[A] Human ~0.3-0.5, ovine ~0.5. MODEL LIMITATION: the placenta carries no heat (PL_MAT is fixed composition), so all heat leaves through the skin."
+  },
+  {
+   "key": "heat_placenta",
+   "group": "metabolism",
+   "label": "Heat loss via the placenta",
+   "unit": "% of total",
+   "mean": 85,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "asakura2004"
+   ],
+   "grade": "C ovine",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only: ~85 % via umbilical blood, ~15 % via skin to amniotic fluid (lamb)."
+  },
+  {
+   "key": "urine",
+   "group": "kidneys",
+   "label": "Fetal urine production",
+   "unit": "mL/kg/h",
+   "mean": 11,
+   "sd": null,
+   "low": 5,
+   "high": 18,
+   "range_type": "range",
+   "method": "3D / 2D bladder ultrasound",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "touboul2008",
+    "rabinowitz1989"
+   ],
+   "grade": "B",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only (~7 mL/h at 0.65 kg); goes into the amniotic fluid. Touboul 2008 7.5 mL/h at 25 wk; Rabinowitz ~5 mL/h at 20 wk."
+  },
+  {
+   "key": "creatinine",
+   "group": "kidneys",
+   "label": "Plasma creatinine",
+   "unit": "umol/L",
+   "mean": 45,
+   "sd": null,
+   "low": 35,
+   "high": 60,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "moniz1985"
+   ],
+   "grade": "C",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only: equilibrates with the mother across the placenta."
+  },
+  {
+   "key": "gfr",
+   "group": "kidneys",
+   "label": "GFR",
+   "unit": "mL/min/1.73m2",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only: not measurable in the fetus."
+  },
+  {
+   "key": "cystatin_c",
+   "group": "kidneys",
+   "label": "Cystatin C",
+   "unit": "mg/L",
+   "mean": 1.66,
+   "sd": null,
+   "low": 1.26,
+   "high": 2.06,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "bokenkamp2001"
+   ],
+   "grade": "B",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only; GA-independent, does not cross the placenta."
+  },
+  {
+   "key": "weight",
+   "group": "body",
+   "label": "Weight",
+   "unit": "kg",
+   "mean": 0.65,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fenton2013"
+   ],
+   "grade": "A",
+   "model_readout": "model.weight",
+   "notes": "[A] Author's choice; Fenton 2013 at 24 wk 651 g (~50th centile)."
+  },
+  {
+   "key": "length",
+   "group": "body",
+   "label": "Crown-heel length",
+   "unit": "cm",
+   "mean": 30.9,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fenton2013"
+   ],
+   "grade": "B",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Fenton 2013."
+  },
+  {
+   "key": "head_circ",
+   "group": "body",
+   "label": "Head circumference",
+   "unit": "cm",
+   "mean": 21.7,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [
+    "fenton2013"
+   ],
+   "grade": "B",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Fenton 2013."
+  },
+  {
+   "key": "placenta_weight",
+   "group": "body",
+   "label": "Placental weight",
+   "unit": "g",
+   "mean": 170,
+   "sd": null,
+   "low": 140,
+   "high": 220,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "C",
+   "model_readout": "none (reference only)",
+   "notes": "[D] Placenta:fetus ~0.26 at 24 wk."
+  },
+  {
+   "key": "lung_liquid",
+   "group": "body",
+   "label": "Lung liquid volume",
+   "unit": "mL/kg",
+   "mean": 20,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "range",
+   "method": "",
+   "age": "24+0 wk in utero",
+   "n": null,
+   "sources": [],
+   "grade": "C ovine",
+   "model_readout": "none (reference only)",
+   "notes": "[A] Reference only: the model's alveoli stay gas compartments without exchange or motion; the effect of lung liquid (high PVR) is set by the pulmonary resistance lever."
+  }
+ ]
+}
