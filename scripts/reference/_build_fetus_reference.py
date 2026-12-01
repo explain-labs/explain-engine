@@ -126,8 +126,8 @@ def rows_24():
       "38 % x 450. Acharya 2005 (longitudinal): UV flow per kg falls toward term.")
     v("svc_share", "flows", "SVC flow, share of CVO", "%", 30, 20, 40, "H", ["fetus_term", "sun2015", "prsa2014"], "C", "SVC return / CVO",
       "As term (ratio 1.0, no within-study series): fetal MRI exists only after 30 wk.")
-    v("dao_share", "flows", "Descending aorta flow, share of CVO", "%", 68, 55, 78, "D", ["prsa2014"], "C", "AD flow / CVO",
-      "Lower-body share as at term (55 - 25 = 30 %) + placenta 38 %; includes the umbilical arteries.")
+    v("dao_share", "flows", "Descending aorta flow, share of CVO", "%", 54, 45, 63, "I", ["prsa2014", "mielke2001"], "C", "AD flow / CVO",
+      "Identity (revised 2026-12-01): CVO - lungs 13 - upper body (SVC) 30 - coronary ~3. Was 'lower body 30 + placenta 38' = 68, which forgot that the lung flow never reaches the aorta. Includes the umbilical arteries; Prsa 2014 term MRI: about half of CVO.")
     v("cbf", "flows", "Cerebral blood flow", "mL/kg/min", 100, 75, 125, "D", ["sun2015"], "C", "Brain inflow", "~75 % of SVC flow (0.75 x 0.30 x 450), as at term.")
     v("dv_share", "flows", "Ductus venosus shunt fraction of UV flow", "%", 30, None, None, "A", ["kiserud2006dv"], "B", "none (no ductus venosus in the model)",
       "Reference only: DV shunting is higher at mid-gestation and falls toward 28-32 wk.")
@@ -276,8 +276,8 @@ def rows_late(GA):
       P("38 % x 450.", "25 % x 450.") + " Acharya 2005 (longitudinal): UV flow per kg falls toward term.")
     v("svc_share", "flows", "SVC flow, share of CVO", "%", 30, 20, 40, "H", ["fetus_term", "sun2015", "prsa2014"], "C", "SVC return / CVO",
       "As term (ratio 1.0, no within-study series): fetal MRI exists only after 30 wk.")
-    v("dao_share", "flows", "Descending aorta flow, share of CVO", "%", P(68, 55), P(55, 45), P(78, 65), "D", ["prsa2014"], "C", "AD flow / CVO",
-      P("Lower-body share as at term (30 %) + placenta 38 %; includes the umbilical arteries.", "Lower-body share as at term (30 %) + placenta 25 %; includes the umbilical arteries."))
+    v("dao_share", "flows", "Descending aorta flow, share of CVO", "%", 49, 40, 58, "I", ["prsa2014", "mielke2001"], "C", "AD flow / CVO",
+      "Identity (author 2026-12-01): CVO - lungs 18 - upper body (SVC) 30 - coronary ~3. Includes the umbilical arteries; Prsa 2014 term MRI: about half of CVO.")
     v("cbf", "flows", "Cerebral blood flow", "mL/kg/min", 100, 75, 125, "D", ["sun2015"], "C", "Brain inflow", "~75 % of SVC flow (0.75 x 0.30 x 450), as at term.")
     v("dv_share", "flows", "Ductus venosus shunt fraction of UV flow", "%", None, None, None, "A", ["kiserud2006dv"], "B", "none (no ductus venosus in the model)",
       "Reference only: DV shunting is higher at mid-gestation and falls after 28-32 wk; value not sourced.")

@@ -803,20 +803,21 @@
    "group": "flows",
    "label": "Descending aorta flow, share of CVO",
    "unit": "%",
-   "mean": 68,
+   "mean": 49,
    "sd": null,
-   "low": 55,
-   "high": 78,
+   "low": 40,
+   "high": 58,
    "range_type": "range",
    "method": "",
    "age": "30+0 wk in utero",
    "n": null,
    "sources": [
-    "prsa2014"
+    "prsa2014",
+    "mielke2001"
    ],
    "grade": "C",
    "model_readout": "AD flow / CVO",
-   "notes": "[D] Lower-body share as at term (30 %) + placenta 38 %; includes the umbilical arteries."
+   "notes": "[I] Identity (author 2026-12-01): CVO - lungs 18 - upper body (SVC) 30 - coronary ~3. Includes the umbilical arteries; Prsa 2014 term MRI: about half of CVO."
   },
   {
    "key": "cbf",
