@@ -62,8 +62,13 @@ const PROFILES = {
       PVR: 4.2,            // agreed 2026-11-30 (3.0 x 1.4 with R_BODY_PL): pulmonary resistances x (scaling layer) on top
       CONT_LEFT: 1.0, CONT_RIGHT: 1.0, RELAX: 1.12, // no RV boost: the fetal RV gets fetal walls instead (RV_EL_RATIO)
       HEART_EL_MAX: 4.86,  // start: heart chambers el_max x (scaling layer)
-      HEART_DIAST: 4.0,    // agreed 2026-11-30 (sweep 1-6: CVO 482, EDV 2.0/3.1, CVP 1.8); heart chambers diastolic curve x: el_min AND el_k scaling layers (el_min is 0 in every chamber of
-                           // the term base, so the diastolic curve is el_k alone; the old HEART_EL_MIN lever multiplied zero)
+      HEART_DIAST: 16.0,   // heart chambers diastolic curve x, through the el_min scaling layer alone (it scales el_min AND el_k in
+                           // HeartChamber's diastolic modulation, and incorporate carries it into el_k). el_min is 0 in every chamber
+                           // of the term base, so the curve is el_k alone; the old HEART_EL_MIN lever multiplied zero.
+                           // 2026-12-01: was "4.0" written to BOTH the el_min and el_k layers: additive 1+3+3 = 7x while the
+                           // generator ran, 16x after incorporate (el_k x4 carried, its own x4 layer never baked). The agreed
+                           // sweep (2026-11-30: CVO 482, EDV 2.0/3.1, CVP 1.8) was probed on saved files = 16x, kept here; the
+                           // generator now runs on the heart it saves (the 7x/16x jump at incorporate dropped AAR 39.9 -> 35.3)
       ART_EL: 7.14,        // start: large arteries el_base x (implicit aorta)
       VEN_UVOL: 0.85,      // start: VLB/VUB unstressed volume x
       // the fetal RV: walls about as thick as the LV's (Rudolph ch. 8: equal mass and compliance curves at birth, the RV
@@ -78,6 +83,7 @@ const PROFILES = {
       FO_LR: 100,          // agreed 2026-11-30: a competent foramen flap (Shunts.fo_lr_factor; engine default 10 left 8.7 % of
                            // the foramen volume flowing L->R at atrial contraction, 100 leaves ~1 %)
       COR_R: 2.99, BRAIN_R: 0.20, UB_R: 2.34, INT_R: 1.64, LS_R: 1.8, // start: bed resistances x
+      KID_R: 1.0,          // renal artery (KID_ART, owns the afferent inflow resistor) resistance x
       // BRAIN_R 0.35 -> 0.20 (2026-12-01): at 0.35 the brain autoregulation rested at 0.22 (floor 0.15, almost no dilation reserve); 0.20 rests ~0.9 after reload, CBF unchanged
       CBF_SET: 0.065,      // reference: CBF 100 mL/kg/min x 0.65 kg (L/min)
       // --- placenta (start: fetus_25wk, resistances x0.80 for UV 170 mL/kg/min at MAP 33) ---
@@ -92,7 +98,13 @@ const PROFILES = {
       GLUCOSE: 4.2,         // reference
       HB_GDL: 12.4,         // reference
       P50: 18.5,            // reference (De Halleux 2002)
-      REABS_WATER: 0.833, REABS_NACL: 0.90, // start (fetal urine is reference only)
+      REABS_WATER: 0.833, REABS_NACL: 0.90, // start (fetal urine is reference only); urine/GFR 0.167 ~ fetal sheep 0.14 (Smith & Lumbers 1988)
+      // agreed 2026-12-01: the term kidney filtered at the Starling threshold in the fetus (glomerular 26.6 vs Bowman 8 +
+      // oncotic 18.5 -> NFP 0.4 mmHg, no filtration 44 % of each beat, GFR 0.22 mL/min/kg); the TGF then pinned the afferent
+      // at its 0.5 floor and the urine never met the intake
+      ONCOTIC: 14.0,        // plasma oncotic pressure at the reference albumin (mmHg); term cord ~19-21 (Hauch 1995), rises with GA
+                            // (Ekblad 1985, Loeb 1983); 24 wk extrapolated (grade C)
+      GFR_KG: 1.2,          // target GFR (mL/min/kg), fetal sheep 1.1-1.6 (Robillard 1977, Hill & Lumbers 1988); kf is fitted to it
       AMNIOTIC_TEMP: 37.12, // mother 36.97 + 0.15 (amniotic fluid between mother and fetus)
       SETPOINT_TEMP: 37.37, // reference: mother 36.97 + 0.4 (the core rests at the set-point; loss_trim balances)
       H_FLUID: 44,          // agreed 2026-11-30: heat transfer to the amniotic fluid (W/m2/K), sized so the auto-seeded trim is ~0
@@ -196,7 +208,7 @@ const scaleLayer = (names, p, f) => { for (const n of names) if (M[n]) M[n][p] =
 scaleLayer(sc.blood_systemic.resistance, "r_factor_scaling_ps", L.SVR * L.R_BODY_PL);
 for (const n of ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"]) if (M[n]) { M[n].r_for *= L.FETAL_PVR; M[n].r_back *= L.FETAL_PVR; }
 scaleLayer(sc.blood_pulmonary.resistance, "r_factor_scaling_ps", L.PVR);
-for (const n of ["LA", "LV", "RAIVCI", "RASVC", "RV"]) { M[n].el_max_factor_scaling_ps = L.HEART_EL_MAX; M[n].el_min_factor_scaling_ps = L.HEART_DIAST; M[n].el_k_factor_scaling_ps = L.HEART_DIAST; }
+for (const n of ["LA", "LV", "RAIVCI", "RASVC", "RV"]) { M[n].el_max_factor_scaling_ps = L.HEART_EL_MAX; M[n].el_min_factor_scaling_ps = L.HEART_DIAST; }
 if (L.ART_EL !== 1) {
   enableImplicitAorta(model);
   for (const n of ["AA", "AAR", "AD", "RLB", "RUB", "INT_ART", "KID_ART", "LS_ART", "BR_ART"]) if (M[n]) M[n].el_base_factor_scaling_ps = L.ART_EL;
@@ -208,9 +220,9 @@ M.RV.el_max = M.LV.el_max * L.RV_EL_RATIO; M.RV.el_k = M.LV.el_k * L.RV_ELK_RATI
 for (const n of ["VLB", "VUB"]) if (M[n]) M[n].u_vol *= L.VEN_UVOL;
 const bed = (names, f) => { for (const n of names) if (M[n]) { M[n].r_for *= f; M[n].r_back *= f; } };
 bed(["BR_ART", "BR_CAP", "BR_VEN"], L.BRAIN_R); bed(["INT_ART", "INT_CAP", "INT_VEN"], L.INT_R); bed(["LS_ART", "LS_CAP", "LS_VEN"], L.LS_R);
-bed(["RUB"], L.UB_R); bed(["AA_COR"], L.COR_R);
-log.push(`circulation: SVR x${L.SVR} (body+placenta x${L.R_BODY_PL}), PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} diastolic (el_min, el_k) x${L.HEART_DIAST}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_max ${L.RV_EL_RATIO} / el_k ${L.RV_ELK_RATIO} / u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
-log.push(`beds: brain x${L.BRAIN_R}, upper body x${L.UB_R}, gut x${L.INT_R}, liver/spleen x${L.LS_R}, coronary x${L.COR_R}`);
+bed(["RUB"], L.UB_R); bed(["AA_COR"], L.COR_R); bed(["KID_ART"], L.KID_R);
+log.push(`circulation: SVR x${L.SVR} (body+placenta x${L.R_BODY_PL}), PVR raw x${L.FETAL_PVR} then x${L.PVR}; heart el_max x${L.HEART_EL_MAX} diastolic (el_min layer) x${L.HEART_DIAST}, cont L/R ${L.CONT_LEFT}/${L.CONT_RIGHT}, relax ${L.RELAX}; arteries x${L.ART_EL}; RV el_max ${L.RV_EL_RATIO} / el_k ${L.RV_ELK_RATIO} / u_vol ${L.RV_UVOL_RATIO} x LV; VLB/VUB u_vol x${L.VEN_UVOL}`);
+log.push(`beds: brain x${L.BRAIN_R}, kidney artery x${L.KID_R}, upper body x${L.UB_R}, gut x${L.INT_R}, liver/spleen x${L.LS_R}, coronary x${L.COR_R}`);
 
 // 2. the fetal transform
 // 2a. placenta: running, cord patent, sized by hand to the reference placental blood volume
@@ -254,6 +266,7 @@ const fr = M.Metabolism.metabolic_active_models, brOld = fr.BR_CAP;
 for (const n of Object.keys(fr)) fr[n] = n === "BR_CAP" ? L.BRAIN_VO2_FRAC : fr[n] * (1 - L.BRAIN_VO2_FRAC) / (1 - brOld);
 const K = M.Kidneys;
 K.reabsorption_fraction = L.REABS_WATER; K.reabsorption_fractions.na = L.REABS_NACL; K.reabsorption_fractions.cl = L.REABS_NACL;
+K.oncotic_base = L.ONCOTIC;
 log.push(`metabolism: vo2 ${L.VO2_METABOLISM}, resp_q ${L.RESP_Q}, brain share ${L.BRAIN_VO2_FRAC}; kidney water ${L.REABS_WATER}, NaCl ${L.REABS_NACL}`);
 // 2f. amniotic environment: no evaporation, no respiratory loss, no brown fat; heat leaves through the skin into the
 // amniotic fluid (MODEL LIMITATION: in the fetus ~85 % leaves through the placenta, which carries no heat here)
@@ -270,6 +283,32 @@ M.Heart.heart_rate_ref = L.HR_REF;
 M.Brain.cbf_setpoint = L.CBF_SET;
 model.weight = L.WEIGHT; model.height = L.HEIGHT; model.gestational_age = Number(GA); model.age = 0;
 
+// kidney: fit the filtration coefficient so GFR = L.GFR_KG at the current state (kf has no scaling layer use: bake it)
+function fitKf(tag) {
+  for (let i = 0; i < 4; i++) {
+    const { gfr } = RA.avgOver(ctx, 10, () => ({ gfr: K.gfr }));
+    const g = gfr / model.weight, f = L.GFR_KG / Math.max(g, 1e-3);
+    if (Math.abs(f - 1) < 0.02) break;
+    K.kf *= Math.min(Math.max(f, 0.25), 4);
+    log.push(`kidney kf fit (${tag}): GFR ${g.toFixed(3)} mL/min/kg -> kf ${K.kf.toExponential(3)}`);
+  }
+}
+// kidney re-anchor with the myogenic window kept in its term shape (25/65 around 40.9) around the new set-point, like
+// BR_MAP below: left at 25/65 around a fetal set of ~29 the low edge sat 4 mmHg away and the pulse clipped against it
+const MYO_SHAPE = { lo: K.myogenic_p_min / K.myogenic_p_set, hi: K.myogenic_p_max / K.myogenic_p_set };
+function reanchorKidneyScaled() {
+  RA.reanchorKidney(ctx);
+  K.myogenic_p_min = K.myogenic_p_set * MYO_SHAPE.lo; K.myogenic_p_max = K.myogenic_p_set * MYO_SHAPE.hi;
+  log.push(`Kidneys myogenic window -> ${K.myogenic_p_min.toFixed(1)}/${K.myogenic_p_set.toFixed(1)}/${K.myogenic_p_max.toFixed(1)}`);
+}
+// the baroreflex window follows its set-point when a re-anchor moves it (same shape as the initial re-range)
+function reanchorBaroreflexScaled() {
+  const B = M.BR_MAP, s0 = B.set_value;
+  RA.reanchorBaroreflex(ctx);
+  const f = B.set_value / s0; B.min_value *= f; B.max_value *= f;
+  log.push(`BR_MAP window x${f.toFixed(3)} with the set-point -> ${B.min_value.toFixed(1)}/${B.set_value.toFixed(1)}/${B.max_value.toFixed(1)}`);
+}
+
 // 3. settle with the baroreflex held at the target pressure (re-applied as the waveform gap moves)
 const holdMap = () => {
   const mm = M.Monitor?.minmax;
@@ -284,7 +323,10 @@ eng.calc(30);
 RA.reanchorChemoreflex(ctx);
 RA.reanchorBrain(ctx);
 RA.reanchorHormonesGlucose(ctx);
-RA.reanchorKidney(ctx);
+fitKf("before settle");
+reanchorKidneyScaled();
+RA.reanchorMaintenance(ctx); // intake = urine before the settle too: with filtration restored the urine (~12 mL/kg/h) against
+                             // the term intake (1.35) concentrated the blood during the settle (MAP 39 against 33)
 anchorFetalBradycardia(ctx, "before settle");
 // the baroreflex keeps the neonatal shape scaled to the fetal pressure: min 25 / set 60.6 / max 100 is nearly symmetric
 // (35 below, 39 above); left at 25/100 around a fetal set of ~36 the low side is ~6x steeper than the high side, so the
@@ -302,22 +344,43 @@ log.push(`after settle: HR ${pre.hr.toFixed(1)}, MAP ${pre.map.toFixed(1)}; baro
 // 4. re-anchor every controller at the fetal resting state
 RA.reanchorChemoreflex(ctx);
 RA.reanchorHormonesGlucose(ctx);
-RA.reanchorKidney(ctx);
+reanchorKidneyScaled();
 RA.reseedLactateThermo(ctx);
 RA.reseedInterstitium(ctx);
 eng.calc(60);
 RA.reanchorMaintenance(ctx); // intake = resting urine: stands in for the placental water supply
-RA.reanchorBaroreflex(ctx);
+reanchorBaroreflexScaled();
 eng.calc(60);
 RA.reanchorChemoreflex(ctx);
 anchorFetalBradycardia(ctx, "at rest");
 RA.reanchorBrain(ctx);
 RA.relearnHeartFunction(ctx);
 eng.calc(FINAL);
+// the last anchoring at the true end: the final settle and the heart-function relearning moved the state after the
+// baroreflex was anchored (EF_HR 0.96 at the fold -> 1.08 at the end; urine 7.1 -> ~1 mL/kg/h against an intake set to
+// 7.1, so the blood diluted ~0.3 %/10 min after load). Re-anchor the baroreflex there (no HR/MAP nudge: postFoldCorrection targets the raw
+// AA mean, not the Monitor MAP the generator holds), then intake = resting urine and the brain references.
+// Kidney first (kf to the GFR target, then its set-points; it changes the volume balance and a little the pressure), then
+// the baroreflex at that state, then intake = the settled urine (measured 300 s after the kidney anchor: at 180 s the
+// afferent was still moving and the intake came out 11.3 against a reload urine of 10.4, BV +0.5 %/10 min).
+fitKf("end");
+reanchorKidneyScaled();
+eng.calc(120);
+reanchorBaroreflexScaled();
+eng.calc(180);
+RA.reanchorMaintenance(ctx);
+RA.reanchorBrain(ctx);
 RA.reseedInterstitium(ctx);
 RA.advanceToSinusFiring(ctx);
 eng.scale("incorporate", 1);
 
+// end state, to compare with the saved file after a reload (the controllers must rest where the generator left them)
+{
+  const bvol = () => Object.values(M).filter((m) => m?.solutes && typeof m.vol === "number" && !m.fixed_composition && m.blood_pool !== false && m.model_type !== "Blood").reduce((t, m) => t + m.vol, 0) * 1000;
+  const e = RA.avgOver(ctx, 10, () => ({ efhr: M.EF_HR.effector, efsvr: M.EF_SVR.effector, ar: M.Brain.autoreg_factor, cat: M.Heart.hr_cat_factor, chemo: M.Heart.hr_chemo_factor, tmp: M.Heart.hr_temp_factor,
+    urine: M.Kidneys.urine_flow * 60 / model.weight, na: M.AA.solutes.na, bv: bvol(), aff: M.Kidneys.afferent_factor, tgf: M.Kidneys.tgf_factor, gfr: M.Kidneys.gfr }));
+  log.push(`end state: EF_HR ${e.efhr.toFixed(3)} EF_SVR ${e.efsvr.toFixed(3)} brain autoreg ${e.ar.toFixed(3)} | HR factors cat ${e.cat.toFixed(3)} chemo ${e.chemo.toFixed(3)} temp ${e.tmp.toFixed(3)} | urine ${e.urine.toFixed(3)} vs intake ${M.Fluids.maintenance_rate.toFixed(3)} mL/kg/h | kidney aff ${e.aff.toFixed(3)} tgf ${e.tgf.toFixed(3)} gfr ${e.gfr.toFixed(4)} | Na ${e.na.toFixed(2)} BV ${e.bv.toFixed(2)} mL`);
+}
 const bad = fetalInvariantViolations(M);
 if (bad.length) { say("fetal invariants violated:\n  " + bad.join("\n  ")); process.exit(1); }
 log.forEach((l) => say("  " + l));
