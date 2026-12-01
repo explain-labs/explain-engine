@@ -179,6 +179,8 @@ PROFILES[30] = lateProfile(30, { maternal: MATERNAL_30, WEIGHT: 1.35, HEIGHT: 0.
 PROFILES[36] = lateProfile(36, { maternal: MATERNAL_36, WEIGHT: 2.7, HEIGHT: 0.47, HR_REF: 139, MAP: 46, PL_BV: 26.2, LUNG_SHARE: 18, PL_SHARE: 25,
   HB_GDL: 14.5, P50: 19.4, GLUCOSE: 3.9, AMNIOTIC_TEMP: 37.12, SETPOINT_TEMP: 37.37,
   ONCOTIC: 18.0,     // start (grade C)
+  DIF_O2: 0.0025,       // agreed 2026-12-01: 2x the scaled start: UV pO2 31.6 -> 35.5 against the pool's 39.9 (the gap Siggaard-Andersen describes toward term)
+  VO2_METABOLISM: 4.31, // agreed 2026-12-01: umbilical-Fick VO2 5.13 -> 5.50 (as at 30 wk: the myocardial share scales differently)
   HEART_DIAST: 2.2,  // agreed 2026-12-01: the size rule (16 / f) left the ventricles too stiff (CVO 373, CVP 6.0); the diastolic curve is
                      // quadratic (P = el_k (V - V0)^2), but 16 / f^2 overshoots (CVO 525): 2.2 = 16 f^-1.4 gives CVO 438, LV SV 1.34, CVP 4.5
 });

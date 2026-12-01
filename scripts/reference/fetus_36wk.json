@@ -1135,10 +1135,10 @@
    "group": "gases",
    "label": "Umbilical artery pCO2",
    "unit": "mmHg",
-   "mean": 42,
+   "mean": 45,
    "sd": null,
-   "low": 38,
-   "high": 47,
+   "low": 40,
+   "high": 49,
    "range_type": "range",
    "method": "",
    "age": "36+0 wk in utero",
@@ -1149,17 +1149,17 @@
    ],
    "grade": "B/C",
    "model_readout": "PL_UMB_ART pco2",
-   "notes": "[H] 5.63 kPa. Siggaard-Andersen 1995 Table 1, week 30 -> week 40 interpolated at 36 wk (0.6 of the way); the term anchors are its week-40 column."
+   "notes": "[H] CO2 Fick closure (author 2026-12-01, as for the UA SO2): UV 37 + the UA-UV gap at 36 wk (~7.7). Siggaard interpolated 5.63 kPa (42) keeps his ~5 mmHg gap, which the 36 wk umbilical flow per kg (113, a third below 30 wk) cannot carry."
   },
   {
    "key": "ua_ph",
    "group": "gases",
    "label": "Umbilical artery pH",
    "unit": "-",
-   "mean": 7.36,
+   "mean": 7.33,
    "sd": null,
-   "low": 7.32,
-   "high": 7.4,
+   "low": 7.29,
+   "high": 7.37,
    "range_type": "range",
    "method": "",
    "age": "36+0 wk in utero",
@@ -1170,17 +1170,17 @@
    ],
    "grade": "B/C",
    "model_readout": "PL_UMB_ART ph",
-   "notes": "[H] Siggaard-Andersen 1995 Table 1, week 30 -> week 40 interpolated at 36 wk (0.6 of the way); the term anchors are its week-40 column."
+   "notes": "[H] Follows the CO2 Fick closure (UA pCO2 ~45 at UV pH 7.39); Siggaard interpolated 7.36."
   },
   {
    "key": "uv_ua_pco2",
    "group": "gases",
    "label": "UA minus UV pCO2",
    "unit": "mmHg",
-   "mean": 5.1,
+   "mean": 7.7,
    "sd": null,
-   "low": 3,
-   "high": 9,
+   "low": 4,
+   "high": 11,
    "range_type": "range",
    "method": "",
    "age": "36+0 wk in utero",
@@ -1188,9 +1188,9 @@
    "sources": [
     "siggaard1995"
    ],
-   "grade": "B",
+   "grade": "C",
    "model_readout": "derived",
-   "notes": "[A] Siggaard-Andersen: ~5 mmHg at every GA."
+   "notes": "[D] CO2 Fick closure (author 2026-12-01): the 30 wk gap 5.4 at umbilical flow 164 mL/kg/min scaled to ~115 at 36 wk (5.4 x 164/115). Siggaard-Andersen: ~5 at every GA."
   },
   {
    "key": "aa_so2",

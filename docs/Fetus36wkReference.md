@@ -49,6 +49,9 @@ environment with all heat leaving through the skin (the placenta carries no heat
 - **Umbilical artery: Fick against Siggaard-Andersen.** Interpolated Siggaard gives ~56 %; the Fick balance at umbilical flow 113 mL/kg/min closes
   at ~58 %. The Fick value is the target.
 - **P50.** The SO2 targets are computed at P50 19.4 (term 20 × Siggaard's within-study ratio).
+- **Umbilical artery CO2: Fick against Siggaard-Andersen.** Siggaard keeps the UA-UV pCO2 gap at ~5 mmHg at every age; with the
+  agreed umbilical flow per kg (113, a third below 30 weeks) the CO2 must leave with a wider gap. The UA pCO2, pH and gap are set by
+  CO2 Fick closure (~45 mmHg, 7.33, 7.7), the rule used for the UA SO2; the Siggaard values are quoted in the notes.
 - **Urine.** The reference (20 mL/kg/h, Touboul/Rabinowitz) is above what the 24-week kidney settings give (~12); it is reference only.
 
 
@@ -121,9 +124,9 @@ environment with all heat leaving through the skin (the placenta carries no heat
 | Umbilical vein base excess (`uv_be`) | mmol/L | -2.3 | -5–0 | B | Siggaard-Andersen O, Huch R; [Soothill PW et al](https://doi.org/10.1159/000262264) | [A] Siggaard-Andersen Table 1 (-2.4 at week 30, -2.3 at week 40). |
 | Umbilical artery SO2 (`ua_so2`) | % | 58 | 50–66 | B/C | Siggaard-Andersen O, Huch R; [Nicolaides KH, Economides DL, Soothill PW](https://doi.org/10.1016/0002-9378(89)90770-9); [Radaelli T et al](https://doi.org/10.3109/14767058.2011.566948) | [H] Fick closure (author's choice 2026-12-01, as at 24 wk): VO2 0.25 mmol/kg/min over UV flow 113 mL/kg/min at Hb 14.5 g/dL -> UV-UA gap ~25 points from UV 83. Siggaard interpolated ~56. |
 | Umbilical artery pO2 (`ua_po2`) | mmHg | 22 | 18–27 | B/C | Siggaard-Andersen O, Huch R; [Nicolaides KH, Economides DL, Soothill PW](https://doi.org/10.1016/0002-9378(89)90770-9) | [H] From SO2 58 at P50 19.4 (Siggaard interpolated 3.25 kPa = 24.4). |
-| Umbilical artery pCO2 (`ua_pco2`) | mmHg | 42 | 38–47 | B/C | Siggaard-Andersen O, Huch R; [Nicolaides KH, Economides DL, Soothill PW](https://doi.org/10.1016/0002-9378(89)90770-9) | [H] 5.63 kPa. Siggaard-Andersen 1995 Table 1, week 30 -> week 40 interpolated at 36 wk (0.6 of the way); the term anchors are its week-40 column. |
-| Umbilical artery pH (`ua_ph`) | - | 7.36 | 7.32–7.4 | B/C | Siggaard-Andersen O, Huch R; [Nicolaides KH, Economides DL, Soothill PW](https://doi.org/10.1016/0002-9378(89)90770-9) | [H] Siggaard-Andersen 1995 Table 1, week 30 -> week 40 interpolated at 36 wk (0.6 of the way); the term anchors are its week-40 column. |
-| UA minus UV pCO2 (`uv_ua_pco2`) | mmHg | 5.1 | 3–9 | B | Siggaard-Andersen O, Huch R | [A] Siggaard-Andersen: ~5 mmHg at every GA. |
+| Umbilical artery pCO2 (`ua_pco2`) | mmHg | 45 | 40–49 | B/C | Siggaard-Andersen O, Huch R; [Nicolaides KH, Economides DL, Soothill PW](https://doi.org/10.1016/0002-9378(89)90770-9) | [H] CO2 Fick closure (author 2026-12-01, as for the UA SO2): UV 37 + the UA-UV gap at 36 wk (~7.7). Siggaard interpolated 5.63 kPa (42) keeps his ~5 mmHg gap, which the 36 wk umbilical flow per kg (113, a third below 30 wk) cannot carry. |
+| Umbilical artery pH (`ua_ph`) | - | 7.33 | 7.29–7.37 | B/C | Siggaard-Andersen O, Huch R; [Nicolaides KH, Economides DL, Soothill PW](https://doi.org/10.1016/0002-9378(89)90770-9) | [H] Follows the CO2 Fick closure (UA pCO2 ~45 at UV pH 7.39); Siggaard interpolated 7.36. |
+| UA minus UV pCO2 (`uv_ua_pco2`) | mmHg | 7.7 | 4–11 | C | Siggaard-Andersen O, Huch R | [D] CO2 Fick closure (author 2026-12-01): the 30 wk gap 5.4 at umbilical flow 164 mL/kg/min scaled to ~115 at 36 wk (5.4 x 164/115). Siggaard-Andersen: ~5 at every GA. |
 | Ascending aorta (pre-ductal) SO2 (`aa_so2`) | % | 62 | 54–70 | C | Rudolph AM; Siggaard-Andersen O, Huch R | [D] Umbilical artery + 4: pre-ductal above post-ductal (the duct carries SVC-rich RV blood); fetal lamb AA 65 against DAo ~60 (Rudolph). |
 | SVC SO2 (`svc_so2`) | % | 51 | 44–58 | C | Rudolph AM; Siggaard-Andersen O, Huch R; [Sun L et al](https://doi.org/10.1161/CIRCULATIONAHA.114.013051) | [D] Fick, as at 24 wk: head and arms take ~65 % of VO2 5.6 (Sun 2015) from an SVC flow of ~30 % of CVO 450 at Hb 14.5 -> AA - SVC ~11. |
 | Thoracic IVC SO2 (`ivc_so2`) | % | 64 | 56–72 | C | Rudolph AM | [D] Mix of umbilical vein (25 % of CVO, 83 %) and lower-body venous return (30 %, ~48 %). |
