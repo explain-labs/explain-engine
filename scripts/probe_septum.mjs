@@ -8,7 +8,7 @@
 //
 // Usage:
 //   node scripts/probe_septum.mjs [scenario] [--gain G] [--gain-dia GD] [--split fit|simple|none] [--seconds N] [--window W] [--no-ans]
-//                                 [--pvr F]   (F multiplies the pulmonary vascular resistance in both runs)
+//                                 [--pvr F] [--rv-delay S]   (F multiplies the pulmonary vascular resistance in both runs)
 import fs from "node:fs";
 import { createEngine } from "./_harness.mjs";
 import { insertSeptum, simpleSplit, preserveBaseline } from "./_septum.mjs";
@@ -21,6 +21,7 @@ const GD = opt("--gain-dia", 0.33);
 const SECONDS = opt("--seconds", 60);
 const WINDOW = opt("--window", 10);
 const PVR = opt("--pvr", 1);
+const RV_DELAY = opt("--rv-delay", 0); // s, Heart.rv_delay in both runs (after the baseline fit)
 const SPLIT_MODE = (() => { const i = argv.indexOf("--split"); return i >= 0 ? argv[i + 1] : "fit"; })(); // fit | simple | none
 const NO_ANS = argv.includes("--no-ans");
 
@@ -38,6 +39,7 @@ async function wallsFor(def) {
 }
 
 function scalePvr(def) {
+  if (RV_DELAY !== 0) def.models.Heart.rv_delay = RV_DELAY;
   // the user-facing pulmonary arteriolar resistance lever (Circulation.pvr_factor_art)
   if (PVR !== 1 && def.models.Circulation) def.models.Circulation.pvr_factor_art = PVR;
   return def;
