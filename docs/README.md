@@ -84,6 +84,7 @@ The reusable physical primitives every component model is built from.
 | [HeartChamber](./HeartChamber.md) | A single chamber (LA/LV/RA/RV); time-varying elastance with ANS, mob, drug, load & remodel factors. |
 | [HeartFunction](./HeartFunction.md) | Load-induced contractility compromise (afterload mismatch, wall-stress dilation, remodeling). |
 | [HeartValve](./HeartValve.md) | Cardiac valve: a one-way [Resistor](./Resistor.md) under its own type. |
+| [Septum](./Septum.md) | Interventricular septum: direct LV–RV interaction (septal-volume model), septal position and LV eccentricity index. |
 | [Mob](./Mob.md) | Myocardial oxygen balance / heart-muscle metabolism. |
 
 ## Vascular & circulatory

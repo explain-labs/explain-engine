@@ -5222,8 +5222,8 @@
             "components": {},
             "u_vol": 0.000733,
             "el_min": 0,
-            "el_max": 30262.06982674843,
-            "el_k": 157211.6069628765,
+            "el_max": 30456.79229466666,
+            "el_k": 159879.7416173463,
             "pres_ext": -2.528076988416207,
             "act_factor": 0.05640394408157949,
             "u_vol_factor": 1,
@@ -5297,8 +5297,8 @@
             "components": {},
             "u_vol": 0.00120212,
             "el_min": 0,
-            "el_max": 9756.104230414723,
-            "el_k": 89089.86706043426,
+            "el_max": 9764.232710256265,
+            "el_k": 87484.81022908146,
             "pres_ext": -2.528076988416207,
             "act_factor": 0.05640394408157949,
             "u_vol_factor": 1,
@@ -5363,6 +5363,27 @@
             "blood_temp_tc": 10,
             "temp_ext_override": false,
             "viscosity_ref": 6.021051638747622
+          },
+          "IVS": {
+            "name": "IVS",
+            "model_type": "Septum",
+            "description": "interventricular septum",
+            "is_enabled": true,
+            "lv": "LV",
+            "rv": "RV",
+            "gain_rl": 0.146,
+            "gain_rl_dia": 0.33,
+            "u_vol": 0,
+            "fw_factors": {
+              "lv": {
+                "max": 1.0064345389800837,
+                "k": 1.016971613648729
+              },
+              "rv": {
+                "max": 1.0008331686141894,
+                "k": 0.9819838452529734
+              }
+            }
           },
           "LA_LV": {
             "name": "LA_LV",
@@ -12019,7 +12040,10 @@
         "thorax": [
           "THORAX"
         ],
-        "upper_airway_paths": ["MOUTH_DS", "VENT_ETTUBE"],
+        "upper_airway_paths": [
+          "MOUTH_DS",
+          "VENT_ETTUBE"
+        ],
         "lung_ventilation_tc": 3,
         "ventilated_mv_per_kg": 100,
         "lungs": [

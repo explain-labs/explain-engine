@@ -6050,8 +6050,8 @@
             "components": {},
             "u_vol": 0.013305800214822772,
             "el_min": 0,
-            "el_max": 2328.005411942874,
-            "el_k": 621.7722494147388,
+            "el_max": 2773.5115189985468,
+            "el_k": 725.294360477536,
             "pres_ext": -3.9417370458680336,
             "act_factor": 0,
             "u_vol_factor": 1,
@@ -6125,8 +6125,8 @@
             "components": {},
             "u_vol": 0.019508087719298246,
             "el_min": 0,
-            "el_max": 353.3650529283655,
-            "el_k": 468.3964569636056,
+            "el_max": 311.4862160200033,
+            "el_k": 397.1901753550807,
             "pres_ext": -3.9417370458680336,
             "act_factor": 0,
             "u_vol_factor": 1,
@@ -6191,6 +6191,27 @@
             "blood_temp_tc": 10,
             "temp_ext_override": false,
             "viscosity_ref": 5.394582514847558
+          },
+          "IVS": {
+            "name": "IVS",
+            "model_type": "Septum",
+            "description": "interventricular septum",
+            "is_enabled": true,
+            "lv": "LV",
+            "rv": "RV",
+            "gain_rl": 0.146,
+            "gain_rl_dia": 0.33,
+            "u_vol": 0,
+            "fw_factors": {
+              "lv": {
+                "max": 1.1913681578101953,
+                "k": 1.1664952258005088
+              },
+              "rv": {
+                "max": 0.8814856292060893,
+                "k": 0.8479786075451514
+              }
+            }
           },
           "LA_LV": {
             "name": "LA_LV",

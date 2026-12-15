@@ -72,6 +72,13 @@ BaseModelClass
 
    At `act_factor` 0 the chamber is on its diastolic curve, at 1 on its systolic curve, and in between the pressure is blended linearly.
 
+**Pressure at a given volume.** `calc_pressure` evaluates `pres_in = recoil_at(vol)`. Two side-effect-free helpers expose the same law at any volume, using the current effective elastances and `act_factor`:
+
+- `recoil_at(v)`: the chamber pressure law above (without `pres_ext`) at volume `v`;
+- `stiffness_at(v)`: its slope dP/dV at `v`, i.e. `(el_min_eff + 2·el_k_eff·S)` (the `el_k` term only for `S > 0`) blended toward `el_max_eff` by `act_factor`.
+
+The [`Septum`](./Septum.md) uses them to solve the septal position and then overwrites the LV's and RV's `pres_in`/`pres` with their free-wall pressures.
+
 **Volume transfer.** `volume_in(dvol, comp_from)` adds `dvol` (the blood subclasses also mix the composition). `volume_out(dvol)` removes it, stops at 0 and returns what could not be removed, as in [Capacitance](./Capacitance.md). There is no `fixed_composition` here.
 
 ## Factor system
@@ -87,7 +94,7 @@ BaseModelClass
 ## Inputs and outputs
 
 - **Reads:** nothing from other models; `act_factor` and `pres_ext` are written onto it.
-- **Written by:** `Heart` (`act_factor`, contractility and relaxation factors); `PERICARDIUM` (`pres_ext`); the connected resistors and valves (volume); `ModelScaler`.
+- **Written by:** `Heart` (`act_factor`, contractility and relaxation factors); `PERICARDIUM` (`pres_ext`); `Septum` (`pres_in`/`pres` of `LV` and `RV`, after they step); the connected resistors and valves (volume); `ModelScaler`.
 - **Read by:**
   - the valves and connectors (`pres`), and `Heart` (volumes and pressures for the per-beat analysis: EDV, ESV, SV, EF);
   - `Resistor`s with `implicit`, which read the instantaneous local elastance: the diastolic `el_min_eff + 2·el_k_eff·S` blended toward `el_max_eff` by `act_factor`;

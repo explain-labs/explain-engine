@@ -41,6 +41,7 @@
 //   node scripts/probe_term_reference.mjs hlhs --ref scripts/reference/hlhs.json
 
 import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 import { SHUNT_STYLE, narrowConnector, simplifyDiagram } from "./_diagram.mjs";
@@ -120,6 +121,9 @@ if (DIAGRAM_ONLY) {
 
 const eng = await createEngine();
 const j = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8"));
+// build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the septum
+// to the result afterwards with: node scripts/_add_septum.mjs <scenario>
+j.model_definition = removeSeptum(j.model_definition);
 const baselineWeight = j.model_definition._baseline_weight;
 const model = eng.build(j.model_definition);
 if (!model?.models) { say("build failed for the term_neonate_72h baseline"); process.exit(1); }

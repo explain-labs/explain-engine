@@ -46,6 +46,7 @@
 //   (a prototype, probe it with --file); neither = dry run. --diagram-only rebuilds just the diagram of the
 //   existing model_definitions/<key>.json (no simulation; the model is left byte-for-byte as it is).
 import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
 import { orifice_b } from "../helpers/Orifice.js";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
@@ -165,6 +166,9 @@ const eng = await createEngine();
 for (const key of keys) {
   const cfg = TOF[key];
   const j = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8"));
+  // build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the septum
+  // to the result afterwards with: node scripts/_add_septum.mjs <scenario>
+  j.model_definition = removeSeptum(j.model_definition);
   const baselineWeight = j.model_definition._baseline_weight;
   const model = eng.build(j.model_definition);
   if (!model?.models) { say(`build failed for the term_neonate_72h baseline (${key})`); process.exit(1); }
