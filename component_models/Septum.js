@@ -33,7 +33,9 @@ export class Septum extends BaseModelClass {
     this.rv = "RV"; // name of the right ventricle
     this.gain_rl = 0.146; // right-to-left systolic cross-talk gain dP_lv/dP_rv (unitless, 0 < gain < 1)
     this.gain_rl_dia = 0.33; // right-to-left diastolic cross-talk gain dLVEDP/dRVEDP (unitless, 0 < gain < 1); < 0 = same as gain_rl
-    this.u_vol = 0.0; // septal deflection at zero transseptal pressure (L)
+    this.u_vol = 0.0; // septal deflection at zero transseptal pressure (L); 0 = a flat septum (see ecc_index)
+    this.heart = "Heart"; // name of the heart model (cardiac cycle, for the per-beat eccentricity index)
+    this.septal_arc = 120.0; // share of the LV mid-ventricular circumference that is septum (degrees): 2 of 6 segments
 
     // septal stiffness factors (on E_spt): non-persistent, persistent, persistent scaling
     this.el_factor = 1.0;
@@ -47,16 +49,25 @@ export class Septum extends BaseModelClass {
     this.lv_vol_fw = 0.0; // volume held by the LV free wall (L)
     this.rv_vol_fw = 0.0; // volume held by the RV free wall (L)
     this.iterations = 0; // Newton iterations used this step
+    this.ecc_index_es = 1.0; // LV eccentricity index D2/D1 at end-systole (smallest LV volume) of the last beat
+    this.ecc_index_ed = 1.0; // LV eccentricity index D2/D1 at end-diastole (largest LV volume) of the last beat
 
     // local properties
     this._lv = null;
     this._rv = null;
+    this._heart = null;
+    this._prev_cycle_state = 0;
+    this._vmax = -Infinity; // largest / smallest LV volume of the running beat, with the septum and free wall then
+    this._vmin = Infinity;
+    this._ed = [0, 0];
+    this._es = [0, 0];
   }
 
   init_model(args = []) {
     super.init_model(args);
     this._lv = this._model_engine.models[this.lv] || null;
     this._rv = this._model_engine.models[this.rv] || null;
+    this._heart = this._model_engine.models[this.heart] || null;
 
     // the septum corrects the ventricles' pressure of the current step, so it has to step after both
     const order = Object.keys(this._model_engine.models);
@@ -111,6 +122,19 @@ export class Septum extends BaseModelClass {
     rv.pres = rv.pres_in + ext_r;
     this.pres_trans = lv.pres - rv.pres;
 
+    // eccentricity index at end-diastole / end-systole: track the beat's LV volume extremes and publish
+    // them when the Heart starts the next beat (the same beat window Heart uses for EDV/ESV)
+    if (lv.vol > this._vmax) { this._vmax = lv.vol; this._ed = [x, this.lv_vol_fw]; }
+    if (lv.vol < this._vmin) { this._vmin = lv.vol; this._es = [x, this.lv_vol_fw]; }
+    const state = this._heart ? this._heart.cardiac_cycle_state : 0;
+    if (this._prev_cycle_state === 0 && state === 1 && this._vmax >= this._vmin) {
+      this.ecc_index_ed = eccentricity_index(this._ed[0], this._ed[1], this.septal_arc);
+      this.ecc_index_es = eccentricity_index(this._es[0], this._es[1], this.septal_arc);
+      this._vmax = -Infinity;
+      this._vmin = Infinity;
+    }
+    this._prev_cycle_state = state;
+
     // reset the non-persistent factor
     this.el_factor = 1.0;
   }
@@ -134,4 +158,45 @@ export class Septum extends BaseModelClass {
     }
     return { x, iterations: i };
   }
+}
+
+// LV eccentricity index EI = D2 / D1 of a mid-ventricular short-axis section (D1 septum to posterior wall,
+// D2 the anterior-inferior dimension perpendicular to it; Abraham & Weismann 2016, Echocardiography 33:910).
+// Geometry: the LV free wall is an arc of a circle of radius R spanning (360 - septal_arc) degrees, closed by
+// the septum, a second arc on the same chord. A septum at zero transseptal pressure is flat (Laplace: no
+// pressure difference, no curvature), which is vol_spt = 0 in the Septum model. The section's areas are taken
+// proportional to the volumes (a prism along the long axis), so the free-wall segment has area ~ vol_fw and the
+// septal cap ~ vol_spt, and only their ratio matters: EI = 1 for a round LV (vol_spt = 0.243 vol_fw at 120
+// degrees), 1.33 for a flat septum, above that when the septum bows into the LV.
+export function eccentricity_index(vol_spt, vol_fw, septal_arc = 120.0) {
+  if (!(vol_fw > 0)) return 1.0;
+  const a = ((septal_arc / 2) * Math.PI) / 180; // half-angle of the septal chord
+  const theta = 2 * Math.PI - 2 * a; // angle of the free-wall arc
+  const R = Math.sqrt((2 * vol_fw) / (theta - Math.sin(theta))); // free-wall segment area = vol_fw
+  const c = R * Math.sin(a); // half chord
+  const d = R * Math.cos(a); // centre to chord
+  // signed area of a circular segment on chord 2c with sagitta h (h > 0: septum bulges away from the LV centre)
+  const segment = (h) => {
+    const k = Math.abs(h);
+    if (k < 1e-15) return 0;
+    const r = (c * c + k * k) / (2 * k);
+    return Math.sign(h) * (r * r * Math.acos((r - k) / r) - (r - k) * Math.sqrt(Math.max(2 * r * k - k * k, 0)));
+  };
+  // sagitta for the septal cap area (monotonic): bisection
+  let lo = -(R + d) * 0.999, hi = 4 * R;
+  for (let i = 0; i < 60; i++) {
+    const mid = 0.5 * (lo + hi);
+    if (segment(mid) < vol_spt) lo = mid; else hi = mid;
+  }
+  const h = 0.5 * (lo + hi);
+  const D1 = R + d + h;
+  // D2: the widest cavity chord parallel to the septal chord. Within the circle it is the diameter, unless the
+  // septum bows into the LV past the centre line; past the chord (h > 0) the septal arc can be wider.
+  let D2 = 2 * R;
+  if (h < -d) D2 = 2 * Math.sqrt(Math.max(R * R - (d + h) * (d + h), 0)); // at the septal apex level, inside the circle
+  if (h > 0) {
+    const r = (c * c + h * h) / (2 * h);
+    if (h > r) D2 = Math.max(D2, 2 * r); // septal arc is more than a half circle
+  }
+  return D1 > 0 ? D2 / D1 : 1.0;
 }

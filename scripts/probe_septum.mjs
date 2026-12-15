@@ -62,7 +62,7 @@ async function run(def) {
     if (m.LV.vol < lvMin) { lvMin = m.LV.vol; vsptEs = m.IVS ? m.IVS.vol_spt * 1000 : 0; }
     add("AA", m.AA.pres); add("PA", m.PA.pres); add("LV", m.LV.pres); add("RV", m.RV.pres);
     add("LV_vol", m.LV.vol * 1000); add("RV_vol", m.RV.vol * 1000);
-    if (m.IVS) { add("vol_spt", m.IVS.vol_spt * 1000); add("pres_trans", m.IVS.pres_trans); maxIt = Math.max(maxIt, m.IVS.iterations); }
+    if (m.IVS) { add("EI_es", m.IVS.ecc_index_es); add("EI_ed", m.IVS.ecc_index_ed); add("vol_spt", m.IVS.vol_spt * 1000); add("pres_trans", m.IVS.pres_trans); maxIt = Math.max(maxIt, m.IVS.iterations); }
   }
   const H = m.Heart;
   const r = (k) => acc[k] && { min: +acc[k].min.toFixed(2), max: +acc[k].max.toFixed(2), mean: +(acc[k].sum / n).toFixed(2) };
@@ -80,6 +80,8 @@ async function run(def) {
     FO_ml_kg_min: +((foSum / n) * 60 * 1000 / def.weight).toFixed(0),
     SaO2_pre: m.Monitor ? +m.Monitor.sao2_pre.toFixed(1) : undefined,
     vol_spt_es_ml: +vsptEs.toFixed(2),
+    EI_es: acc.EI_es ? +(acc.EI_es.sum / n).toFixed(2) : undefined,
+    EI_ed: acc.EI_ed ? +(acc.EI_ed.sum / n).toFixed(2) : undefined,
     vol_spt_ml: r("vol_spt"), pres_trans: r("pres_trans"), newton_max_iter: m.IVS ? maxIt : undefined,
   };
 }
