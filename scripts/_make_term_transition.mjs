@@ -29,6 +29,7 @@
 // With --levers none the generator must reproduce term_neonate_72h (the neutrality check of the
 // re-anchoring); levers are added one at a time, each checked with the reference probe.
 import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 
@@ -238,6 +239,9 @@ for (const k of active) if (!LEVERS[k]) { say(`unknown lever ${k}; known: ${Obje
 // --- build --------------------------------------------------------------------------------------
 const dir = new URL("../model_definitions/", import.meta.url);
 const j = JSON.parse(fs.readFileSync(new URL(`${SOURCE}.json`, dir), "utf8"));
+// build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the septum
+// to the result afterwards with: node scripts/_add_septum.mjs <scenario>
+j.model_definition = removeSeptum(j.model_definition);
 const baselineWeight = j.model_definition._baseline_weight;
 const eng = await createEngine();
 const send = eng.send;

@@ -14,6 +14,7 @@
 // scripts/_make_term_transition.mjs plus the Brain and Kidney anchors), the scaling layer is baked, and the live
 // state is serialized at a sinus-node firing.
 import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 import * as RA from "./_reanchor.mjs";
@@ -529,6 +530,9 @@ for (const k of active) if (!LEVERS[k]) { say(`unknown lever ${k}; known: ${Obje
 // --- build --------------------------------------------------------------------------------------
 const dir = new URL("../model_definitions/", import.meta.url);
 const j = JSON.parse(fs.readFileSync(new URL(`${SOURCE}.json`, dir), "utf8"));
+// build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the septum
+// to the result afterwards with: node scripts/_add_septum.mjs <scenario>
+j.model_definition = removeSeptum(j.model_definition);
 const sz = applySize(j.model_definition);
 applyDrives(j.model_definition);
 const ut = P.uterus ? addUterus(j.model_definition) : null;

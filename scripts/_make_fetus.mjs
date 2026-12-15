@@ -20,6 +20,7 @@
 // Lever values marked "start" are the step-4 starting points (the final fetus_25wk profile of 2026-10-19, adapted to
 // 24 wk / 0.65 kg); step 5 replaces them one at a time, each with the author's decision.
 import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 import * as RA from "./_reanchor.mjs";
@@ -264,6 +265,9 @@ function anchorFetalBradycardia(ctx, tag) {
 // ---------------------------------------------------------------------------------------------------------------
 const dir = new URL("../model_definitions/", import.meta.url);
 const j = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8"));
+// build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the septum
+// to the result afterwards with: node scripts/_add_septum.mjs <scenario>
+j.model_definition = removeSeptum(j.model_definition);
 const eng = await createEngine();
 globalThis.__bc = await import("../component_models/BloodComposition.js");
 const { enableImplicitAorta } = await import("../helpers/Calibrator.js");

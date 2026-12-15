@@ -16,6 +16,7 @@
 // uterine vessels and PL_IVS are deliberately not in a group: Uterus and MaternalPlacenta keep their pregnancy factors in
 // that layer and rewrite them every step) and the state is saved at a sinus-node firing.
 import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 import * as RA from "./_reanchor.mjs";
@@ -335,6 +336,9 @@ for (const k of active) if (!LEVERS[k]) { say(`unknown lever ${k}; known: ${Obje
 // --- build ----------------------------------------------------------------------------------------------------------
 const dir = new URL("../model_definitions/", import.meta.url);
 const j = JSON.parse(fs.readFileSync(new URL(`${SOURCE}.json`, dir), "utf8"));
+// build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the septum
+// to the result afterwards with: node scripts/_add_septum.mjs <scenario>
+j.model_definition = removeSeptum(j.model_definition);
 const pg = applyPregnancy(j.model_definition);
 say(`pregnancy: ${GA} wk, weight ${WEIGHT} kg, uterine bed ${(pg.ut * 1000).toFixed(0)} mL (x${UT_GROW}), intervillous space ${(pg.ivs * 1000).toFixed(0)} mL (both from VLB), MaternalPlacenta added`);
 const eng = await createEngine();
