@@ -16,7 +16,26 @@
 //    the patient then behaves as calibrated; the interaction shows up only when the load changes.
 import { createEngine } from "./_harness.mjs";
 
-const SEPTUM = (G, GD) => ({ name: "IVS", model_type: "Septum", description: "interventricular septum", is_enabled: true, lv: "LV", rv: "RV", gain_rl: G, gain_rl_dia: GD, u_vol: 0 });
+// fw_factors records the free-wall multipliers that were baked into LV/RV, so the split can be undone and
+// refitted (_add_septum.mjs --refit); the Septum model itself does not use it
+const SEPTUM = (G, GD, walls) => ({ name: "IVS", model_type: "Septum", description: "interventricular septum", is_enabled: true, lv: "LV", rv: "RV", gain_rl: G, gain_rl_dia: GD, u_vol: 0, fw_factors: walls || { lv: { max: 1, k: 1 }, rv: { max: 1, k: 1 } } });
+
+// undo a baked split: divide the recorded free-wall multipliers back out and remove the septum
+export function removeSeptum(def) {
+  const d = structuredClone(def);
+  const comps = d.models.Heart.components;
+  const w = comps.IVS?.fw_factors;
+  if (w) {
+    for (const [name, m] of [["LV", w.lv], ["RV", w.rv]]) {
+      const c = comps[name];
+      c.el_max /= m.max;
+      c.el_k /= m.k;
+      c.el_min /= m.k;
+    }
+  }
+  delete comps.IVS;
+  return d;
+}
 
 // multipliers on the free walls' el_max and el_k (el_min follows el_k) of the "simple" split
 export function simpleSplit(def, G = 0.146, GD = 0.33) {
@@ -46,7 +65,7 @@ export function insertSeptum(def, G = 0.146, SPLIT = true, GD = 0.33, walls = nu
   const out = {};
   for (const [k, v] of Object.entries(comps)) {
     out[k] = v;
-    if (k === "RV") out.IVS = SEPTUM(G, GD);
+    if (k === "RV") out.IVS = SEPTUM(G, GD, w);
   }
   d.models.Heart.components = out;
   return d;

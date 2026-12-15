@@ -12,18 +12,23 @@
 //
 //   node scripts/_add_septum.mjs <scenario> [<scenario> ...]
 //   node scripts/_add_septum.mjs --all
+//   node scripts/_add_septum.mjs --refit <scenario> ...   undo the baked split (IVS.fw_factors), remove the IVS
+//                                                         and fit again; run this after a generator (_make_*.mjs)
+//                                                         rebuilt a scenario from one that already had a septum
 import fs from "node:fs";
-import { preserveBaseline } from "./_septum.mjs";
+import { preserveBaseline, removeSeptum } from "./_septum.mjs";
 
 const args = process.argv.slice(2);
 const scenarios = args.includes("--all")
   ? JSON.parse(fs.readFileSync(new URL("../model_definitions/index.json", import.meta.url), "utf8"))
   : args.filter((a) => !a.startsWith("-"));
+if (!scenarios.length) console.error("usage: node scripts/_add_septum.mjs [--refit] <scenario> ... | --all");
 
 for (const scenario of scenarios) {
   const file = new URL(`../model_definitions/${scenario}.json`, import.meta.url);
   const json = JSON.parse(fs.readFileSync(file, "utf8"));
-  const def = json.model_definition || json;
+  let def = json.model_definition || json;
+  if (args.includes("--refit") && def.models.Heart?.components?.IVS) def = removeSeptum(def);
   const comps = def.models.Heart?.components;
   if (!comps?.LV || !comps?.RV) { console.error(`SKIP ${scenario}: no LV/RV in Heart.components`); continue; }
   if (comps.IVS) { console.error(`${scenario}: already has IVS`); continue; }
