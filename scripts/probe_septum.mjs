@@ -53,8 +53,13 @@ async function run(def) {
   const acc = {};
   const add = (k, v) => { const a = (acc[k] ||= { min: Infinity, max: -Infinity, sum: 0 }); a.min = Math.min(a.min, v); a.max = Math.max(a.max, v); a.sum += v; };
   let maxIt = 0;
+  // foramen ovale / atrial shunt resistors (Shunts components from LA), + = left-to-right
+  const foNames = Object.keys(m.Shunts?.components || {}).filter((k) => m[k] && m[k].comp_from === "LA");
+  let foSum = 0, lvMin = Infinity, vsptEs = 0;
   for (let i = 0; i < n; i++) {
     eng.calc(dt);
+    foSum += foNames.reduce((acc, k) => acc + (m[k].is_enabled ? m[k].flow : 0), 0);
+    if (m.LV.vol < lvMin) { lvMin = m.LV.vol; vsptEs = m.IVS ? m.IVS.vol_spt * 1000 : 0; }
     add("AA", m.AA.pres); add("PA", m.PA.pres); add("LV", m.LV.pres); add("RV", m.RV.pres);
     add("LV_vol", m.LV.vol * 1000); add("RV_vol", m.RV.vol * 1000);
     if (m.IVS) { add("vol_spt", m.IVS.vol_spt * 1000); add("pres_trans", m.IVS.pres_trans); maxIt = Math.max(maxIt, m.IVS.iterations); }
@@ -70,6 +75,11 @@ async function run(def) {
     RVO_ml_kg_min: +(H.rv_sv * 1e3 * H.heart_rate / def.weight).toFixed(0),
     LV_ef: +H.lv_ef.toFixed(3), RV_ef: +H.rv_ef.toFixed(3),
     LV_edp: +H.lv_edp.toFixed(2), RV_edp: +H.rv_edp.toFixed(2),
+    RVSP_SAP: +(acc.RV.max / acc.AA.max).toFixed(2),
+    PAPm_SAPm: +((acc.PA.sum / n) / (acc.AA.sum / n)).toFixed(2),
+    FO_ml_kg_min: +((foSum / n) * 60 * 1000 / def.weight).toFixed(0),
+    SaO2_pre: m.Monitor ? +m.Monitor.sao2_pre.toFixed(1) : undefined,
+    vol_spt_es_ml: +vsptEs.toFixed(2),
     vol_spt_ml: r("vol_spt"), pres_trans: r("pres_trans"), newton_max_iter: m.IVS ? maxIt : undefined,
   };
 }
