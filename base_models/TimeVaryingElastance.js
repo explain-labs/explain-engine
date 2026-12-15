@@ -97,20 +97,31 @@ export class TimeVaryingElastance extends BaseModelClass {
   }
 
   calc_pressure() {
-    // calculate the recoil pressure
-    // the non-linear diastolic term only acts above the unstressed volume (see Capacitance.calc_pressure)
-    const _s = this.vol - this.u_vol_eff;
-    let p_ms = _s * this.el_max_eff;
-    let p_ed = (_s > 0.0 ? this.el_k_eff * _s * _s : 0.0) + this.el_min_eff * _s;
-
     // calculate the current recoil pressure
-    this.pres_in = (p_ms - p_ed) * this.act_factor + p_ed;
+    this.pres_in = this.recoil_at(this.vol);
 
     // calculate the total pressure by incorporating the external pressures
     this.pres = this.pres_in + this.pres_ext
 
     // reset the external pressure
     this.pres_ext = 0.0;
+  }
+
+  // recoil pressure of the wall at volume vol, with the current effective elastances and activation.
+  // the non-linear diastolic term only acts above the unstressed volume (see Capacitance.calc_pressure).
+  // Also used by the interventricular septum to evaluate a ventricle's free wall at a shifted volume.
+  recoil_at(vol) {
+    const _s = vol - this.u_vol_eff;
+    const p_ms = _s * this.el_max_eff;
+    const p_ed = (_s > 0.0 ? this.el_k_eff * _s * _s : 0.0) + this.el_min_eff * _s;
+    return (p_ms - p_ed) * this.act_factor + p_ed;
+  }
+
+  // slope dP/dV of recoil_at at volume vol (mmHg/L)
+  stiffness_at(vol) {
+    const _s = vol - this.u_vol_eff;
+    const e_ed = (_s > 0.0 ? 2.0 * this.el_k_eff * _s : 0.0) + this.el_min_eff;
+    return (this.el_max_eff - e_ed) * this.act_factor + e_ed;
   }
 
   // override the volume_in method

@@ -25,6 +25,7 @@ export { Mob } from "./component_models/Mob";
 export { HeartFunction } from "./component_models/HeartFunction";
 export { Circulation } from "./component_models/Circulation";
 export { HeartChamber } from "./component_models/HeartChamber";
+export { Septum } from "./component_models/Septum";
 
 export { Gas } from "./component_models/Gas";
 export { Breathing } from "./component_models/Breathing";
