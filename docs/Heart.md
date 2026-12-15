@@ -247,8 +247,9 @@ From `term_neonate_72h.json`, `models.Heart` (trimmed to the main config props; 
 
 ## Usage in the scenarios
 
-One `Heart` in every scenario, at the top of the model list (it sets the chambers' activation before they step). It owns 14 sub-models:
+One `Heart` in every scenario, at the top of the model list (it sets the chambers' activation before they step). It owns 14 sub-models (15 with the septum):
 - the chambers `LA`, `LV`, `RV`, `RAIVCI`, `RASVC`;
+- the interventricular septum `IVS` ([`Septum`](./Septum.md)), right after `RV`, in every two-ventricle scenario (not in `hlhs`);
 - the valves `LA_LV`, `RAIVCI_RV`, `RASVC_RV`, `RV_PA`, `LV_AA`, and the disabled `RV_AA`, `LV_PA`;
 - the intra-atrial connection `RAIVCI_RASVC`;
 - `PERICARDIUM`.

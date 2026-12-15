@@ -169,7 +169,7 @@ Note the two-pass structure: **all** instances, sub-models included, are constru
 **What "insertion order" means in practice.** The top-level entries of `model_definition.models` are inserted first, in JSON order. Sub-models declared in a composite's `components` are inserted after them (build step 5, in owner order), so every one of them steps **after all top-level entries**. For `term_neonate_72h` (172 models):
 1. the 25 systems (`Heart` at position 1, which sets the chambers' `act_factor`);
 2. the 43 top-level resistors;
-3. the `Heart` components (chambers, valves, `PERICARDIUM`);
+3. the `Heart` components (chambers, the septum `IVS` after `RV`, valves, `PERICARDIUM`);
 4. the `Ans`, `Circulation` and `Respiration` sub-models, with `THORAX` at position 160.
 
 Consequences:

@@ -111,6 +111,7 @@ The scaling layers are written by `ModelScaler`, and the `Calibrator` also write
   - `Mob`, `Drugs`, `HeartFunction` (the terms above);
   - `Blood` (temperature, viscosity, seed composition);
   - `PERICARDIUM` (`pres_ext`);
+  - `Septum` (`IVS`): the LV's and RV's `pres_in`/`pres`, replaced by the free-wall pressure after the septal force balance. In the two-ventricle scenarios the LV/RV `el_max`, `el_k`, `el_min` are the free-wall values fitted by `_add_septum.mjs` (see [Septum](./Septum.md#the-baseline-preserving-split));
   - the valves and connectors (volume).
 - **Read by:**
   - the valves and connectors (`pres`);
