@@ -96,7 +96,10 @@ export class HeartValve extends Resistor {
     const _dp_pa = dp * 133.322; // mmHg -> Pa
     if (_dp_pa > 0.0) this.zeta += this.k_vo * (1.0 - this.zeta) * _dp_pa * this._t;
     else this.zeta += this.k_vc * this.zeta * _dp_pa * this._t;
-    this.zeta = Math.min(Math.max(this.zeta, 0.0), 1.0);
+    // the closing term is multiplicative, so a shut valve's leaflet state decays towards zero without
+    // ever reaching it. Below a millionth of the annulus the orifice carries nothing measurable, so it
+    // is treated as shut: it keeps denormal numbers out of the arithmetic and out of a saved state.
+    this.zeta = this.zeta > 1.0 ? 1.0 : this.zeta > 1e-6 ? this.zeta : 0.0;
 
     // the orifice area at the current leaflet position, and the Bernoulli and inertial coefficients
     // that belong to it (both grow as the opening narrows)
