@@ -53,6 +53,7 @@ const PROFILES = {
     pvr: 1.5, // user decision 2026-11-05: x1.5 with RV x1.3 and the 1.6 mm duct (PA 63/35, mean 44)
     rv_el: 1.4, // user decision 2026-12-17 (was 1.3): RV EF 47.7, RV output 197 at PVR x1.5, now that the source
     //         resistance taxes the RV in proportion to its ejection (same targets as the 2026-11-05 fit)
+    rv_sr: 0.34, // RV source resistance: share of its pressure lost at peak outflow (the 25 % fit x1.5)
     kf: 0.6, // user decision 2026-11-05: GFR ~23, urine ~1.0
     rq: 0.889, // Zoppi 1998 x1.045
   },
@@ -79,6 +80,7 @@ const PROFILES = {
     //         RV EF at 45.91 against a 45.90 floor; 1.7 gives EF 48.0 and RV output 200.6 (the 2026-11-09 target was
     //         "RV EF 47, RV output 203"), with the duct shunt easing to 76.3 under its 80 ceiling. 1.8 was tested and
     //         rejected: it pushes LV stroke volume over its SD band.
+    rv_sr: 0.335, // RV source resistance: share of its pressure lost at peak outflow (the 25 % fit x1.5)
     kf: 0.6, rq: 0.908,
     hr: 1.13, bvf: 1.039, lact: 2.2, uma: 1.8, pco2: 36, mv: 1.08,
     lung_u: 0.85, // user decision 2026-11-09: FRC ~27 (Lee 1999), compliance unchanged
@@ -94,6 +96,7 @@ const PROFILES = {
     //         x1.3 brings it back to 2.54 at PA mean 35.5, still close to Kang. The row stays at the top of its
     //         range until the ejection waveform itself is addressed (docs/TermTransitionReference.md)
     rv_el: 1.15, // between 72 h (1.0) and 12 h (1.3): RV output ~203, RV EF ~51
+    rv_sr: 0.335, // RV source resistance: share of its pressure lost at peak outflow (the 25 % fit x1.5)
     kf: 0.6, // GFR target the same Smeets value (19.6)
     rq: 0.864, // Zoppi 1998 x1.017
   },
@@ -294,8 +297,10 @@ relearnHeartFunction();
 // the ventricular source resistance is a fraction of each ventricle's OWN peak outflow, so it must be
 // re-fit for this age: the 1 h RV ejects more than the 72 h RV and would otherwise carry the 72 h
 // coefficient (which taxed it ~28 % harder than the 25 % rule intends). Before the final settle, so
-// the state this generator saves rests at the coefficient it saves.
-calibrateSourceResistance(eng, model, { log });
+// the state this generator saves rests at the coefficient it saves. The RV loses about a third instead of
+// the usual 25 %, as at 72 h since the valve timing was set (scripts/_fix_term_valve_timing.mjs: RV sr_ks x1.5).
+// The activation settings (Heart.em_delay, act_rise, act_peak, act_peak_rv) come along with the 72 h source.
+calibrateSourceResistance(eng, model, { rv: P.rv_sr ?? 0.35, log });
 eng.calc(FINAL);
 // save at a sinus-node firing: a loaded heart fires on its first step, so the stored volumes belong to
 // the phase the cycle restarts in
