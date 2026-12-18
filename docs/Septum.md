@@ -109,7 +109,7 @@ D1 runs from the septum to the posterior wall and D2 is perpendicular to it. EI 
 
 Adding a septum to a calibrated heart changes its pressure–volume behaviour: part of each ventricle is now a shared wall. To keep each scenario's calibrated baseline, `scripts/_add_septum.mjs`:
 
-1. runs the scenario without a septum and records 4 beats (volumes, pressures, activation);
+1. runs the scenario without a septum and records 4 beats (volumes, pressures, activation, and the pressure factor of the [source resistance](./HeartChamber.md));
 2. fits four multipliers, LV and RV free-wall `el_max` and `el_k` (`el_min` follows `el_k`), by Levenberg–Marquardt so the same volumes give the same pressures with the septum;
 3. bakes them into `Heart.components.LV`/`RV` and stores them on the IVS as `fw_factors`.
 
@@ -117,13 +117,15 @@ The patient therefore looks the same at rest; the interaction shows when the loa
 
 | Scenarios | LV el_max / el_k | RV el_max / el_k |
 |---|---|---|
-| term neonate 1–72 h | ×1.04–1.11 / ×1.01–1.13 | ×0.94–0.99 / ×0.90–0.96 |
+| term neonate 1–72 h | ×1.02–1.11 / ×1.10–1.21 | ×0.94–0.99 / ×0.84–0.92 |
 | adults (female, male, pregnant) | ×1.19–1.20 / ×1.13–1.17 | ×0.88–0.89 / ×0.85–0.87 |
 | ToF family, fetus 24/30/36 wk | ≈ ×1.00 | ≈ ×1.00 |
 
-In the ToFs and fetuses the LV and RV pressures are nearly equal (large VSD, open duct), so the septum carries almost no load. The fit error is below 0.5 mmHg in diastole (1.0 in term_neonate_1h) and 1–4 mmHg on systolic peaks. `probe_vitals` before and after: no vital sign changed its range flag in any scenario, largest change 5%.
+In the ToFs and fetuses the LV and RV pressures are nearly equal (large VSD, open duct), so the septum carries almost no load. The fit error is below 0.5 mmHg in diastole and 1–4 mmHg on systolic peaks (term neonate 1, 12 and 24 h, refitted 2026-12-18: ≤0.35 in diastole, 0.6–1.4 in systole). `probe_vitals` before and after: no vital sign changed its range flag in any scenario, largest change 5%.
 
-`--refit` divides `fw_factors` back out, removes the IVS and fits again. The `_make_*.mjs` generators call `removeSeptum` on their source scenario, so they build exactly as before; run `_add_septum.mjs` on their output.
+`--refit` divides `fw_factors` back out, removes the IVS and fits again. The `_make_*.mjs` generators call `removeSeptum` on their source scenario, so they build exactly as before; run `_add_septum.mjs` on their output, every time: a regenerated scenario has no septum until then.
+
+**The fit has to know the source resistance** (since 2026-12-18). A ventricle with `sr_ks` loses pressure while it ejects. A fit without that loss takes it for a weaker wall: in term_neonate_1h, 12h and 24h it cut the RV `el_max` by 17–20 % and the RV EF from 48 to 43 %.
 
 ### Calibration and validation
 
