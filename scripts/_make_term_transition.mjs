@@ -94,6 +94,7 @@ const PROFILES = {
     //         x1.3 brings it back to 2.54 at PA mean 35.5, still close to Kang. The row stays at the top of its
     //         range until the ejection waveform itself is addressed (docs/TermTransitionReference.md)
     rv_el: 1.15, // between 72 h (1.0) and 12 h (1.3): RV output ~203, RV EF ~51
+    rv_sr: 0.335, // RV source resistance: share of its pressure lost at peak outflow (the 25 % fit x1.5)
     kf: 0.6, // GFR target the same Smeets value (19.6)
     rq: 0.864, // Zoppi 1998 x1.017
   },
@@ -294,8 +295,10 @@ relearnHeartFunction();
 // the ventricular source resistance is a fraction of each ventricle's OWN peak outflow, so it must be
 // re-fit for this age: the 1 h RV ejects more than the 72 h RV and would otherwise carry the 72 h
 // coefficient (which taxed it ~28 % harder than the 25 % rule intends). Before the final settle, so
-// the state this generator saves rests at the coefficient it saves.
-calibrateSourceResistance(eng, model, { log });
+// the state this generator saves rests at the coefficient it saves. The RV loses about a third instead of
+// the usual 25 %, as at 72 h since the valve timing was set (scripts/_fix_term_valve_timing.mjs: RV sr_ks x1.5).
+// The activation settings (Heart.em_delay, act_rise, act_peak, act_peak_rv) come along with the 72 h source.
+calibrateSourceResistance(eng, model, { rv: P.rv_sr ?? 0.35, log });
 eng.calc(FINAL);
 // save at a sinus-node firing: a loaded heart fires on its first step, so the stored volumes belong to
 // the phase the cycle restarts in

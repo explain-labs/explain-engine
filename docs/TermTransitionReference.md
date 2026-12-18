@@ -251,30 +251,41 @@ scenario.
 | `Kidneys.kf` | ×0.6 | ×0.6 | GFR on day 1 (Smeets 19.6 at 24 h) |
 | `Metabolism.resp_q` | 0.864 | 0.889 | Zoppi ×1.017 |
 | Baroreflex target while settling | MAP 56.5 | 55.4 | Taiwo ×0.974 |
+| RV source resistance | 33.5 % of its pressure at peak outflow | 25 % | ×1.5, with the valve timing, as at 72 h |
+
+**Valve timing** (2026-12-18, user decision): the same `Heart` settings as term_neonate_72h (`em_delay` 0.035 s, `act_rise` 0.75, `act_peak` 0.7735, `act_peak_rv` 0.7905) and RV `sr_ks` ×1.5, written by `scripts/_fix_term_valve_timing.mjs`; the generator takes the settings over from 72 h.
+
+| ms | Before | Now | Measured |
+|---|---|---|---|
+| Aortic / pulmonary valve opens after the QRS onset | 60 / 63 | 69 / 71 | 72 ± 9 / 68 ± 9 (Lindner 1985, 24–30 h, [doi](https://doi.org/10.1007/BF02336549)) |
+| LV / RV ejection | 181 / 183 | 185 / 194 | 184 ± 16 / 201 ± 16 (Lindner) |
+| LV / RV isovolumic contraction | 70 / 74 | 45 / 48 | 45 ± 11 / 37 ± 9 (Bokiniec 2013, day 3, [doi](https://doi.org/10.5603/KP.2013.0296)) |
+
+A stronger RV (×1.12), a weaker LV (×0.92) and ×1.1 pulmonary resistance on top brought the duct peak back to 2.42 m/s, but raised the mean PA pressure to 38.7 mmHg (Kang 34.4) and were not used.
 
 **How the duct was chosen** (user decision 2026-11-06): a grid of 0.9–1.22 mm × PVR 1.2/1.3 put every
 combination's Doppler in range. 0.9 mm / ×1.3 hit the shunt target (22) but lies below Kang's range (it matches
 Ha's 24–36 h median, 0.92 mm). 1.1 mm / ×1.2 left no row out of range. The dynamic valves raised the peak velocity,
 so PVR went to ×1.3 at the same 1.1 mm (user decision 2026-12-17).
 
-**Result (2026-12-18, `probe_term_reference`, settle 180 s).** All numeric targets are in range except two, both at the edge: RV end-systolic volume 1.905 mL/kg (1.1–1.9) and coronary flow 28.01 (18–28).
-- HR 120.3, BP 74.4/44.1 (MAP 54.2), PA 53.0/27.2 (mean 35.8)
-- LV output 220, RV output 195, LV EF 68.3, RV EF 47.4
-- SVC 79.9, descending aorta 103
-- duct 30.6 mL/kg/min left-to-right, peak 2.48 / end-diastolic 1.91 m/s (ratio 1.30, restrictive / closing), no right-to-left flow
-- foramen ovale 5.6 left-to-right
-- SpO2 96.8, right-heart SvO2 77.1, pH 7.35, pCO2 40.3, BE -2.75
+**Result (2026-12-18, `probe_term_reference`, settle 180 s).** 57 of the 60 numeric targets are in range. The others are just outside: duct peak velocity 2.63 m/s (1.5–2.55), RV end-systolic volume 1.98 mL/kg (1.1–1.9) and LV stroke volume 1.91 mL/kg (mean + 2 SD 1.90).
+- HR 120.1, BP 74.6/44.0 (MAP 54.2), PA 51.9/27.2 (mean 35.4)
+- LV output 221, RV output 194, LV EF 68.6, RV EF 46.2
+- SVC 79.4, descending aorta 103
+- duct 31.0 mL/kg/min left-to-right, peak 2.63 / end-diastolic 1.92 m/s (ratio 1.37, restrictive / closing), no right-to-left flow
+- foramen ovale 4.0 left-to-right
+- SpO2 96.8, right-heart SvO2 77.0, pH 7.35, pCO2 40.2, BE -2.74
 - GFR 22.8, urine 1.03
 
-From 12 to 24 h the jet speeds up (1.95 → 2.48 m/s) and the end-diastolic velocity rises (1.15 → 1.91 m/s) as the duct
+From 12 to 24 h the jet speeds up (1.95 → 2.63 m/s) and the end-diastolic velocity rises (1.15 → 1.92 m/s) as the duct
 closes. That is the course Ha 2018 (2.02 → 2.27 m/s) and Mandorla 1990 (2.3 m/s before closure) describe. The 24 h peak
-sits near the top of its range (1.5–2.55). Off the mean but in range: PA systolic/diastolic (53/27 vs 44/20), LV output
-(220 vs 207), SVC (80 vs 86), MAP (54.2 vs 56.5).
+sits just above its range (1.5–2.55). Off the mean but in range: PA systolic/diastolic (52/27 vs 44/20), LV output
+(221 vs 207), SVC (80 vs 86), MAP (54.2 vs 56.5).
 
 **Checks (2026-12-18):**
-- **Drift:** loaded, it holds for 10 min (MAP 54.2, HR 120.3, PA mean 35.8, pCO2 40.3; BE −2.73 → −2.80), without the first-minute HR transient of the earlier version.
-- **Respiratory battery:** 24/24, class `term_24h`: the term targets with a static compliance floor of 0.95 (user decision 2026-11-06). The lung, unchanged from 72 h, read 1.005 at 72 and 12 h and 0.998 at 24 h when the floor was set (1.014 at 12 h and 1.013 at 24 h on 2026-12-18); compliance is lower on day 0–1 (Lødrup Carlsen 1993, direction).
-- **`probe_vitals`:** clean (PAP row 18–36 h, right-heart SvO2 77.1).
+- **Drift:** loaded, it holds for 15 min (time-averaged MAP 59.4 → 59.3, HR 120.5, PA mean 39.1, pH 7.353 → 7.352), without the first-minute HR transient of the earlier version.
+- **Respiratory battery:** 24/24, class `term_24h`: the term targets with a static compliance floor of 0.95 (user decision 2026-11-06). The lung, unchanged from 72 h, read 1.005 at 72 and 12 h and 0.998 at 24 h when the floor was set (1.014 at 12 h and 1.009 at 24 h on 2026-12-18); compliance is lower on day 0–1 (Lødrup Carlsen 1993, direction).
+- **`probe_vitals`:** clean (PAP row 18–36 h, right-heart SvO2 77.0).
 
 ## Reference values
 
