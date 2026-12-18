@@ -23,6 +23,7 @@ import fs from "node:fs";
 import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
 import * as RA from "./_reanchor.mjs";
 
 const argv = process.argv.slice(2);
@@ -457,6 +458,11 @@ eng.calc(180);
 RA.reanchorMaintenance(ctx);
 RA.reanchorBrain(ctx);
 RA.reseedInterstitium(ctx);
+// re-fit the ventricular source resistance at this gestation: ModelScaler's weight scaling keeps the
+// coefficient dimensionally right but not the FRACTION, because peak outflow per kg is not constant
+// across development (scaled 8.27e-3 vs re-fit 6.82e-3 at 24 wk, 21 % apart)
+calibrateSourceResistance(eng, model, { log });
+eng.calc(60);
 RA.advanceToSinusFiring(ctx);
 eng.scale("incorporate", 1);
 

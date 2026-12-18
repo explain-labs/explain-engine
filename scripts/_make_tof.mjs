@@ -6,14 +6,16 @@
 // ToF is one malformation (anterior-cephalad deviation of the outlet septum) that gives four features, each
 // mapped onto an existing lever:
 //   1. a large malaligned VSD (non-restrictive)    -> Shunts.diameter_vsd
-//   2. RVOT obstruction                            -> an orifice on RV_PA: r_k = the Bernoulli coefficient of an
-//                                                     effective RVOT diameter (valve + infundibulum lumped,
-//                                                     discharge coefficient RVOT_CD), so the pressure drop rises
-//                                                     with the square of the flow (dP = r_for Q + r_k Q^2, solved
-//                                                     exactly per step by Resistor); r_for keeps the baseline
-//                                                     valve resistance. Pulmonary atresia = RV_PA disabled
+//   2. RVOT obstruction                            -> the opening of the dynamic pulmonary valve (HeartValve):
+//                                                     RV_PA.open_frac makes the open orifice RVOT_CD x the area of
+//                                                     an effective RVOT diameter (valve + infundibulum lumped), so
+//                                                     the pressure drop rises with the square of the flow. The
+//                                                     annulus keeps its normal size. Pulmonary atresia = RV_PA
+//                                                     disabled
 //   3. an aorta overriding the VSD                 -> the pre-wired RV_AA valve (RV -> AA) enabled next to
-//                                                     LV_AA, so both ventricles eject into the aorta
+//                                                     LV_AA, so both ventricles eject into the aorta. They share
+//                                                     ONE aortic valve, so each connection carries half the annulus
+//                                                     area (diameter / sqrt 2), like the divided tricuspid valve
 //   4. a right ventricle built for systemic pressure -> HeartFunction.wall_frac_rv = wall_frac_lv. The RV has
 //                                                     worked at systemic pressure since fetal life, so it never
 //                                                     thins after birth: its free wall stays about as thick as
@@ -47,9 +49,9 @@
 //   existing model_definitions/<key>.json (no simulation; the model is left byte-for-byte as it is).
 import fs from "node:fs";
 import { removeSeptum } from "./_septum.mjs";
-import { orifice_b } from "../helpers/Orifice.js";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
 import { SHUNT_STYLE, SHUNT_TONE, addChordConnector, addVsdConnector, hideConnectors, narrowConnector, pathCaption, simplifyDiagram } from "./_diagram.mjs";
 
 // ---- lever table ---------------------------------------------------------------------------------------
@@ -70,7 +72,8 @@ const TOF = {
       "flow and the baby is acyanotic. The ductus arteriosus has closed.",
   },
   tof: {
-    vsd: VSD_MM, rvot: 4.5, rvot_w: 4, duct: 0,
+    vsd: VSD_MM, rvot: 4.2, rvot_w: 4, duct: 0, // 4.5 until the dynamic valves: leaflets that take time to open make the
+    //                                            same effective diameter less obstructive (Qp:Qs 1.20, net VSD shunt 32)
     title: "TETRALOGY OF FALLOT - MODERATE",
     desc: "Term neonate (3.5 kg, 72 h) with tetralogy of Fallot and moderate right ventricular outflow " +
       "tract obstruction: a large malaligned ventricular septal defect, an overriding aorta receiving output " +
@@ -138,6 +141,7 @@ const SECONDS = Number(opt("--seconds", 300));
 const WRITE = argv.includes("--write");
 const OUT = opt("--out", null);
 const DIAGRAM_ONLY = argv.includes("--diagram-only");
+const RVOT_MM = opt("--rvot", null); // calibration override of the effective RVOT diameter (mm), one key at a time
 const keys = argv.includes("--all") ? Object.keys(TOF) : argv.filter((a, i) => !a.startsWith("-") && !argv[i - 1]?.startsWith("--"));
 if (keys.length === 0 || keys.some((k) => !TOF[k])) {
   console.error(`usage: node scripts/_make_tof.mjs <key|--all> [--seconds N] [--write | --out DIR] [--diagram-only]\nkeys: ${Object.keys(TOF).join(", ")}`);
@@ -164,7 +168,7 @@ if (DIAGRAM_ONLY) {
 const eng = await createEngine();
 
 for (const key of keys) {
-  const cfg = TOF[key];
+  const cfg = RVOT_MM !== null ? { ...TOF[key], rvot: Number(RVOT_MM) } : TOF[key];
   const j = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8"));
   // build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the septum
   // to the result afterwards with: node scripts/_add_septum.mjs <scenario>
@@ -181,12 +185,14 @@ for (const key of keys) {
   M.RV_AA.no_flow = false;
   M.RV_AA.r_for = M.LV_AA.r_for;
   M.RV_AA.r_back = M.LV_AA.r_back;
+  const aortic = M.LV_AA.diameter;
+  for (const v of [M.LV_AA, M.RV_AA]) v.diameter = aortic / Math.SQRT2;
   // 3. RVOT obstruction, or pulmonary atresia
   if (cfg.rvot === null) {
     M.RV_PA.no_flow = true;
     M.RV_PA.is_enabled = false;
   } else {
-    M.RV_PA.r_k = orifice_b(cfg.rvot, RVOT_CD);
+    M.RV_PA.open_frac = RVOT_CD * (cfg.rvot / M.RV_PA.diameter) ** 2;
   }
   // 4. RV free wall as thick as the LV's (see the header)
   M.HeartFunction.wall_frac_rv = M.HeartFunction.wall_frac_lv;
@@ -198,6 +204,11 @@ for (const key of keys) {
   }
 
   eng.calc(SECONDS); // warm to the new steady state
+  // the ventricular source resistance is a fraction of each ventricle's OWN peak outflow (both its outlets), which the
+  // overriding aorta and the RVOT change, so it is re-fit for this heart (scripts/_source_resistance.mjs)
+  const log = [];
+  calibrateSourceResistance(eng, model, { log });
+  say(`${key}: ${log.join("; ")}`);
   // 6. breathing adapted to the chronic hypoxaemia: re-anchor the depression threshold to the resting PaO2.
   // Twice, because the extra ventilation lowers PaCO2 and, through the Bohr shift, the PaO2 it rests at
   for (let pass = 0; pass < 2; pass++) {

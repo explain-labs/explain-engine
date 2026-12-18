@@ -44,6 +44,7 @@ import fs from "node:fs";
 import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
 import { SHUNT_STYLE, narrowConnector, simplifyDiagram } from "./_diagram.mjs";
 
 const argv = process.argv.slice(2);
@@ -155,6 +156,11 @@ M.RV.u_vol *= CFG.rv_uvol;
 model.age = CFG.age_days / 365;
 
 eng.calc(SECONDS);
+// the ventricular source resistance is a fraction of the ventricle's OWN peak outflow: the single RV ejects about
+// twice the term baby's RV output, so it is re-fit here (the excluded LV does not eject and keeps its coefficient)
+const log = [];
+calibrateSourceResistance(eng, model, { log });
+say(`${KEY}: ${log.join("; ")}`);
 // G. breathing adapted to the chronic hypoxaemia (twice: the extra ventilation shifts the PaO2 it rests at)
 for (let pass = 0; pass < 2; pass++) {
   M.Breathing.hvd_po2_threshold = Math.min(M.Breathing.hvd_po2_threshold, HVD_REST_FRAC * M[M.Breathing.hvd_model].po2);

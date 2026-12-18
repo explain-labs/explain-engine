@@ -29,9 +29,15 @@ It is created once per build (`model.ModelScaler = new ModelScaler(model, model.
 | Airway | `airway_elastances`, `airway_u_vol`, `airway_upper_resistances`, `airway_lower_resistances` | |
 | Lungs | `left_/right_lung_elastances`, `_resistances`, `_u_vol` | |
 | Heart | `heart_el_min`, `heart_el_max`, `heart_resistances` (valves); `left_/right_heart_el_min`, `_el_max`, `_u_vol` | `el_min_…`, `el_max_…`, `r_…`, `u_vol_…` |
+| Heart valves and muscle | `heart_valve_diameters`, `heart_source_resistance` | `diameter_factor_scaling_ps` ([HeartValve](./HeartValve.md)), `sr_ks_factor_scaling_ps` ([HeartChamber](./HeartChamber.md)) |
 | Containers | `thorax_elastances`, `pericardium_elastances` | `el_base_…` |
 
-Each method skips a name the scenario lacks or a component without that property.
+Each method skips a name the scenario lacks or a component without that property, and a group the scenario's `scaler_config` does not define.
+
+**The two heart groups behave differently from the rest under `scale_to_weight`.** The elastance and resistance groups are deliberately left alone there (the builder calibrates them), but a valve that kept its old millimetres, or a source resistance that kept its old coefficient, would not be a smaller patient but a broken one, so both are scaled with the body:
+
+- `heart_valve_diameters` by the **cube root** of the volume factor: the diameter is a linear dimension, so geometric similarity with the linearly scaled chamber volumes gives `d ∝ W^(1/3)`, which is also what the BSA rule in `scripts/_fix_heart_valves.mjs` gives (orifice area ~ BSA ~ W^0.67). It keeps a rescaled body self-consistent, but it cannot turn a neonate into an anatomically correct adult: the proportions between the valves change with development (see [HeartValve](./HeartValve.md#assumptions-and-limitations)).
+- `heart_source_resistance` **inversely** with weight: `sr_ks` multiplies an absolute flow in mL/s, and peak outflow grows with body size. A generated scenario re-fits it instead (`scripts/_source_resistance.mjs`), because peak outflow per kg is not constant across development.
 
 ## Utility groups
 

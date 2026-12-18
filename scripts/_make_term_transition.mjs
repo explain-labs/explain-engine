@@ -32,6 +32,7 @@ import fs from "node:fs";
 import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
@@ -50,7 +51,8 @@ const PROFILES = {
     map: 55.4, // 72 h MAP 58 x 0.955 (Taiwo 2022: 50.2 at 12 h vs ~52.55 at 72 h, 1/3 rule)
     pda_mm: 1.6, // user decision 2026-11-05 (Kang 2.47; the shunt target needs the narrower effective lumen)
     pvr: 1.5, // user decision 2026-11-05: x1.5 with RV x1.3 and the 1.6 mm duct (PA 63/35, mean 44)
-    rv_el: 1.3, // user decision 2026-11-05: RV output 194, RV EF 48 at PVR x1.5
+    rv_el: 1.4, // user decision 2026-12-17 (was 1.3): RV EF 47.7, RV output 197 at PVR x1.5, now that the source
+    //         resistance taxes the RV in proportion to its ejection (same targets as the 2026-11-05 fit)
     kf: 0.6, // user decision 2026-11-05: GFR ~23, urine ~1.0
     rq: 0.889, // Zoppi 1998 x1.045
   },
@@ -59,20 +61,38 @@ const PROFILES = {
       "early in the transition (wide bidirectional duct, near-systemic pulmonary pressure, high output, acidosis of birth); room air",
     map: 52.1, // 72 h MAP 58 x 0.898 (Taiwo 2022: 47.2 within 1 h of birth vs ~52.55 at 72 h)
     pda_mm: 4.85, pda_ao: 5.3, // Agata 1994 5.1 at 1 h, Kang 2016 4.6 at 2 h: a wide, unrestrictive duct
-    pvr: 1.6, // user decision 2026-11-06: net shunt ~73 (grid 1.4/1.6 x RV lead 0/20/35 ms)
-    rv_delay: -0.035, // user decision 2026-11-06: the RV activates 35 ms before the LV -> early-systolic R->L, then L->R (Rudolph)
-    rv_el: 1.5, // user decision 2026-11-09: RV EF 47, RV output 203 against the near-systemic PA
+    pvr: 1.5, // user decision 2026-12-17 (was 1.6): with the Mynard valves + ventricular source resistance x1.6 held the
+    //         PA pressures above their reference means and the duct shunt below 60; x1.5 gives PA mean 47, net shunt 66
+    rv_delay: 0.0, // user decision 2026-12-17 (was -0.035): the -35 ms lever was a stand-in for the PA pressure wave
+    //         reaching the duct first, but it kicks the WHOLE ventricle, giving a reversed A2-P2 split of -33 ms.
+    //         Yoshida 1983 (24 normal term infants, both semilunar valves recorded together, first 3 days,
+    //         doi 10.1002/jcu.1870110805) found RPEP/LVET > LPEP/LVET on day 1 -- the aortic valve normally opens
+    //         FIRST at this age -- with the A2-P2 interval wider than 15 ms in only 56 % even by day 3. Riggs 1977
+    //         (Pediatrics 59:338, PMID 840552) and Miyazaki 1992 (doi 10.1136/hrt.68.12.574) agree that RPEP is
+    //         longest right after birth and shortens over the first week. With the lever gone the model gives a
+    //         narrow +6 ms split, as it should. A duct-local transit delay was tried as the physiological
+    //         replacement (Pda.transit_delay_ao, 5-12 ms) and REJECTED by the author 2026-12-17: it cannot
+    //         produce the early-systolic R->L anyway (the model's R->L sits in late systole, where an older
+    //         aortic sample is HIGHER, so the delay shifts the gradient toward L->R and shrinks it).
+    rv_el: 1.7, // user decision 2026-12-17 (was 1.5, then 1.6): the source resistance taxes the RV in proportion to its
+    //         ejection, which costs this age most (it works against the highest PA pressure of any scenario). 1.6 left
+    //         RV EF at 45.91 against a 45.90 floor; 1.7 gives EF 48.0 and RV output 200.6 (the 2026-11-09 target was
+    //         "RV EF 47, RV output 203"), with the duct shunt easing to 76.3 under its 80 ceiling. 1.8 was tested and
+    //         rejected: it pushes LV stroke volume over its SD band.
     kf: 0.6, rq: 0.908,
     hr: 1.13, bvf: 1.039, lact: 2.2, uma: 1.8, pco2: 36, mv: 1.08,
     lung_u: 0.85, // user decision 2026-11-09: FRC ~27 (Lee 1999), compliance unchanged
-    levers: ["duct", "pvr", "rv", "rvdelay", "kidney", "rq", "hr", "blood", "acidbase", "vent", "lung", "map"],
+    levers: ["duct", "pvr", "rv", "kidney", "rq", "hr", "blood", "acidbase", "vent", "lung", "map"], // "rvdelay" dropped 2026-12-17
   },
   24: {
     description: "healthy term neonate (3.545 kg) 24 h after a vaginal birth: the term_neonate_72h baby 48 h younger, " +
       "late in the transition (small closing duct, pulmonary pressure falling); room air, dressed at room temperature",
     map: 56.5, // 72 h MAP 58 x 0.974 (Taiwo 2022: 51.2 at 24 h vs ~52.55 at 72 h)
     pda_mm: 1.1, // user decision 2026-11-06 (grid 0.9-1.22 mm x PVR 1.2/1.3): shunt 32, inside Kang's range (1.89 +/- 0.41)
-    pvr: 1.2, // user decision 2026-11-06: PA mean 34.4 (Kang 24 h)
+    pvr: 1.3, // user decision 2026-12-17 (was 1.2, PA mean 34.4 = Kang 24 h): with the Mynard valves the systolic
+    //         aorta-PA gradient is higher (the peaked LV ejection), pushing the duct peak velocity over 2.55 m/s;
+    //         x1.3 brings it back to 2.54 at PA mean 35.5, still close to Kang. The row stays at the top of its
+    //         range until the ejection waveform itself is addressed (docs/TermTransitionReference.md)
     rv_el: 1.15, // between 72 h (1.0) and 12 h (1.3): RV output ~203, RV EF ~51
     kf: 0.6, // GFR target the same Smeets value (19.6)
     rq: 0.864, // Zoppi 1998 x1.017
@@ -271,6 +291,11 @@ reanchorHormonesGlucose();
 reseedLactateThermo();
 reseedInterstitium();
 relearnHeartFunction();
+// the ventricular source resistance is a fraction of each ventricle's OWN peak outflow, so it must be
+// re-fit for this age: the 1 h RV ejects more than the 72 h RV and would otherwise carry the 72 h
+// coefficient (which taxed it ~28 % harder than the 25 % rule intends). Before the final settle, so
+// the state this generator saves rests at the coefficient it saves.
+calibrateSourceResistance(eng, model, { log });
 eng.calc(FINAL);
 // save at a sinus-node firing: a loaded heart fires on its first step, so the stored volumes belong to
 // the phase the cycle restarts in

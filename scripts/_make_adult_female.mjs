@@ -17,6 +17,7 @@ import fs from "node:fs";
 import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
 import * as RA from "./_reanchor.mjs";
 
 const argv = process.argv.slice(2);
@@ -583,6 +584,10 @@ RA.reanchorBrain(ctx);
 RA.relearnHeartFunction(ctx); dbg("after HF relearn");
 for (const k of settleLevers) say(`lever ${k} (end of settle): ${LEVERS[k].why}`);
 for (let t = 0; t < FINAL; t += 120) { eng.calc(Math.min(120, FINAL - t)); snap("final"); }
+// re-fit the ventricular source resistance to this body: it is a fraction of each ventricle's own peak
+// outflow, and ModelScaler's weight scaling keeps the coefficient dimensionally right but not the fraction
+calibrateSourceResistance(eng, model, { log });
+eng.calc(60);
 RA.advanceToSinusFiring(ctx);
 eng.scale("incorporate", 1);
 log.forEach((l) => say("  " + l));

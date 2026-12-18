@@ -19,6 +19,7 @@ import fs from "node:fs";
 import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
 import * as RA from "./_reanchor.mjs";
 
 const argv = process.argv.slice(2);
@@ -384,6 +385,10 @@ for (let t = 0; t < FINAL; t += 120) { eng.calc(Math.min(120, FINAL - t)); activ
 RA.reanchorMaintenance(ctx);
 RA.reseedInterstitium(ctx); // re-seed its balance at the final state too (it did not stop the slow interstitial -> plasma shift, ~20 mL/30 min and slowing: open item)
 eng.calc(RA_ISF_SEED);
+// re-fit the ventricular source resistance to this body: it is a fraction of each ventricle's own peak
+// outflow, and ModelScaler's weight scaling keeps the coefficient dimensionally right but not the fraction
+calibrateSourceResistance(eng, model, { log });
+eng.calc(60);
 RA.advanceToSinusFiring(ctx);
 eng.scale("incorporate", 1);
 log.forEach((l) => say("  " + l));

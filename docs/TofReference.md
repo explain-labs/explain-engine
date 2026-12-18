@@ -75,16 +75,26 @@ physiology of the pink tetralogy, and is used for `tof_pink`.
   systemic pressure, so the gradient is capped; and in the first days a high PVR makes it underestimate
   the obstruction. Saturation follows the RVOT resistance, not the gradient. In `tof_severe` the
   gradient is reported only.
-- **RVOT velocity.** The model's RVOT is an orifice (see below), so the probe reports its jet velocity at the
-  per-beat peak flow, as Doppler measures it. The velocity targets are derived from the gradient bands
-  with the modified Bernoulli equation (v = √(ΔP/4)); the peak-to-peak (catheter) gradient is lower than
-  the peak instantaneous Doppler gradient, so the jet velocity reads ~0.2–0.3 m/s above the derived value.
-- **The RVOT in the model** is `RV_PA` with an orifice term: `r_k` is the Bernoulli coefficient of an
-  effective RVOT diameter (valve and infundibulum lumped, discharge coefficient 0.7; `helpers/Orifice.js`),
-  so the pressure drop rises with the square of the flow (ΔP = r·Q + r_k·Q², solved exactly per step by
-  the Resistor); `r_for` keeps the baseline valve resistance. At a matched operating point it gives the
-  same pressures as a linear resistance; it is used because the obstruction is then a diameter, it
-  behaves like a stenosis when the flow changes (crying, a spell), and it yields a Doppler velocity.
+- **RVOT velocity.** The probe reports the pulmonary valve's own peak velocity over the beat, as Doppler
+  measures it, taken while the leaflets are more than half open. The closing transient is excluded on
+  purpose: a vanishing orifice still carries the last of the forward flow and would report a spurious jet
+  (`tof_pink` 3.7 m/s at a leaflet position of 0.05, against 2.2 m/s at peak flow). The velocity targets
+  are derived from the gradient bands with the modified Bernoulli equation (v = √(ΔP/4)).
+- **Two gradients, and they differ.** The peak **instantaneous** RV − PA difference is what 4v² of the jet
+  velocity estimates; the **catheter peak-to-peak** gradient (the beat's peak RV pressure minus its peak PA
+  pressure, which do not occur together) runs about 6 mmHg lower. The `rvot_grad` row is the instantaneous
+  one, because the band was derived from Doppler figures and its velocity row is `√(ΔP/4)` of that same
+  band; measured that way the row and the velocity agree exactly (`tof_pink` 19.1 against 4 × 2.20² = 19.4).
+  The peak-to-peak value is kept beside it as the cross-check `rvot_grad_pp`. Until 2026-12-18 the row was
+  the peak-to-peak one, which with the dynamic valves read below band while the velocity sat mid-band.
+- **The RVOT in the model** is the opening of the dynamic pulmonary valve `RV_PA` (see
+  [HeartValve](./HeartValve.md)): `open_frac` sets its open orifice to an effective RVOT diameter (valve
+  and infundibulum lumped, discharge coefficient 0.7), while the annulus keeps its normal size, so the
+  pressure drop rises with the square of the flow. The obstruction is therefore a diameter: it behaves
+  like a stenosis when the flow changes (crying, a spell) and yields a Doppler velocity. Before the
+  valves had geometry the same orifice was carried by the resistor's `r_k` term; at a matched operating
+  point the two agree, but the leaflets now take time to open, so the same effective diameter is slightly
+  less obstructive and the grades were re-fitted to their gradient and velocity targets.
 - **Model read-outs.** The Monitor's SvO₂ reads the PA, which in ToF is not mixed venous blood, so the
   venous saturation is the systemic venous return entering the RV (RAIVCI and RASVC, weighted by their
   tricuspid flows); the PA saturation is a row of its own. With the aorta overriding, R→L blood leaves the
@@ -118,7 +128,7 @@ inflow) and the VSD diameter are reported only: no quantitative source was found
 | PA sat (%) | 80 (75–85) | reported | reported | = aortic |
 | Qp:Qs | 1.5 (1.2–2.0) | 1.0 (0.8–1.2) | 0.8 (0.6–1.1) | 1.0 (0.8–1.3) |
 | PA systolic / mean (mmHg) | 47 (40–55) / 33 (28–38) | 36 (30–42) / 24 (20–28) | 28 (20–36) / 22 (16–28) | 28 (20–36) / 22 (16–28) |
-| RVOT gradient (mmHg) | 25 (15–35) | 38 (30–45) | ~55, reported | – |
+| RVOT peak gradient (mmHg) | 25 (15–35) | 38 (30–45) | ~55, reported | – |
 | RVOT velocity (m/s) | 2.5 (1.9–3.0) | 3.1 (2.7–3.35) | ~3.7, reported | – |
 | RV − venous sat step-up (%) | 8 (3–15) | small, reported | 0, reported | – |
 | Net ventricular shunt | L→R (> 0) | ≈ 0 (±30 mL/kg/min) | R→L (< 0) | R→L, whole venous return |
@@ -180,6 +190,24 @@ saturation definition.
   falls with the pulmonary flow, so the ratio stays ~0.4–0.5; Fig 14.4's 0.18 is an older infant.
 - 2026-10-30 (step 3.4): RV step-up reported only for `tof` and `tof_severe` (lumped-RV mixing of the
   to-and-fro VSD flow; no engine change, a streaming mechanism would be needed).
+- 2026-12-18 (dynamic heart valves): the lesions moved onto the [dynamic valve](./HeartValve.md). The RVOT is
+  now the pulmonary valve's `open_frac` instead of the resistor's `r_k`, the aortic valve of the override is
+  shared between `LV_AA` and `RV_AA` (each at d/√2 of the one annulus), and every ToF heart re-fits its
+  ventricular source resistance. Three consequences, all recorded here:
+  - **`rvot_grad` now measures the peak instantaneous gradient**, the convention its band was derived from
+    (see "Two gradients" above); the catheter peak-to-peak value is the `rvot_grad_pp` cross-check.
+  - **The jet velocity is read while the leaflets are more than half open.** The closing transient would
+    otherwise report a spurious jet (`tof_pink` 3.7 m/s at a leaflet position of 0.05).
+  - **`tof`'s effective RVOT went 4.5 → 4.2 mm.** Leaflets that take time to open make the same diameter less
+    obstructive: at 4.5 mm Qp:Qs was 1.20 and the net VSD shunt 32 mL/kg/min, both just over band; at 4.2 mm
+    every row is in band (Qp:Qs 1.10, gradient 34.6, velocity 2.95, SpO₂ 84.2). `tof_pink` (6 mm),
+    `tof_severe` (2 mm) and `tof_pa` (atresia) kept their diameters.
+- 2026-12-18: accepted exception (user decision): the systemic venous saturation of `tof_severe` (~51 %,
+  band 55–65) and `tof_pa` (~48 %, band 55–65). Systemic output falls about 12 % on the dynamic valves,
+  because the ventricular source resistance taxes both ventricles and these two hearts eject mainly into
+  the aorta through the override; at a lower delivery the same oxygen use widens the arterial–venous gap.
+  Output itself (156–158 mL/kg/min) stays inside its own band, and every lesion-defining row (SpO₂, Qp:Qs,
+  gradient, velocity, shunt direction) passes. `tof_pa` was already below this band before the valves.
 - 2026-10-30: accepted exception: `tof_pa` systemic venous saturation ~53 % (band 55–65). The arterial–venous
   gap (~21 points, set by oxygen use, systemic flow and Hb) is the same in all four grades and in Fig 14.3;
   the band was copied from Fig 14.3 at SpO₂ 80 %, and at the atresia baby's 74 % the same gap gives ~53 %.

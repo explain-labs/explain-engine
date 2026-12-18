@@ -6264,7 +6264,8 @@
             "body_temp": 36.95946277824381,
             "blood_temp_tc": 10,
             "temp_ext_override": false,
-            "viscosity_ref": 4.679036053526485
+            "viscosity_ref": 4.679036053526485,
+            "sr_ks": 0.000151402
           },
           "RV": {
             "name": "RV",
@@ -6339,7 +6340,8 @@
             "body_temp": 36.95946277824381,
             "blood_temp_tc": 10,
             "temp_ext_override": false,
-            "viscosity_ref": 4.679036053526485
+            "viscosity_ref": 4.679036053526485,
+            "sr_ks": 0.000860385
           },
           "IVS": {
             "name": "IVS",
@@ -6390,7 +6392,11 @@
             "flow": 0,
             "r_for_eff": 7.404629629629629,
             "r_back_eff": 7.404629629629629,
-            "r_k_eff": 0
+            "r_k_eff": 0,
+            "diameter": 29.863,
+            "k_vo": 0.3,
+            "k_vc": 0.4,
+            "l_eff": 0.01
           },
           "RAIVCI_RV": {
             "name": "RAIVCI_RV",
@@ -6420,7 +6426,11 @@
             "flow": 0.01613611678810881,
             "r_for_eff": 7.404629629629629,
             "r_back_eff": 7.404629629629629,
-            "r_k_eff": 0
+            "r_k_eff": 0,
+            "diameter": 21.524,
+            "k_vo": 0.3,
+            "k_vc": 0.4,
+            "l_eff": 0.01
           },
           "RASVC_RV": {
             "name": "RASVC_RV",
@@ -6450,7 +6460,11 @@
             "flow": 0.014811687878293359,
             "r_for_eff": 7.404629629629629,
             "r_back_eff": 7.404629629629629,
-            "r_k_eff": 0
+            "r_k_eff": 0,
+            "diameter": 21.524,
+            "k_vo": 0.3,
+            "k_vc": 0.4,
+            "l_eff": 0.01
           },
           "RV_PA": {
             "name": "RV_PA",
@@ -6480,7 +6494,11 @@
             "flow": 0,
             "r_for_eff": 5.577705555555555,
             "r_back_eff": 5.577705555555555,
-            "r_k_eff": 0
+            "r_k_eff": 0,
+            "diameter": 28.676,
+            "k_vo": 0.2,
+            "k_vc": 0.2,
+            "l_eff": 0.01
           },
           "RV_AA": {
             "name": "RV_AA",
@@ -6510,7 +6528,11 @@
             "flow": 0,
             "r_for_eff": 1000,
             "r_back_eff": 1000,
-            "r_k_eff": 0
+            "r_k_eff": 0,
+            "diameter": 28.063,
+            "k_vo": 0.12,
+            "k_vc": 0.12,
+            "l_eff": 0.01
           },
           "LV_AA": {
             "name": "LV_AA",
@@ -6540,7 +6562,11 @@
             "flow": 0,
             "r_for_eff": 5.021890764167123,
             "r_back_eff": 5.021890764167123,
-            "r_k_eff": 0
+            "r_k_eff": 0,
+            "diameter": 28.063,
+            "k_vo": 0.12,
+            "k_vc": 0.12,
+            "l_eff": 0.01
           },
           "LV_PA": {
             "name": "LV_PA",
@@ -6570,7 +6596,11 @@
             "flow": 0,
             "r_for_eff": 1000,
             "r_back_eff": 1000,
-            "r_k_eff": 0
+            "r_k_eff": 0,
+            "diameter": 28.676,
+            "k_vo": 0.2,
+            "k_vc": 0.2,
+            "l_eff": 0.01
           },
           "RAIVCI_RASVC": {
             "name": "RAIVCI_RASVC",
@@ -15722,6 +15752,19 @@
           "RV_AA",
           "COR_RAIVCI",
           "COR_RASVC"
+        ],
+        "valve_diameter": [
+          "LA_LV",
+          "RAIVCI_RV",
+          "RASVC_RV",
+          "RV_PA",
+          "RV_AA",
+          "LV_AA",
+          "LV_PA"
+        ],
+        "source_resistance": [
+          "LV",
+          "RV"
         ]
       },
       "heart_left": {

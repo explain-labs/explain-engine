@@ -88,6 +88,15 @@ These factors are not reset each step; their writers hold them. The props `Blood
 2. **`calc_volumes`**: `u_vol_eff = u_vol · (1 + the three layers + (u_vol_remodel_factor − 1))`, floored at 0. `u_vol_factor` is reset.
 3. **`calc_pressure`** (inherited): `pres_in = p_ed + (p_es − p_ed)·act_factor` (see [TimeVaryingElastance → Calculation](./TimeVaryingElastance.md#calculation)), plus the pericardial `pres_ext`.
 
+**Source resistance** (`sr_ks` > 0; `recoil_at` is overridden). An ejecting ventricle develops less pressure than the same muscle would at the same volume standing still, because shortening velocity costs force (Shroff 1985; Mynard 2012). Before the pressure is computed, the chamber measures its own ejection — the forward flow through the [`HeartValve`s](./HeartValve.md) that leave it for something other than a heart chamber, so an atrioventricular valve does not count as the atrium's ejection — and lowers the recoil pressure in proportion:
+
+```
+sr_ks_eff = sr_ks + (sr_ks_factor_scaling_ps − 1)·sr_ks
+p = p_elastance · (1 − sr_ks_eff · sr_q_out)          sr_q_out in mL/s
+```
+
+Without it the ventricle ejects as if the muscle were isometric: flow jumps to its peak the moment the valve opens instead of rising to a mid-systolic dome, which is what the pulmonary and aortic acceleration times measure. The flow used is the previous step's (this step's is not known until the valves run). [`Septum`](./Septum.md) evaluates a free wall at a shifted volume through this same method, so it sees the same correction. `sr_ks` 0 turns it off and the chamber behaves exactly as before.
+
 **`volume_in(dvol, comp_from)`** adds the volume and mixes the incoming blood with [`mix_blood_in`](./BloodMixing.md): `to2`, `tco2`, solutes, drugs and temperature.
 
 ## Factor system
@@ -102,6 +111,8 @@ The persistent layers are written by `Heart`:
 - `set_relaxation` → `el_min_factor_ps`, left and right separately.
 
 The scaling layers are written by `ModelScaler`, and the `Calibrator` also writes `el_max_factor_ps`.
+
+`sr_ks` (below) has only a scaling layer, `sr_ks_factor_scaling_ps`, composed additively in the same way: it is a calibration coefficient, not an intervention target.
 
 ## Inputs and outputs
 
@@ -123,6 +134,7 @@ The scaling layers are written by `ModelScaler`, and the `Calibrator` also write
 ## Assumptions and limitations
 
 - **Additive composition.** Large simultaneous effects add linearly. Several large negative terms together can only be stopped by the floor at 0.
+- **The source resistance is a fraction, not a measurement.** `sr_ks` is calibrated per scenario so the ventricle loses a set fraction of its developed pressure at its own peak outflow — LV 13 %, RV 25 % (`scripts/_source_resistance.mjs`). Those fractions are a model choice; what rests on measurement is their order, since Mynard's Table I gives the RV coefficient about five times the LV's. It is re-fit by each generator rather than scaled, because peak outflow per kg is not constant across development.
 - **One ANS signal, all chambers.** The atria and both ventricles get the same `ans_activity` and `ans_sens`.
 - **Quadratic diastolic relation** (see [The diastolic relation](#the-diastolic-relation)): steeper than linear but less steep than the measured power law.
 - **One unstressed volume** for the diastolic and systolic relations (inherited).
