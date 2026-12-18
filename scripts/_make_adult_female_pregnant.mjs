@@ -397,6 +397,7 @@ model.name = NAME;
 model.description = DESCRIPTION;
 j.name = NAME;
 j.description = DESCRIPTION;
+if (j.diagram_definition?.components?.TITLE) j.diagram_definition.components.TITLE.label = `PREGNANT WOMAN (${GA} WK, ${WEIGHT} KG)`; // the caption under the diagram
 j.provenance = "script-generated";
 j.provenance_note = `derived from ${SOURCE} by scripts/_make_adult_female_pregnant.mjs; reference values in docs/PregnancyReference.md`;
 j.model_definition = serializeState(model);

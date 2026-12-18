@@ -46,6 +46,7 @@ const say = (...a) => process.stderr.write(a.join(" ") + "\n");
 // Profiles per postnatal age (h). Each value can be overridden on the command line (prototyping).
 const PROFILES = {
   12: {
+    title: "NORMAL NEONATE (12H, DUCT CONSTRICTING)",
     description: "healthy term neonate (3.545 kg) 12 h after a vaginal birth: the term_neonate_72h baby 60 h younger, " +
       "in transition (constricting duct, raised pulmonary pressure, higher output); room air, dressed at room temperature",
     map: 55.4, // 72 h MAP 58 x 0.955 (Taiwo 2022: 50.2 at 12 h vs ~52.55 at 72 h, 1/3 rule)
@@ -58,6 +59,7 @@ const PROFILES = {
     rq: 0.889, // Zoppi 1998 x1.045
   },
   1: {
+    title: "NORMAL NEONATE (1H, DUCT OPEN)",
     description: "healthy term neonate (3.545 kg) 1 h after a vaginal birth: the term_neonate_72h baby 71 h younger, " +
       "early in the transition (wide bidirectional duct, near-systemic pulmonary pressure, high output, acidosis of birth); room air",
     map: 52.1, // 72 h MAP 58 x 0.898 (Taiwo 2022: 47.2 within 1 h of birth vs ~52.55 at 72 h)
@@ -87,6 +89,7 @@ const PROFILES = {
     levers: ["duct", "pvr", "rv", "kidney", "rq", "hr", "blood", "acidbase", "vent", "lung", "map"], // "rvdelay" dropped 2026-12-17
   },
   24: {
+    title: "NORMAL NEONATE (24H, SMALL DUCT)",
     description: "healthy term neonate (3.545 kg) 24 h after a vaginal birth: the term_neonate_72h baby 48 h younger, " +
       "late in the transition (small closing duct, pulmonary pressure falling); room air, dressed at room temperature",
     map: 56.5, // 72 h MAP 58 x 0.974 (Taiwo 2022: 51.2 at 24 h vs ~52.55 at 72 h)
@@ -320,6 +323,7 @@ model.name = NAME;
 model.description = DESCRIPTION;
 j.name = NAME;
 j.description = DESCRIPTION;
+if (j.diagram_definition?.components?.TITLE) j.diagram_definition.components.TITLE.label = P.title; // the caption under the diagram
 j.provenance = "script-generated";
 j.provenance_note = `derived from ${SOURCE} by scripts/_make_term_transition.mjs --age ${AGE}; reference values in docs/TermTransitionReference.md`;
 j.model_definition = serializeState(model);
