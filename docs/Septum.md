@@ -119,9 +119,10 @@ The patient therefore looks the same at rest; the interaction shows when the loa
 |---|---|---|
 | term neonate 1–72 h | ×1.02–1.11 / ×1.10–1.21 | ×0.94–0.99 / ×0.84–0.92 |
 | adults (female, male, pregnant) | ×1.19–1.20 / ×1.13–1.17 | ×0.88–0.89 / ×0.85–0.87 |
-| ToF family, fetus 24/30/36 wk | ≈ ×1.00 | ≈ ×1.00 |
+| ToF family | ≈ ×1.00 | ≈ ×1.00 |
+| fetus 24/30/36 wk | ×1.00–1.01 / ×0.99–1.13 | ×1.00–1.01 / ×0.90–1.00 |
 
-In the ToFs and fetuses the LV and RV pressures are nearly equal (large VSD, open duct), so the septum carries almost no load. The fit error is below 0.5 mmHg in diastole and 1–4 mmHg on systolic peaks (term neonate 1, 12 and 24 h, refitted 2026-12-18: ≤0.35 in diastole, 0.6–1.4 in systole). `probe_vitals` before and after: no vital sign changed its range flag in any scenario, largest change 5%.
+In the ToFs and fetuses the LV and RV pressures are nearly equal (large VSD, open duct), so the septum carries almost no load. The fit error is below 0.5 mmHg in diastole and 1–4 mmHg on systolic peaks (term neonate 1, 12 and 24 h, refitted 2026-12-18: ≤0.35 in diastole, 0.6–1.4 in systole; the fetuses, same date: ≤0.13 and ≤0.42). `probe_vitals` before and after: no vital sign changed its range flag in any scenario, largest change 5%.
 
 `--refit` divides `fw_factors` back out, removes the IVS and fits again. The `_make_*.mjs` generators call `removeSeptum` on their source scenario, so they build exactly as before; run `_add_septum.mjs` on their output, every time: a regenerated scenario has no septum until then.
 
