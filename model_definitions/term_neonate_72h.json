@@ -15314,6 +15314,19 @@
           "RV_AA",
           "COR_RAIVCI",
           "COR_RASVC"
+        ],
+        "valve_diameter": [
+          "LA_LV",
+          "RAIVCI_RV",
+          "RASVC_RV",
+          "RV_PA",
+          "RV_AA",
+          "LV_AA",
+          "LV_PA"
+        ],
+        "source_resistance": [
+          "LV",
+          "RV"
         ]
       },
       "heart_left": {
