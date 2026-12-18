@@ -51,7 +51,7 @@ BaseModelClass
 
 | Property | Unit | Default | Description |
 |---|---|---|---|
-| `act_factor` | – | 0.0 | Activation, 0 (relaxed) to 1 (fully contracted). Written every step by `Heart`: `aaf` for the atria, `vaf` for the LV and the coronaries, `rvaf` for the RV (equal to `vaf` unless `Heart.rv_delay` is set). A saved value is overwritten on the first step. |
+| `act_factor` | – | 0.0 | Activation, 0 (relaxed) to 1 (fully contracted). Written every step by `Heart`: `aaf` for the atria, `vaf` for the LV and the coronaries, `rvaf` for the RV (equal to `vaf` unless `Heart.rv_delay` or `Heart.act_peak_rv` is set). A saved value is overwritten on the first step. |
 | `pres_ext` | mmHg | 0.0 | External pressure for this step (the `PERICARDIUM` container), reset after use. |
 
 ## Calculation

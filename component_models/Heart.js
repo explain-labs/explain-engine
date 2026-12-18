@@ -15,6 +15,13 @@ export class Heart extends BaseModelClass {
     this.qrs_time = 0.075; // qrs time (s)
     this.qt_time = 0.4; // QT at 60 bpm (s), from QRS onset; rate-corrected each beat (Bazett)
     this.act_peak = 0.85; // fraction of the QT at which ventricular activation peaks (end-systole)
+    this.act_peak_rv = 0.0; // the same for the right ventricle; 0 = act_peak
+    // steepness of the rise to the peak: the raised cosine runs on (time / time to peak)^act_rise, so < 1
+    // builds pressure faster early in systole, with the same start and the same peak time; 1 = raised cosine
+    this.act_rise = 1.0;
+    // electromechanical delay (s): the atria and the ventricles start to contract this long after the P wave
+    // and the QRS onset. The ECG does not move; a relaxing ventricle relaxes on through the delay
+    this.em_delay = 0.0;
     // relaxation after end-systole: the activation decays exponentially with time constant
     // tau = relax_frac · RR, so relaxation speeds up with heart rate and keeps pace with diastole;
     // 0 = a raised-cosine fall to zero at the end of the QT
@@ -87,7 +94,7 @@ export class Heart extends BaseModelClass {
     this.cqt_time = 0.0; // rate-corrected QT of the current beat (Bazett, s), from QRS onset
     this.aaf = 0.0; // atrial activation factor (0-1)
     this.vaf = 0.0; // ventricular activation factor (0-1)
-    this.rvaf = 0.0; // right-ventricular activation factor (0-1); equals vaf unless rv_delay != 0
+    this.rvaf = 0.0; // right-ventricular activation factor (0-1); equals vaf unless rv_delay or act_peak_rv is set
 
     this.lv_edv = this.lv_esv = 0.0
     this.lv_edp = 0.0
@@ -153,6 +160,7 @@ export class Heart extends BaseModelClass {
     this._aa_cor = null;
 
     this._systole_running = false
+    this._ncc_ventricular_prev = 0; // length of the previous ventricular beat (steps), for em_delay
 
     this.prev_la_lv_flow = 0.0;
     this.prev_lv_aa_flow = 0.0;
@@ -340,9 +348,10 @@ export class Heart extends BaseModelClass {
       this.prev_lv_aa_flow = lv_out.flow
     } else {
       // single working right ventricle (HLHS / aortic atresia): the ventricle is in systole during its
-      // activation window (ncc_ventricular sweeps [0, ventricular_duration) each beat)
+      // activation window (ncc_ventricular sweeps [0, ventricular_duration) each beat, em_delay later)
       const ventricular_duration = this.cqt_time / this._t;
-      this._systole_running = this.ncc_ventricular >= 0 && this.ncc_ventricular < ventricular_duration;
+      const ncc = this.ncc_ventricular - Math.max(this.em_delay, 0.0) / this._t;
+      this._systole_running = ncc >= 0 && ncc < ventricular_duration;
     }
 
     // set the cardiac cycle
@@ -508,28 +517,32 @@ export class Heart extends BaseModelClass {
   }
 
   calc_varying_elastance() {
+    // electromechanical delay in steps: all four chambers contract this much after their electrical activation
+    const _em = Math.max(this.em_delay, 0.0) / this._t;
+
     // calculate atrial activation factor
     let _atrial_duration = this.pq_time / this._t;
-    if (this.ncc_atrial >= 0 && this.ncc_atrial < _atrial_duration) {
-      this.aaf = Math.sin(Math.PI * (this.ncc_atrial / _atrial_duration));
+    const _ncc_atrial = this.ncc_atrial - _em;
+    if (_ncc_atrial >= 0 && _ncc_atrial < _atrial_duration) {
+      this.aaf = Math.sin(Math.PI * (_ncc_atrial / _atrial_duration));
     } else {
       this.aaf = 0.0;
     }
 
     // calculate ventricular activation factor
-    // the ventricles contract over the QT (from QRS onset): a raised cosine that rises to its peak at
+    // the ventricles contract over the QT (from QRS onset, plus em_delay): a raised cosine that rises to its peak at
     // act_peak of the QT (end-systole), then relaxes exponentially (relax_frac), so ejection lasts most
     // of the QT and the ventricle is still relaxing as it starts to fill
     let _ventricular_duration = this.cqt_time / this._t;
     // rv_delay > 0: the RV pulse lags the LV's; rv_delay < 0: the LV pulse (vaf, also the coronaries)
     // lags the RV's by |rv_delay|
     const _lag = Math.abs(this.rv_delay) / this._t;
-    this.vaf = this._activation((this.ncc_ventricular - (this.rv_delay < 0 ? _lag : 0)) / _ventricular_duration);
+    this.vaf = this._activation(this._since_activation(this.rv_delay < 0 ? _lag : 0, _em) / _ventricular_duration, this.act_peak);
 
-    // right ventricular activation factor: the same pulse, shifted by rv_delay
-    if (this.rv_delay !== 0) {
-      const _ncc_rv = this.ncc_ventricular - (this.rv_delay > 0 ? _lag : 0);
-      this.rvaf = this._activation(_ncc_rv / _ventricular_duration);
+    // right ventricular activation factor: the same pulse, shifted by rv_delay and with its own peak time
+    const _peak_rv = this.act_peak_rv > 0.0 ? this.act_peak_rv : this.act_peak;
+    if (this.rv_delay !== 0 || _peak_rv !== this.act_peak) {
+      this.rvaf = this._activation(this._since_activation(this.rv_delay > 0 ? _lag : 0, _em) / _ventricular_duration, _peak_rv);
     } else {
       this.rvaf = this.vaf;
     }
@@ -591,13 +604,25 @@ export class Heart extends BaseModelClass {
     this.analyze()
   }
 
-  _activation(x) {
-    // ventricular activation (0-1) at fraction x of the QT: a raised cosine up to act_peak; after it
+  _since_activation(lag, em) {
+    // steps since a ventricle started to contract, for a ventricle that lags by lag steps on top of the
+    // electromechanical delay em. Before the new contraction starts, the delay still belongs to the
+    // previous beat, so the ventricle goes on relaxing instead of dropping to zero at the QRS
+    const ncc = this.ncc_ventricular - lag - em;
+    return em > 0.0 && ncc < 0.0 && this._ncc_ventricular_prev > 0 ? ncc + this._ncc_ventricular_prev : ncc;
+  }
+
+  _activation(x, peak) {
+    // ventricular activation (0-1) at fraction x of the QT: a raised cosine up to peak (act_peak, or
+    // act_peak_rv for the right ventricle), steeper or flatter early on with act_rise; after it
     // an exponential relaxation with tau = relax_frac · RR (cut below 0.5 %, and restarted by the next
     // QRS), or with relax_frac 0 a raised cosine back to zero at the end of the QT
     if (!(x >= 0.0)) return 0.0;
-    const xp = Math.min(Math.max(this.act_peak, 0.05), 0.95);
-    if (x < xp) return 0.5 * (1.0 - Math.cos((Math.PI * x) / xp));
+    const xp = Math.min(Math.max(peak, 0.05), 0.95);
+    if (x < xp) {
+      if (this.act_rise !== 1.0 && this.act_rise > 0.0) return 0.5 * (1.0 - Math.cos(Math.PI * Math.pow(x / xp, this.act_rise)));
+      return 0.5 * (1.0 - Math.cos((Math.PI * x) / xp));
+    }
     if (this.relax_frac > 0.0) {
       const tau = this.relax_frac * (60.0 / Math.max(this.heart_rate, 10.0));
       const a = Math.exp(-((x - xp) * this.cqt_time) / tau);
@@ -623,6 +648,7 @@ export class Heart extends BaseModelClass {
   // start a ventricular activation (QRS): conducted beat, escape beat, VT focus or PVC all route here
   _activate_ventricle() {
     this._qrs_running = true;
+    this._ncc_ventricular_prev = this.ncc_ventricular + 1; // the beat that ends here, up to this step
     this.ncc_ventricular = -1;
     this._vent_activation_timer = 0.0;
   }
