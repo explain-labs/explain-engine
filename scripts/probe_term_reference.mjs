@@ -83,7 +83,7 @@ let raSo2 = 0, raN = 0;
 // so2: in tetralogy of Fallot the PA (the Monitor's SvO2 site) is not mixed venous blood
 let ivciSo2 = 0, svcSo2 = 0, paSo2 = 0;
 // per-beat peak pressures (RV, LV, PA), latched at each ventricular activation: VSD restrictiveness and RVOT gradient
-const beatPk = { rv: -Infinity, lv: -Infinity, pa: -Infinity, q: -Infinity }, pkList = { rv: [], lv: [], pa: [], q: [] };
+const beatPk = { rv: -Infinity, lv: -Infinity, pa: -Infinity, q: -Infinity, v: -Infinity, dg: -Infinity }, pkList = { rv: [], lv: [], pa: [], q: [], v: [], dg: [] };
 // ductal flow direction and Doppler per beat (open duct only): time right-to-left, peak systolic and end-diastolic velocity
 // fetal shunt direction by VOLUME (share of the shunt's volume that goes right-to-left): a step count is polluted by the
 // step-to-step sign chatter of a flap/orifice resistor near zero gradient, a volume share is not
@@ -115,6 +115,12 @@ for (let i = 0; i < steps; i++) {
   add("vsd", M.Shunts?.flow_vsd);
   for (const [k, c] of [["rv", M.RV], ["lv", M.LV], ["pa", M.PA]]) if (c?.pres > beatPk[k]) beatPk[k] = c.pres;
   if (M.RV_PA?.flow > beatPk.q) beatPk.q = M.RV_PA.flow;
+  // RVOT jet: the peak velocity while the leaflets are more than half open. The closing transient is
+  // excluded on purpose — a vanishing orifice still carries the last of the forward flow and reports a
+  // spurious jet (tof_pink: 3.73 m/s at zeta 0.05, against 2.21 at peak flow, where 4v^2 equals the
+  // instantaneous gradient). A valve without geometry has no zeta and keeps its old formula below.
+  if (M.RV_PA?.zeta >= 0.5 && M.RV_PA?.velocity > beatPk.v) beatPk.v = M.RV_PA.velocity;
+  { const g = (M.RV?.pres ?? NaN) - (M.PA?.pres ?? NaN); if (g > beatPk.dg) beatPk.dg = g; }
   if (M.Heart?.ncc_ventricular === 1) {
     for (const k in beatPk) { if (Number.isFinite(beatPk[k])) pkList[k].push(beatPk[k]); beatPk[k] = -Infinity; }
   }
@@ -210,14 +216,20 @@ const qp = acc.LL_VEN_PV + acc.RL_VEN_PV;
 const pk = (k) => meanOf(pkList[k].slice(1)); // first beat may be partial
 const tricuspid = acc.RAIVCI_RV + acc.RASVC_RV;
 const svo2Ven = (acc.RAIVCI_RV * ivciSo2 + acc.RASVC_RV * svcSo2) / raN / tricuspid;
-const rvotGrad = M.RV_PA?.no_flow || M.RV_PA?.is_enabled === false ? NaN : pk("rv") - pk("pa");
+// The RVOT gradient, in the convention its target band was derived from: the peak INSTANTANEOUS
+// RV - PA difference, which is what 4v^2 of the jet velocity estimates. The catheter peak-to-peak
+// value (the beat's peak RV pressure minus its peak PA pressure, which do not occur together) runs
+// about 6 mmHg lower and is reported as the rvot_grad_pp cross-check.
+const rvotOpen = !(M.RV_PA?.no_flow || M.RV_PA?.is_enabled === false);
+const rvotGradPP = rvotOpen ? pk("rv") - pk("pa") : NaN;
+const rvotGrad = rvotOpen ? pk("dg") : NaN;
 // net ventricular shunt (L->R positive): what the RV sends to the PA beyond the systemic venous blood it received.
 // With the aorta overriding, R->L blood leaves the RV straight into the aorta (RV_AA), not back through the VSD
 // resistor, so Shunts.flow_vsd alone (vsd_flow) does not show the direction of the ventricular shunt
 const tof = {
-  qs: perKgMin(qs), qp_qs: qp / qs, rv_lv_peak: pk("rv") - pk("lv"), rvot_grad: rvotGrad, // RVOT jet velocity: from the orifice (r_k) at the per-beat peak flow, as Doppler measures it; from the
-  // peak-to-peak gradient for a linear RVOT
-  rvot_v: M.RV_PA?.r_k_eff > 0 ? jet_velocity(M.RV_PA.r_k_eff, pk("q")) : Math.sqrt(Math.max(rvotGrad, 0) / 4),
+  qs: perKgMin(qs), qp_qs: qp / qs, rv_lv_peak: pk("rv") - pk("lv"), rvot_grad: rvotGrad, // RVOT jet velocity as Doppler measures it: the dynamic valve's own per-beat peak velocity; for a valve without
+  // geometry from the orifice (r_k) at the peak flow, or from the peak-to-peak gradient of a linear RVOT
+  rvot_v: !rvotOpen ? NaN : M.RV_PA?.diameter > 0 ? pk("v") : M.RV_PA?.r_k_eff > 0 ? jet_velocity(M.RV_PA.r_k_eff, pk("q")) : Math.sqrt(Math.max(rvotGrad, 0) / 4),
   svo2_ven: svo2Ven, pa_so2: paSo2 / raN, rv_step_up: raSo2 / raN - svo2Ven, vsd_net: perKgMin(acc.RV_PA - tricuspid), vsd_flow: perKgMin(acc.vsd), rvpa: perKgMin(acc.RV_PA),
   duct: perKgMin(acc.AAR_DA), override: (100 * acc.RV_AA) / (acc.RV_AA + acc.LV_AA), vsd_size: M.Shunts?.diameter_vsd,
 };
@@ -289,6 +301,7 @@ if (FETAL) {
 }
 const extras = {
   lv_sv_from_output: model_values.lvo / model_values.hr, // mL/kg per beat, flow-based cross-check of lv_sv
+  rvot_grad_pp: rvotGradPP, // the catheter peak-to-peak RVOT gradient, beside the instantaneous rvot_grad row
   cbf_pct_lvo: (100 * acc.AA_BR_ART) / acc.LV_AA, sma_pct_lvo: (100 * acc.AD_INT_ART) / acc.LV_AA,
   renal_pct_lvo: (100 * acc.AD_KID_ART) / acc.LV_AA, ls_pct_lvo: (100 * acc.AD_LS_ART) / acc.LV_AA,
   vd_vt: acc.ds_vol / acc.vt, vo2_setting: M.Metabolism?.vo2, bsa,
