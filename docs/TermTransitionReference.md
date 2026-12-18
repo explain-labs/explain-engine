@@ -216,26 +216,37 @@ CO2/O2 references, the coronary extraction and the renal autoregulation set-poin
 | `Kidneys.kf` | ×0.6 | GFR on day 1 (Smeets ×0.653) |
 | `Metabolism.resp_q` | 0.889 | RQ before milk (Zoppi ×1.045) |
 | Baroreflex target while settling | MAP 55.4 (time-averaged equivalent) | Taiwo ×0.955 |
+| RV source resistance | 34 % of its pressure at peak outflow (was 25 %) | ×1.5, with the valve timing, as at 72 h |
+
+**Valve timing** (2026-12-18, user decision): the same `Heart` settings as term_neonate_72h (`em_delay` 0.035 s, `act_rise` 0.75, `act_peak` 0.7735, `act_peak_rv` 0.7905) and RV `sr_ks` ×1.5, written by `scripts/_fix_term_valve_timing.mjs`; the generator takes the settings over from 72 h.
+
+| ms | Before | Now | Measured |
+|---|---|---|---|
+| Aortic / pulmonary valve opens after the QRS onset | 57 / 68 | 67 / 75 | 74 ± 11 / 80 ± 9 (Lindner 1985, 4–8 h, [doi](https://doi.org/10.1007/BF02336549)) |
+| LV / RV ejection | 182 / 176 | 186 / 188 | 186 ± 16 / 190 ± 13 (Lindner) |
+| LV / RV isovolumic contraction | 69 / 77 | 44 / 50 | 45 ± 11 / 37 ± 9 (Bokiniec 2013, day 3, [doi](https://doi.org/10.5603/KP.2013.0296)) |
+
+A 40 ms delay fits these opening times better still, but Lindner's babies were younger and one set of settings for all ages was preferred.
 
 **Lessons from the build:**
 - A longer constriction segment has no effect on the shunt: the jet at the narrowest point limits it.
 - More global contractility fixes MAP and SVC flow but pushes the LV EF to 71–73 %, against Ha's flat EF.
 - Raising PVR to ×2.0 brings PA diastolic pressure close to aortic, so the spectrum turns pulsatile.
 
-**Result (2026-12-18, `probe_term_reference`, settle 180 s).** All numeric targets are in range except three:
-- **Out of range:** coronary flow 29.4 (18–28; accepted, see the JSON note), LV EF 69.2 (55.4–68.7) and LV stroke volume 1.97 mL/kg (1.50–2.03 by range, but +2.3 SD). The stroke volume is EDV − ESV, which includes the closing backflow of the aortic valve; from the output it is 1.90.
-- HR 121.3, BP 74.2/43.2 (MAP 53.6), PA 63.8/35.1 (mean 44.6)
-- LV output 233, RV output 200, RV EF 48.2
-- SVC 77.9, descending aorta 102
-- duct 43.7 mL/kg/min left-to-right, peak 1.95 / end-diastolic 1.15 m/s (ratio 1.69, closing), right-to-left 0.0 % of the beat
-- foramen ovale 9.1 left-to-right
-- SpO2 96.9, right-heart SvO2 77.2, pH 7.350, pCO2 40.7, BE -2.78
+**Result (2026-12-18, `probe_term_reference`, settle 180 s).** 56 of the 60 numeric targets are in range:
+- **Out of range:** coronary flow 29.7 (18–28; accepted, see the JSON note), LV EF 69.6 (55.4–68.7), RV end-systolic volume 1.93 mL/kg (1.1–1.9) and LV stroke volume 1.99 mL/kg (1.50–2.03 by range, but more than 2 SD above the mean). The stroke volume is EDV − ESV, which includes the closing backflow of the aortic valve; from the output it is 1.90.
+- HR 121.2, BP 74.4/43.1 (MAP 53.5), PA 62.8/35.2 (mean 44.4)
+- LV output 231, RV output 195, RV EF 47.0
+- SVC 79.0, descending aorta 101
+- duct 44.2 mL/kg/min left-to-right, peak 2.13 / end-diastolic 1.11 m/s (ratio 1.93, closing), right-to-left 0.0 % of the beat
+- foramen ovale 7.9 left-to-right
+- SpO2 96.9, right-heart SvO2 77.2, pH 7.35, pCO2 40.7, BE -2.78
 - GFR 22.6, urine 1.02
 
 **Checks (2026-12-18):**
-- **Drift:** loaded, it holds for 10 min (MAP 53.5, HR 121.3, PA mean 44.6, pCO2 40.7; BE −2.76 → −2.83), without the first-minute HR transient of the earlier version.
+- **Drift:** loaded, it holds for 15 min (time-averaged MAP 58.8, HR 121.5, PA mean 48.4, pH 7.353 → 7.348), without the first-minute HR transient of the earlier version.
 - **Respiratory battery:** 23/24 (`validate_respiratory`, class `term`: its breathing and gas targets are the 72 h ones). The one miss is the resting pH, 7.349 against a floor of 7.35.
-- **`probe_vitals`:** clean. Its neonate PAP ranges follow the scenario's age, with a 12 h row from Kang (`NEONATE_PAP_BY_AGE` in `scripts/_probe.mjs`). With the duct open it judges SvO2 at the right heart (77.2); the PA value (80.7) is printed unflagged.
+- **`probe_vitals`:** clean. Its neonate PAP ranges follow the scenario's age, with a 12 h row from Kang (`NEONATE_PAP_BY_AGE` in `scripts/_probe.mjs`). With the duct open it judges SvO2 at the right heart (77.1); the PA value (80.4) is printed unflagged.
 
 ## The 24 h scenario
 
@@ -251,7 +262,7 @@ scenario.
 | `Kidneys.kf` | ×0.6 | ×0.6 | GFR on day 1 (Smeets 19.6 at 24 h) |
 | `Metabolism.resp_q` | 0.864 | 0.889 | Zoppi ×1.017 |
 | Baroreflex target while settling | MAP 56.5 | 55.4 | Taiwo ×0.974 |
-| RV source resistance | 33.5 % of its pressure at peak outflow | 25 % | ×1.5, with the valve timing, as at 72 h |
+| RV source resistance | 33.5 % of its pressure at peak outflow | 34 % | ×1.5, with the valve timing, as at 72 h |
 
 **Valve timing** (2026-12-18, user decision): the same `Heart` settings as term_neonate_72h (`em_delay` 0.035 s, `act_rise` 0.75, `act_peak` 0.7735, `act_peak_rv` 0.7905) and RV `sr_ks` ×1.5, written by `scripts/_fix_term_valve_timing.mjs`; the generator takes the settings over from 72 h.
 
@@ -277,7 +288,7 @@ so PVR went to ×1.3 at the same 1.1 mm (user decision 2026-12-17).
 - SpO2 96.8, right-heart SvO2 77.0, pH 7.35, pCO2 40.2, BE -2.74
 - GFR 22.8, urine 1.03
 
-From 12 to 24 h the jet speeds up (1.95 → 2.63 m/s) and the end-diastolic velocity rises (1.15 → 1.92 m/s) as the duct
+From 12 to 24 h the jet speeds up (2.13 → 2.63 m/s) and the end-diastolic velocity rises (1.11 → 1.92 m/s) as the duct
 closes. That is the course Ha 2018 (2.02 → 2.27 m/s) and Mandorla 1990 (2.3 m/s before closure) describe. The 24 h peak
 sits just above its range (1.5–2.55). Off the mean but in range: PA systolic/diastolic (52/27 vs 44/20), LV output
 (221 vs 207), SVC (80 vs 86), MAP (54.2 vs 56.5).

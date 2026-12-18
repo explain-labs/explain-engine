@@ -53,6 +53,7 @@ const PROFILES = {
     pvr: 1.5, // user decision 2026-11-05: x1.5 with RV x1.3 and the 1.6 mm duct (PA 63/35, mean 44)
     rv_el: 1.4, // user decision 2026-12-17 (was 1.3): RV EF 47.7, RV output 197 at PVR x1.5, now that the source
     //         resistance taxes the RV in proportion to its ejection (same targets as the 2026-11-05 fit)
+    rv_sr: 0.34, // RV source resistance: share of its pressure lost at peak outflow (the 25 % fit x1.5)
     kf: 0.6, // user decision 2026-11-05: GFR ~23, urine ~1.0
     rq: 0.889, // Zoppi 1998 x1.045
   },

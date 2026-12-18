@@ -15,6 +15,7 @@ const heart = { act_peak: 0.7735, act_peak_rv: 0.7905, act_rise: 0.75, em_delay:
 const RV_SR_KS = {
   term_neonate_72h: 0.00846215, // was 0.00564143
   term_neonate_24h: 0.00808951, // was 0.00539301
+  term_neonate_12h: 0.00780694, // was 0.00520462
 };
 
 const WRITE = process.argv.includes("--write");
