@@ -1861,8 +1861,7 @@
       ],
       "grade": "B",
       "model_readout": "beat maximum of Pda.velocity_doppler",
-      "notes": "ACCEPTED DEVIATION (user, 2026-11-09): the left-to-right jet in a ~5 mm unrestrictive duct is slow (model ~0.65 m/s); the 0.8-2.2 range comes from first exams up to 6 h, when the duct is already narrowing. Peak left-to-right velocity in a wide bidirectional duct is low: Mandorla 1990 1.5 +/- 0.7 at the first exam (< 6 h); Ha 2018 1.43 (1.07-1.78) over 0-12 h.",
-      "accepted_deviation": true
+      "notes": "In range since the dynamic heart valves (model 1.10 m/s, 2026-12-18); before them ~0.65 m/s, accepted as a deviation (user, 2026-11-09). The 0.8-2.2 range comes from first exams up to 6 h, when the duct is already narrowing. Peak left-to-right velocity in a wide bidirectional duct is low: Mandorla 1990 1.5 +/- 0.7 at the first exam (< 6 h); Ha 2018 1.43 (1.07-1.78) over 0-12 h."
     },
     {
       "key": "pda_v_ed",
