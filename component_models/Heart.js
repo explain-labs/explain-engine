@@ -434,7 +434,6 @@ export class Heart extends BaseModelClass {
       this._qrs_timer = 0.0;
       this._qrs_running = false;
       this._qt_running = true; // start qt
-      this._ventricle_is_refractory = true;
     }
 
     // qt time period check
@@ -648,6 +647,7 @@ export class Heart extends BaseModelClass {
   // start a ventricular activation (QRS): conducted beat, escape beat, VT focus or PVC all route here
   _activate_ventricle() {
     this._qrs_running = true;
+    this._ventricle_is_refractory = true; // from QRS onset to the end of the QT: no impulse can restart this beat
     this._ncc_ventricular_prev = this.ncc_ventricular + 1; // the beat that ends here, up to this step
     this.ncc_ventricular = -1;
     this._vent_activation_timer = 0.0;
