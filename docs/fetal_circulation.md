@@ -12,6 +12,8 @@ unless that section says otherwise.
   `scripts/reference/_build_fetus_reference.py [--ga 24|30|36]`.
 - **Generator:** `node scripts/_make_fetus.mjs --ga 24|30|36 [--write | --out FILE] [--set LEVER=value ...]` (about 2.5 min
   at 24 weeks, longer for the heavier fetuses).
+- **Septum:** the generator builds without an interventricular septum. Add it to every regenerated fetus with
+  `node scripts/_add_septum.mjs fetus_24wk fetus_30wk fetus_36wk` (see [Septum](./Septum.md)).
 - **Check:** `node scripts/probe_term_reference.mjs fetus_<ga>wk --ref scripts/reference/fetus_<ga>wk.json [--file FILE]`.
 
 The earlier fetal scenarios (`fetus_25wk`, `fetus_30wk`, `fetus_term`, 2026-10-19) were removed on 2026-10-25 so they could
