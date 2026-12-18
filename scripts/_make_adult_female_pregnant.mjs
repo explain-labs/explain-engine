@@ -54,7 +54,7 @@ const WEIGHT = PF.weight; // kg: 60 + IOM 2009 normal-BMI gain, 0.42 kg/week (us
 const UT_GROW = Number(opt("--ut-grow", PF.ut_grow)); // uterine mass ~55 g -> ~1 kg at 36 wk
 const UT_VEN_R = Number(opt("--ut-ven-r", 0.1)); // uterine venule resistance, so the inflow carries the bed's pressure drop (waveform); grid 2026-11-27: x1 PI 4.4, x0.1 0.94, x0.03 0.87
 const RA_ISF_SEED = 35; // s: Interstitium re-seeds its balance after seed_delay (30 s)
-const DISC_SCALE = Number(opt("--disc-scale", 0.6)); // uterus / placenta diagram discs
+const DISC_SCALE = Number(opt("--disc-scale", 0.5)); // uterus / placenta diagram discs
 const IVS_VOL = Number(opt("--ivs-vol", PF.ivs)); // L, intervillous blood (~150 mL at 36 wk, textbook C)
 const DESCRIPTION = `healthy woman (26 y, 1.65 m, 60 kg before pregnancy) at ${GA} weeks of a singleton pregnancy, ${WEIGHT} kg: awake, ` +
   "left lateral (no aortocaval compression), at rest, room air; the fetus is an O2 sink in the placenta";
@@ -397,6 +397,7 @@ model.name = NAME;
 model.description = DESCRIPTION;
 j.name = NAME;
 j.description = DESCRIPTION;
+if (j.diagram_definition?.components?.TITLE) j.diagram_definition.components.TITLE.label = `PREGNANT WOMAN (${GA} WK, ${WEIGHT} KG)`; // the caption under the diagram
 j.provenance = "script-generated";
 j.provenance_note = `derived from ${SOURCE} by scripts/_make_adult_female_pregnant.mjs; reference values in docs/PregnancyReference.md`;
 j.model_definition = serializeState(model);
@@ -424,10 +425,12 @@ function pregnancyDisplay(j) {
   if (DC?.UT) {
     const ren = (x, map) => { let t = JSON.stringify(x); for (const [a, b] of map) t = t.split(a).join(b); return JSON.parse(t); };
     DC.UT.layout.sprite.scale = { x: DISC_SCALE, y: DISC_SCALE };
+    // the organ column moves up, so the enlarged uterus clears the kidney above it and RLB (y 1) below it
+    for (const [k, y] of Object.entries({ BR: -0.03, RUB: 0.11, COR: 0.22, LS: 0.33, INT: 0.47, KID: 0.61, UT: 0.81 })) DC[k].layout.sprite.pos.y = y;
     if (!DC.PL) {
       DC.PL = ren(DC.UT, [['"UT_CAP","UT_VEN","UT_ART"', '"PL_IVS"'], ['"label":"UT"', '"label":"PL"']]);
       DC.PL.models = ["PL_IVS"];
-      DC.PL.layout.sprite.pos = { ...DC.UT.layout.sprite.pos, x: +(DC.UT.layout.sprite.pos.x + 0.15).toFixed(3) };
+      DC.PL.layout.sprite.pos = { ...DC.UT.layout.sprite.pos, x: 0.25, y: 0.91 }; // below the arteries to the other organs
       DC.UT_PL = ren(DC.AD_UT, [["AD_UT_ART", "UT_ART_PL_IVS"]]); Object.assign(DC.UT_PL, { dbcFrom: "UT", dbcTo: "PL" });
       DC.PL_UT = ren(DC.UT_VLB, [["UT_VEN_VLB", "PL_IVS_UT_VEN"]]); Object.assign(DC.PL_UT, { dbcFrom: "PL", dbcTo: "UT" });
     }

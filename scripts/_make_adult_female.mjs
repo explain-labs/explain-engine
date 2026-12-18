@@ -37,6 +37,7 @@ const PROFILES = {
   female: {
     name: "adult_female", uterus: true,
     subject: { weight: 60.0, height: 1.65, age: 26.0, gestational_age: 40.0 },
+    title: "HEALTHY WOMAN (26 Y, 60 KG)",
     description: "healthy non-pregnant woman, 26 years, 60 kg, 1.65 m (BSA 1.65 m2): awake, supine, at rest, post-absorptive, room air",
     adult: { bv: 62.8 * 60 / 1000, co: 5.4, map: 82, cvp: 4, pap_m: 12.8, pvr: 0.86, svr: 14.4, lv_edv: 127, rv_edv: 129, la: 8.0,
       hw: 7.799 + 0.004296 * 60000, cor: 60, cbf: 0.717, gfr: 105, frc: 1.8, cl: 1 / (1 / 90 - 1 / 200), ccw: 200, vd: 132, rrs: 3.2, hr: 65 },
@@ -46,6 +47,7 @@ const PROFILES = {
   male: {
     name: "adult_male", uterus: false,
     subject: { weight: 78.0, height: 1.80, age: 26.0, gestational_age: 40.0 },
+    title: "HEALTHY MAN (26 Y, 78 KG)",
     description: "healthy man, 26 years, 78 kg, 1.80 m (BSA 1.97 m2): awake, supine, at rest, post-absorptive, room air",
     // size-seed targets (docs/AdultMaleReference.md): Nadler 67.4 mL/kg; CO 6.6 (HR 62 x SV 106); MAP the literature ~86;
     // CMR men 20-29 LV EDV 169 / RV EDV 185; wedge ~8.4 (Zeder, men) so LA ~7; tCBF ~0.74 L/min; GFR 120 mL/min; FRC supine
@@ -596,6 +598,7 @@ model.name = NAME;
 model.description = DESCRIPTION;
 j.name = NAME;
 j.description = DESCRIPTION;
+if (j.diagram_definition?.components?.TITLE) j.diagram_definition.components.TITLE.label = P.title; // the caption under the diagram
 j.provenance = "script-generated";
 j.provenance_note = `derived from ${SOURCE} by scripts/_make_adult_female.mjs; reference values in docs/AdultFemaleReference.md`;
 j.model_definition = serializeState(model);
@@ -628,6 +631,8 @@ function adultDiagram(j) {
   // uterus, so the size loop below leaves it at its natural size: a 5 mL bed draws about as large as the baby's kidney)
   const DC = j.diagram_definition?.components;
   if (P.uterus && DC?.KID && !DC.UT) {
+    // the baby's column is full (RLB sits at y 1), so the organs move up one step to leave a free place for the uterus
+    for (const [k, y] of Object.entries({ BR: 0, RUB: 0.15, COR: 0.27, LS: 0.4, INT: 0.55, KID: 0.7 })) DC[k].layout.sprite.pos.y = y;
     const ren = (x) => JSON.parse(JSON.stringify(x).replace(/KID/g, "UT"));
     DC.UT = ren(DC.KID); DC.UT.layout.sprite.pos.y = +(DC.KID.layout.sprite.pos.y + 0.15).toFixed(3);
     DC.AD_UT = ren(DC.AD_KID); DC.UT_VLB = ren(DC.KID_VLB);
