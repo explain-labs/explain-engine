@@ -19,11 +19,13 @@ Explain reproduces this sequence with timers and produces the conduction disorde
 - **Ventricular tachycardia.**
 - **Single premature ventricular contractions.**
 
-The **activation signal** is what turns electricity into mechanics. During atrial and ventricular activation, Heart sends each chamber a value between 0 (relaxed) and 1 (fully contracted), which stiffens the chamber (see [TimeVaryingElastance](./TimeVaryingElastance.md)). The ventricles' pulse rises slowly and falls quickly, like the real ventricular pressure. The right ventricle can lag the left by a few milliseconds (`rv_delay` > 0), as in a pressure-loaded RV, or lead it (`rv_delay` < 0: the LV lags), so the pulmonary valve opens first, as in the transitional circulation.
+The **activation signal** is what turns electricity into mechanics. During atrial and ventricular activation, Heart sends each chamber a value between 0 (relaxed) and 1 (fully contracted), which stiffens the chamber (see [TimeVaryingElastance](./TimeVaryingElastance.md)). The ventricles' pulse rises slowly and falls quickly, like the real ventricular pressure. The right ventricle can lag the left by a few milliseconds (`rv_delay` > 0), as in a pressure-loaded RV, or lead it (`rv_delay` < 0: the LV lags), so the pulmonary valve opens first. It is 0 in every shipped scenario, the transitional ones included: in normal newborns the **aortic** valve opens first over the first days, and the A2–P2 split is narrow (Yoshida 1983, doi 10.1002/jcu.1870110805, both semilunar valves recorded together in 24 term infants; Riggs 1977, PMID 840552; Miyazaki 1992, doi 10.1136/hrt.68.12.574). The relationship inverts over the first week.
 
 Heart also measures each beat as an echo or catheter study would:
 - end-diastolic and end-systolic volumes and pressures of all four chambers;
 - stroke volume and ejection fraction of both ventricles.
+
+Stroke volume here is the volume swing, end-diastolic minus end-systolic. With the dynamic [valves](./HeartValve.md) a little blood flows back while the aortic and pulmonary valves close, so that swing is slightly larger than the forward stroke volume; read the valve flow itself when the forward volume is what matters.
 
 It finds end-diastole and end-systole from the valves, the way they are defined clinically: the mitral valve closing starts systole, and the aortic valve closing ends it.
 

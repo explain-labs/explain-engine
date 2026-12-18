@@ -83,7 +83,7 @@ The reusable physical primitives every component model is built from.
 | [Heart](./Heart.md) | Master cardiac driver: HR, conduction/cycle counters, activation, ECG, arrhythmias (AV block / escape / VT / PVC). |
 | [HeartChamber](./HeartChamber.md) | A single chamber (LA/LV/RA/RV); time-varying elastance with ANS, mob, drug, load & remodel factors. |
 | [HeartFunction](./HeartFunction.md) | Load-induced contractility compromise (afterload mismatch, wall-stress dilation, remodeling). |
-| [HeartValve](./HeartValve.md) | Cardiac valve: a one-way [Resistor](./Resistor.md) under its own type. |
+| [HeartValve](./HeartValve.md) | Cardiac valve: a leaflet orifice ([Mynard 2012](https://doi.org/10.1002/cnm.1466)) on top of [Resistor](./Resistor.md), with annulus geometry, opening and closing times, momentum and a Doppler velocity. Stenosis, regurgitation and atresia are set as geometry. |
 | [Septum](./Septum.md) | Interventricular septum: direct LV–RV interaction (septal-volume model), septal position and LV eccentricity index. |
 | [Mob](./Mob.md) | Myocardial oxygen balance / heart-muscle metabolism. |
 

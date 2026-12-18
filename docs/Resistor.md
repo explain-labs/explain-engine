@@ -17,10 +17,10 @@ Some refinements are available:
 ```
 BaseModelClass
   └── Resistor
-        └── HeartValve   (no code of its own: same class under its own model_type)
+        └── HeartValve   (adds the dynamic orifice; see HeartValve.md)
 ```
 
-A valve's one-way behaviour comes from `no_back_flow: true` in its definition, not from the class. Several plain Resistors are one-way too (`RAIVCI_RV`, `RASVC_RV`, `VLB_IVCI`, `VUB_SVC`, …).
+[`HeartValve`](./HeartValve.md) replaces the flow law below with a leaflet orifice whenever it carries an annulus `diameter`; with `diameter` 0 it is this resistor with `no_back_flow: true`. One-way behaviour itself comes from `no_back_flow`, not from the class, and several plain Resistors are one-way too (`VLB_IVCI`, `VUB_SVC`, …).
 
 **Vessel-owned connectors.** A [`BloodVessel`](./BloodVessel.md) creates one Resistor per entry in its `inputs`, named `<input>_<vessel>` (e.g. `PA_PAAL`). Every step the vessel writes its own effective values into that connector:
 
@@ -126,16 +126,16 @@ The factors of a vessel-owned connector multiply on top of the vessel's own effe
 
 ## Assumptions and limitations
 
-- **Resistive unless `inertance` is set.** Without inertance flow responds instantly to the pressure difference. Only the AV valves carry inertance (see below).
+- **Resistive unless `inertance` is set.** Without inertance flow responds instantly to the pressure difference. Of the resistors proper, only the AV valves carry inertance (see below); the heart valves have their own, from `l_eff` ([HeartValve](./HeartValve.md)).
 - **Laminar unless `r_k` is set.** Every shipped resistor is linear (`r_k = 0`). The duct and septal shunts compute their orifice losses separately (see [Pda](./Pda.md), [Shunts](./Shunts.md), `helpers/Orifice.js`).
-- **Valves are ideal switches.** A `no_back_flow` connection closes instantly at zero pressure difference. There is no valve leaflet dynamics and no regurgitation unless `no_back_flow` is false with a finite `r_back`.
+- **A `no_back_flow` connection is an ideal switch**: it closes instantly at zero pressure difference, with no leaflet dynamics and no regurgitation unless `no_back_flow` is false with a finite `r_back`. The heart valves no longer work this way — see [HeartValve](./HeartValve.md).
 - **Explicit volume update.** See [Implicit flow](#implicit-flow-implicit) for when that matters.
 
 ## Inertance (`inertance`)
 
 With `inertance` L > 0 the flow is a state that has to be accelerated: `dp = R·f + r_k·|f|·f + L·df/dt`. Each step it is updated semi-implicitly, `f ← (f + dt·dp/L) / (1 + dt·R/L)` with R = `r_for_eff` (or `r_back_eff` while flowing backward) plus `r_k_eff·|f|` linearised at the old flow, which is unconditionally stable for the resistor itself; with the compartments it oscillates at √(ΣE/L), far slower than the step for physiological L. The flow is kept in the public `flow`, so it survives a saved state. A valve (`no_back_flow`) closes when its flow comes to zero and stays closed until the pressure difference drives it forward again.
 
-Inertance is used on the atrioventricular valves (`LA_LV`, `RAIVCI_RV`, `RASVC_RV`), where it shapes the E and A filling waves: without it the ventricle filled in an early surge (term mitral E 1.58 m/s against ~0.6). Term: twice the column of a 10 mm mitral (12 mm tricuspid) orifice and 1.5 cm of inflow, L = 3.04 (tricuspid pair 2.12) mmHg·s²/L; smaller hearts scale as geometrically similar ones, L ∝ weight^(−1/3) (`scripts/_fix_av_inertance.mjs`). It works together with the ventricles' exponential relaxation ([Heart](./Heart.md) `relax_frac`).
+Inertance (this `inertance` property) is used on the atrioventricular valves (`LA_LV`, `RAIVCI_RV`, `RASVC_RV`), where it shapes the E and A filling waves: without it the ventricle filled in an early surge (term mitral E 1.58 m/s against ~0.6). Term: twice the column of a 10 mm mitral (12 mm tricuspid) orifice and 1.5 cm of inflow, L = 3.04 (tricuspid pair 2.12) mmHg·s²/L; smaller hearts scale as geometrically similar ones, L ∝ weight^(−1/3) (`scripts/_fix_av_inertance.mjs`). It works together with the ventricles' exponential relaxation ([Heart](./Heart.md) `relax_frac`).
 
 ## Implicit flow (`implicit`)
 
@@ -190,7 +190,7 @@ From `term_neonate_72h.json`, `models.Circulation.components.PV_LA` (trimmed). T
 
 ## Usage in the scenarios
 
-Term_neonate has 75: 68 `Resistor` and 7 `HeartValve` (`LA_LV`, `RAIVCI_RV`, `RASVC_RV`, `RV_PA`, `LV_AA`, and the disabled `RV_AA`, `LV_PA`; one-way). The AV valves carry inertance; the aortic and pulmonary valves have per-scenario resistances from Doppler peak velocities (`scripts/_fix_outflow_valves.mjs`).
+Term_neonate has 75: 68 `Resistor` and 7 [`HeartValve`](./HeartValve.md) (`LA_LV`, `RAIVCI_RV`, `RASVC_RV`, `RV_PA`, `LV_AA`, and the disabled `RV_AA`, `LV_PA`). The heart valves carry their own annulus geometry and are no longer resistors in their flow law; the AV valves also carry this `inertance`, which shapes the E and A filling waves.
 
 - **Vessel-owned (42):** the connector into every `BloodVessel`.
 - **Stand-alone (33):**
