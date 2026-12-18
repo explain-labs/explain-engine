@@ -15,10 +15,14 @@
 //     its onset and its duration.
 //   * how fast each ventricle generates pressure, which is what sets the valve gap.
 //
+// Valve timing is averaged over --beats beats (default 20): breathing moves a single beat's
+// pre-ejection periods by 3-4 ms, enough to misread the gap between the valves. The summary
+// gives mean, SD and range; the detailed sections below it analyse one beat (the first).
+//
 // Everything goes to stderr: the harness silences console.log, and a caller may want
 // stdout for JSON.
 //
-// Usage: node scripts/_probe_valve_timing.mjs --scenario term_neonate_1h [--settle 300]
+// Usage: node scripts/_probe_valve_timing.mjs --scenario term_neonate_1h [--settle 300] [--beats 20]
 //                                             [--def path/to/scenario.json] [--json]
 
 import fs from "node:fs";
@@ -33,6 +37,7 @@ const has = (flag) => argv.includes(flag);
 
 const SCENARIO = opt("--scenario", "term_neonate_1h");
 const SETTLE = Number(opt("--settle", 300));
+const BEATS = Math.max(1, Math.round(Number(opt("--beats", 20))));
 const DEF_PATH = opt("--def", `./model_definitions/${SCENARIO}.json`);
 
 const E = (...a) => process.stderr.write(a.join(" ") + "\n");
@@ -48,10 +53,12 @@ eng.calc(SETTLE);
 const M = model.models;
 const DUCT = M.AAR_DA || null; // the duct: a single resistor AAR -> PA, +ve = left-to-right
 
-// record three beats' worth so we can take a whole middle beat with pre-roll
+// record until BEATS whole beats (plus one for pre-roll) have been captured; cap at 120 s
 const rows = [];
-for (let i = 0; i < Math.round(3.0 / dt); i++) {
+let nAct = 0;
+for (let i = 0; i < Math.round(120 / dt) && nAct < BEATS + 2; i++) {
   eng.calc(dt);
+  if (M.Heart.ncc_ventricular === 1) nAct++;
   rows.push({
     ncc: M.Heart.ncc_ventricular,
     lvp: M.LV.pres, rvp: M.RV.pres,
@@ -63,7 +70,7 @@ for (let i = 0; i < Math.round(3.0 / dt); i++) {
 
 const starts = rows.map((r, i) => (r.ncc === 1 ? i : -1)).filter((i) => i >= 0);
 if (starts.length < 3) {
-  E("ERROR: fewer than three ventricular activations captured; raise the capture window");
+  E("ERROR: fewer than three ventricular activations captured in 120 s");
   process.exit(1);
 }
 const A = starts[1];          // activation of the beat we analyse
@@ -73,7 +80,8 @@ const ms = (i) => i * dt * 1000;   // index within the beat -> ms after activati
 E(`# heart rate ${fx(60 / ((END - A) * dt), 1)} /min, beat ${fx((END - A) * dt * 1000, 1)} ms`);
 
 // ---------------------------------------------------------------- valve timing
-function ejection(flowKey) {
+function ejection(flowKey, b = beat) {
+  const beat = b;
   const open = beat.findIndex((r) => r[flowKey] > 0);
   let close = open;
   for (let i = open; i < beat.length; i++) if (beat[i][flowKey] > 0) close = i;
@@ -84,8 +92,39 @@ function ejection(flowKey) {
 const L = ejection("av");
 const R = ejection("pv");
 
+// ------------------------------------------------- valve timing over all captured beats
+const per = [];
+for (let k = 1; k < starts.length - 1 && per.length < BEATS; k++) {
+  const b = rows.slice(starts[k], starts[k + 1]);
+  const l = ejection("av", b), r = ejection("pv", b);
+  per.push({
+    hr: 60 / (b.length * dt),
+    lpep: l.pep, rpep: r.pep, gap: r.pep - l.pep, lvet: l.et, rvet: r.et,
+    a2p2: (r.pep + r.et) - (l.pep + l.et),
+    lpep_lvet: l.pep / l.et, rpep_rvet: r.pep / r.et, act_et_lv: l.act / l.et, act_et_rv: r.act / r.et,
+  });
+}
+const stat = (k) => {
+  const v = per.map((p) => p[k]);
+  const mean = v.reduce((a, b) => a + b, 0) / v.length;
+  const sd = Math.sqrt(v.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, v.length - 1));
+  return { mean, sd, min: Math.min(...v), max: Math.max(...v) };
+};
+const SUMMARY = Object.fromEntries(Object.keys(per[0]).map((k) => [k, stat(k)]));
 E("");
-E("SEMILUNAR VALVES                      left (LV->AA)   right (RV->PA)");
+E(`VALVE TIMING OVER ${per.length} BEATS (ms after activation)     mean      SD          range`);
+for (const [k, label, n] of [
+  ["hr", "heart rate, /min", 1], ["lpep", "LPEP (aortic valve opens)", 1], ["rpep", "RPEP (pulmonary valve opens)", 1],
+  ["gap", "pulmonary minus aortic opening", 1], ["lvet", "LVET", 1], ["rvet", "RVET", 1],
+  ["a2p2", "A2-P2 split (pulmonary minus aortic closing)", 1],
+  ["lpep_lvet", "LPEP/LVET", 3], ["rpep_rvet", "RPEP/RVET", 3], ["act_et_lv", "AcT/ET left", 3], ["act_et_rv", "AcT/ET right", 3],
+]) {
+  const st = SUMMARY[k];
+  E(`  ${label.padEnd(46)}${fx(st.mean, n, 8)}${fx(st.sd, n, 8)}   ${fx(st.min, n)} .. ${fx(st.max, n)}`);
+}
+
+E("");
+E("SEMILUNAR VALVES, one beat             left (LV->AA)   right (RV->PA)");
 E(`  opens, ms after activation        ${fx(L.pep, 1, 15)}  ${fx(R.pep, 1, 15)}`);
 E(`  pre-ejection period (PEP), ms     ${fx(L.pep, 1, 15)}  ${fx(R.pep, 1, 15)}`);
 E(`  ejection time (ET), ms            ${fx(L.et, 1, 15)}  ${fx(R.et, 1, 15)}`);
@@ -180,6 +219,9 @@ if (DUCT) {
 if (has("--json")) {
   process.stdout.write(JSON.stringify({
     scenario: SCENARIO, settle: SETTLE,
+    beats: per.length,
+    summary: SUMMARY, // per-quantity mean / sd / min / max over the beats
+    // the fields below are the single analysed beat, as before
     gap_ms: R.pep - L.pep,
     lpep: L.pep, rpep: R.pep, lvet: L.et, rvet: R.et,
     lpep_lvet: L.pep / L.et, rpep_rvet: R.pep / R.et,
