@@ -16,6 +16,7 @@ const RV_SR_KS = {
   term_neonate_72h: 0.00846215, // was 0.00564143
   term_neonate_24h: 0.00808951, // was 0.00539301
   term_neonate_12h: 0.00780694, // was 0.00520462
+  term_neonate_1h: 0.00811004, // was 0.00540669
 };
 
 const WRITE = process.argv.includes("--write");

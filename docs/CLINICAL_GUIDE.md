@@ -1308,12 +1308,14 @@ the model meets, and the grade of the evidence behind them. It was produced for 
 running the comparison script on the shipped patients (engine `40a3b48`); the counts match the
 deviations documented in the reference pages.
 
+The four term neonates were scored again on 2026-12-18, after their valve timing was recalibrated.
+
 | Patient | Numeric targets | In range | Outside the range (accepted) | Evidence A / B / C |
 |---|---|---|---|---|
 | Term neonate, 72 h | 53 | 53 | – | 30 / 13 / 10 |
-| Term neonate, 1 h | 57 | 53 | LV ejection fraction 69 % (the shunt's volume load); urine output 0.99 mL/kg/h (before the diuresis); ductal left-to-right velocity 0.64 m/s (a wide duct); coronary flow (both ventricles working harder) | 5 / 20 / 32 |
-| Term neonate, 12 h | 60 | 59 | Coronary flow 29 mL/min (range 18–28) | 11 / 16 / 33 |
-| Term neonate, 24 h | 60 | 60 | – | 11 / 16 / 33 |
+| Term neonate, 1 h | 57 | 53 | LV ejection fraction 70 % (the shunt's volume load); LV stroke volume 2.02 mL/kg (just above the limit); urine output 0.98 mL/kg/h (before the diuresis); coronary flow 34 mL/min (both ventricles working harder) | 5 / 20 / 32 |
+| Term neonate, 12 h | 60 | 56 | Coronary flow 30 mL/min (range 18–28); LV ejection fraction 70 % (limit 69); LV stroke volume 1.99 mL/kg and RV end-systolic volume 1.93 mL/kg (both just above the limit) | 11 / 16 / 33 |
+| Term neonate, 24 h | 60 | 57 | Ductal peak velocity 2.63 m/s (limit 2.55); RV end-systolic volume 1.98 mL/kg (limit 1.9); LV stroke volume 1.91 mL/kg (just above the limit) | 11 / 16 / 33 |
 | Tetralogy, pink | 25 | 25 | – | 1 / 9 / 15 |
 | Tetralogy | 23 | 23 | – | 1 / 5 / 17 |
 | Tetralogy, severe | 24 | 24 | – | 0 / 9 / 15 |

@@ -172,30 +172,39 @@ five levers more.
 | Alveolar unstressed volume | ×0.85 | lung liquid not yet cleared (Lee 1999); compliance unchanged |
 | `Kidneys.kf` / `resp_q` | ×0.6 / 0.908 | GFR (Smeets, nearest), RQ (Zoppi 6 h) |
 | Baroreflex target while settling | MAP 52.1 | Taiwo ×0.898 |
+| RV source resistance | 33.5 % of its pressure at peak outflow (was 25 %) | ×1.5, with the valve timing, as at 72 h |
+
+**Valve timing** (2026-12-18, user decision): the same `Heart` settings as term_neonate_72h (`em_delay` 0.035 s, `act_rise` 0.75, `act_peak` 0.7735, `act_peak_rv` 0.7905) and RV `sr_ks` ×1.5, written by `scripts/_fix_term_valve_timing.mjs`; the generator takes the settings over from 72 h. Nothing was measured at 1 h, so the last column is only a guide.
+
+| ms | Before | Now | Measured, older babies |
+|---|---|---|---|
+| Aortic / pulmonary valve opens after the QRS onset | 54 / 70 | 65 / 78 | 74 ± 11 / 80 ± 9 (Lindner 1985, 4–8 h, [doi](https://doi.org/10.1007/BF02336549)) |
+| LV / RV ejection | 173 / 162 | 177 / 176 | 186 ± 16 / 190 ± 13 (Lindner) |
+| LV / RV isovolumic contraction | 63 / 70 | 41 / 46 | 45 ± 11 / 37 ± 9 (Bokiniec 2013, day 3, [doi](https://doi.org/10.5603/KP.2013.0296)) |
 
 **The duct at 1 h in the model:**
-- Net 74.4 mL/kg/min left-to-right, right-to-left for 14 % of the beat.
-- One beat, timed from ventricular activation: left-to-right through early systole with a peak of 1.02 m/s at
-  ~105 ms, right-to-left (to −0.31 m/s) in **late systole** from ~165 to ~230 ms, then slow left-to-right flow
+- Net 76.5 mL/kg/min left-to-right, right-to-left for 17 % of the beat.
+- One beat, timed from the QRS onset: left-to-right through early systole with a peak of 1.17 m/s at
+  ~120 ms, right-to-left (to −0.37 m/s) in **late systole** from ~175 to ~255 ms, then slow left-to-right flow
   (~0.2 m/s) through diastole.
-- Cause: the aortic valve opens ~16 ms before the pulmonary valve (54 against 70 ms, `_probe_valve_timing`), so aortic
+- Cause: the aortic valve opens ~13 ms before the pulmonary valve (65 against 78 ms), so aortic
   pressure rises first and PA pressure exceeds it only late in ejection.
 - `probe_pda`: "bidirectional", but its signature (systolic right-to-left / diastolic left-to-right) is **not met**,
   because the systolic peak is left-to-right. **Known limitation:** the early-systolic right-to-left flow in the
   literature (Rudolph) is not reproduced.
-- Across the three ages the duct goes from wide and bidirectional (1 h) to a closing left-to-right jet of 2.0 m/s
-  (12 h) and 2.5 m/s (24 h).
+- Across the three ages the duct goes from wide and bidirectional (1 h) to a closing left-to-right jet of 2.1 m/s
+  (12 h) and 2.6 m/s (24 h).
 
-**Result (2026-12-18, `probe_term_reference`, settle 180 s).** All numeric targets are in range except three accepted
-deviations (user, 2026-11-09; notes in the JSON):
-- **Accepted:** LV EF 69.8 (volume load of the shunt), urine 0.98 (before the diuresis), coronary flow 33.3 (both ventricles working harder). The fourth, the left-to-right peak velocity, is now in range (1.02 m/s; it was 0.64).
-- HR 135.2, BP 69.4/42.4 (MAP 51.4), PA 69.6/41.8 (mean 51.1), CVP 1.56 (Siassi 1980, exception)
-- LV output 263, RV output 203, RV EF 48.2, SVC 77.0, descending aorta 102
-- pH 7.331, pCO2 38.3, BE -5.05, lactate 2.19, SpO2 97.2, right-heart SvO2 76.9
+**Result (2026-12-18, `probe_term_reference`, settle 180 s).** 53 of the 57 numeric targets are in range:
+- **Accepted** (user, 2026-11-09; notes in the JSON): LV EF 70.3 (volume load of the shunt), urine 0.98 (before the diuresis), coronary flow 33.5 (both ventricles working harder). The fourth, the left-to-right peak velocity, is now in range (1.17 m/s; it was 0.64).
+- **New with the valve timing:** LV stroke volume 2.02 mL/kg (1.56–2.12 by range, but just over 2 SD above the mean).
+- HR 135.0, BP 69.1/42.4 (MAP 51.3), PA 68.7/41.8 (mean 50.8), CVP 1.58 (Siassi 1980, exception)
+- LV output 266, RV output 203, RV EF 46.8, SVC 77.4, descending aorta 103
+- pH 7.33, pCO2 38.3, BE -5.04, lactate 2.19, SpO2 97.2, right-heart SvO2 76.7
 - Hct 47.4, blood volume 87.1, FRC 27.1, GFR 21.8
 
 **Checks (2026-12-18):**
-- **Drift:** loaded, it holds for 10 min (MAP 51.4, HR 135.2, PA mean 51.1, pH 7.331, BE −5.04 → −5.05), without the first-minute HR transient of the earlier version.
+- **Drift:** loaded, it holds for 15 min (time-averaged MAP 56.9, HR 135.3, PA mean 55.3, pH 7.331), without the first-minute HR transient of the earlier version.
 - **Respiratory battery:** 24/24, class `term_1h`: the term targets with the 1 h gases (pH 7.27–7.37, pCO2 31–41).
 - **`probe_vitals`:** clean. Its age row below 6 h holds this page's 1 h PAP, CVP and gas ranges.
 

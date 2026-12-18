@@ -80,6 +80,7 @@ const PROFILES = {
     //         RV EF at 45.91 against a 45.90 floor; 1.7 gives EF 48.0 and RV output 200.6 (the 2026-11-09 target was
     //         "RV EF 47, RV output 203"), with the duct shunt easing to 76.3 under its 80 ceiling. 1.8 was tested and
     //         rejected: it pushes LV stroke volume over its SD band.
+    rv_sr: 0.335, // RV source resistance: share of its pressure lost at peak outflow (the 25 % fit x1.5)
     kf: 0.6, rq: 0.908,
     hr: 1.13, bvf: 1.039, lact: 2.2, uma: 1.8, pco2: 36, mv: 1.08,
     lung_u: 0.85, // user decision 2026-11-09: FRC ~27 (Lee 1999), compliance unchanged
