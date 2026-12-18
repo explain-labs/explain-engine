@@ -48,6 +48,9 @@ BaseModelClass
 | `qrs_time` | s | 0.075 | Ventricular depolarisation (QRS). |
 | `qt_time` | s | 0.4 | QT at 60 bpm (a QTc), from QRS onset; rate-corrected each beat with Bazett, `cqt_time = qt_time·√(60/HR)`. Sets both the ECG QT and how long the ventricles contract. 0.4 in every scenario (neonatal QTc ~0.40 s). |
 | `act_peak` | – | 0.85 | Fraction of the QT at which ventricular activation peaks (end-systole). |
+| `act_peak_rv` | – | 0.0 | The same for the right ventricle; 0 = `act_peak`. |
+| `act_rise` | – | 1.0 | Steepness of the rise to the peak. Below 1 the pressure builds faster early in systole, with the same start and peak time; 1 = the raised cosine. |
+| `em_delay` | s | 0.0 | Electromechanical delay: the atria and the ventricles start to contract this long after the P wave and the QRS onset. The ECG doesn't move. |
 | `relax_frac` | – | 0.06 | Relaxation after end-systole: the activation decays with τ = `relax_frac`·RR (30 ms at 120/min). 0 = a raised-cosine fall to zero at the end of the QT. |
 | `rv_delay` | s | 0.0 | RV activation lag behind the LV; 0 = both together; negative = the LV (and the coronaries) lag the RV by \|`rv_delay`\|. term_neonate_72h uses 0. |
 
@@ -161,12 +164,15 @@ BaseModelClass
 7. **Rate measurement** and the `ncc_*` counters advance.
 8. **Activation** (`calc_varying_elastance`):
    ```
-   aaf = sin(π·n_a/N_a)                       N_a = pq_time/dt, while 0 ≤ n_a < N_a
-   x = n_v/N_v                                N_v = cqt_time/dt (the QT includes the QRS)
-   vaf = ½(1 − cos(π·x/p))        for x < p   p = act_peak
+   aaf = sin(π·(n_a − e)/N_a)                 N_a = pq_time/dt, while 0 ≤ n_a − e < N_a;  e = em_delay/dt
+   x = (n_v − e)/N_v                          N_v = cqt_time/dt (the QT includes the QRS)
+   vaf = ½(1 − cos(π·(x/p)^r))    for x < p   p = act_peak,  r = act_rise
        = exp(−(x−p)·cqt_time/τ)  for x ≥ p (cut below 0.005, restarted by the next QRS),  τ = relax_frac·60/HR
-   rvaf = vaf shifted by rv_delay             (rv_delay < 0: vaf is the one shifted, by |rv_delay|)
+   rvaf = vaf shifted by rv_delay             (rv_delay < 0: vaf is the one shifted, by |rv_delay|),
+          with p = act_peak_rv when that is set
    ```
+   During the electromechanical delay (n_v < e) the new contraction hasn't started, so the ventricle goes on relaxing on the previous beat's curve.
+
    A raised cosine that rises to 1 at end-systole (`act_peak` of the QT), so the ventricles eject for most of the QT, then an exponential relaxation that still runs as the ventricle starts to fill (with `relax_frac` 0 a raised cosine back to zero at the end of the QT instead). Heart writes these values to the chambers' `act_factor`:
    - `aaf` → LA, RA (or RAIVCI/RASVC);
    - `vaf` → LV and COR;
@@ -206,6 +212,7 @@ Each is applied as a delta to the *shared* persistent layer, so the chamber's fa
 
 - **QT sets both the ECG and the contraction.** With `qt_time` 0.40 the ECG QTc is 0.40 s and the LV ejects for 180 ms in term_neonate_72h at rest (121/min). Until the 2026-10 re-validation QT was 0.25 s and the contraction lasted QRS + QT with a late-peaking `x·sin(πx)` pulse: ejection lasted only 118–131 ms, so peak flows and valve gradients were too high, and lengthening QT alone ate into diastolic filling (term mitral inflow 213 → 104 ms per beat). Counting the QT from QRS onset and the raised-cosine pulse keep filling, EF and output (≤1.4 % change).
 - **Relaxation scales with the beat.** τ = `relax_frac`·RR, so relaxation speeds up with heart rate (the frequency-dependent acceleration of relaxation). A fixed τ was rejected: term output peaked at 150/min and fell to below rest at 210/min, while with τ ∝ RR it rises to ~180/min and plateaus. Sympathetic and drug lusitropy act on the passive stiffness only, not on τ. With the AV-valve inertance ([Resistor](./Resistor.md#inertance-inertance)) relax_frac 0.06 gives term mitral E/A 0.61/0.59 m/s (E/A 1.04); before the relaxation tail and inertance E/A was 1.8–5.4 everywhere.
+- **Valve timing settings, not used yet.** `em_delay`, `act_rise` and `act_peak_rv` are neutral in every scenario (added 2026-12-18). Without them the term ventricles contract at the QRS onset and the aortic valve opens 12–17 ms earlier at 12 and 24 h than measured (Lindner 1985, [doi](https://doi.org/10.1007/BF02336549): 74 ± 11 ms after the Q wave at 4–8 h, 72 ± 9 at 24–30 h). A delay moves opening and closing together, a steeper rise shortens isovolumic contraction and lengthens ejection, and the RV's peak time sets the split between aortic and pulmonary closure.
 - **The same timings at every size.** `pq_time` 0.1, `qrs_time` 0.075, `qt_time` 0.4, `act_peak` 0.85, `relax_frac` 0.06 and `av_delay` 0.0005 are the shipped values; nothing scales them with gestation or weight.
 - **The AV delay is nearly zero.** The PR interval is essentially `pq_time`, and atrial contraction (the `aaf` pulse) spans the whole PQ interval, ending just as the ventricles activate.
 - **`cardiac_cycle_time` is the activation time, not the RR interval** (≈0.28 s against 0.50 s at term). `Mob` therefore uses its own measured beat interval for the stroke-work O2 cost (since v1.0).
