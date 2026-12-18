@@ -73,8 +73,8 @@ export function insertSeptum(def, G = 0.146, SPLIT = true, GD = 0.33, walls = nu
 
 // --- baseline-preserving split ---------------------------------------------------------------------------
 
-// record the scenario without a septum: per model step the ventricles' volume, recoil pressure, activation
-// and effective elastances
+// record the scenario without a septum: per model step the ventricles' volume, recoil pressure, activation,
+// effective elastances and source-resistance factor (HeartChamber.recoil_at; 1 without sr_ks)
 export async function recordBaseline(def, { seconds = 60, beats = 4, every = 2 } = {}) {
   const eng = await createEngine();
   const model = eng.build(structuredClone(def));
@@ -82,7 +82,7 @@ export async function recordBaseline(def, { seconds = 60, beats = 4, every = 2 }
   const { LV: lv, RV: rv, Heart: H } = model.models;
   const dt = model.modeling_stepsize;
   const n = Math.round((beats * 60) / H.heart_rate / dt);
-  const wall = (c) => ({ v: c.vol, p: c.pres_in, act: c.act_factor, emin: c.el_min_eff, emax: c.el_max_eff, ek: c.el_k_eff, u: c.u_vol_eff });
+  const wall = (c) => ({ v: c.vol, p: c.pres_in, act: c.act_factor, emin: c.el_min_eff, emax: c.el_max_eff, ek: c.el_k_eff, u: c.u_vol_eff, sr: c.sr_ks > 0 ? 1 - c.sr_ks_eff * c.sr_q_out : 1 });
   const rec = [];
   for (let i = 0; i < n; i++) {
     eng.calc(dt);
@@ -91,11 +91,13 @@ export async function recordBaseline(def, { seconds = 60, beats = 4, every = 2 }
   return rec;
 }
 
-// the chamber pressure law (TimeVaryingElastance.recoil_at / stiffness_at) for a wall w with multipliers m
+// the chamber pressure law (HeartChamber.recoil_at, with the recorded source-resistance factor w.sr, and
+// TimeVaryingElastance.stiffness_at) for a wall w with multipliers m. Without w.sr the fit would read the
+// pressure lost during ejection as a weaker wall
 const recoil = (w, m, v) => {
   const s = v - w.u;
   const ed = (s > 0 ? w.ek * m.k * s * s : 0) + w.emin * m.k * s;
-  return (s * w.emax * m.max - ed) * w.act + ed;
+  return ((s * w.emax * m.max - ed) * w.act + ed) * w.sr;
 };
 const stiff = (w, m, v) => {
   const s = v - w.u;
