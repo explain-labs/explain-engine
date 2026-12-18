@@ -631,6 +631,8 @@ function adultDiagram(j) {
   // uterus, so the size loop below leaves it at its natural size: a 5 mL bed draws about as large as the baby's kidney)
   const DC = j.diagram_definition?.components;
   if (P.uterus && DC?.KID && !DC.UT) {
+    // the baby's column is full (RLB sits at y 1), so the organs move up one step to leave a free place for the uterus
+    for (const [k, y] of Object.entries({ BR: 0, RUB: 0.15, COR: 0.27, LS: 0.4, INT: 0.55, KID: 0.7 })) DC[k].layout.sprite.pos.y = y;
     const ren = (x) => JSON.parse(JSON.stringify(x).replace(/KID/g, "UT"));
     DC.UT = ren(DC.KID); DC.UT.layout.sprite.pos.y = +(DC.KID.layout.sprite.pos.y + 0.15).toFixed(3);
     DC.AD_UT = ren(DC.AD_KID); DC.UT_VLB = ren(DC.KID_VLB);
