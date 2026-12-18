@@ -8,14 +8,24 @@
 // WHAT IT WRITES
 //
 // 1. Valve geometry (`diameter`, `k_vo`, `k_vc`, `l_eff`) on every HeartValve inside Heart.components.
-//    Annulus diameters are the term-neonate echo norms (Joshi 2026, KUMJ, measured at 2.9 kg and
-//    scaled to this scenario's body surface area by sqrt(BSA / BSA_term), i.e. an area that grows with
-//    BSA as a flow-carrying orifice should). A tricuspid valve split over two inflow resistors
-//    (RAIVCI_RV + RASVC_RV, the split right atrium) gets d/sqrt(2) per half, so the two halves add up
-//    to the one annulus. Opening and closing rate constants are Mynard's Table III, converted from
-//    cm^2 dyn^-1 s^-1 to 1/(Pa*s) (x10); they are not scaled with body size, because the relative
-//    closing volume they produce is the same in a term neonate (2.5-3 % of the stroke volume) as in
-//    an adult (2.4 %). `l_eff` is the blood column that moves with the leaflets, 1 cm.
+//    Annulus diameters come from one of two measured anchors, scaled to the scenario's body surface
+//    area by sqrt(BSA / BSA_anchor) — an orifice area that grows with BSA, as a flow-carrying orifice
+//    should. Two anchors, not one, because the proportions change with development: the newborn's
+//    mitral annulus is 1.45 times its aortic one, the adult's only 1.06, so extrapolating either table
+//    across the whole range misses the other end by 15 %.
+//      - `term`  Joshi 2026 (KUMJ) term-neonate echo norms, measured at 2.9 kg, scaled to 3.545 kg.
+//                Used for neonates and, scaled down, for the fetal scenarios (no fetal annulus
+//                nomogram to hand; the fetal proportions, with a dominant right heart, are an open
+//                point — see docs/HeartValve.md).
+//      - `adult` Mynard et al. 2012 Table II/text: the aortic and pulmonary annulus equal the outflow
+//                tract areas (6.8 and 7.1 cm^2), the mitral and tricuspid are 7.7 and 8.0 cm^2. The
+//                paper describes a generic normal adult, taken here as 1.80 m^2 (70 kg, 170 cm).
+//    A tricuspid valve split over two inflow resistors (RAIVCI_RV + RASVC_RV, the split right atrium)
+//    gets d/sqrt(2) per half, so the two halves add up to the one annulus. Opening and closing rate
+//    constants are Mynard's Table III, converted from cm^2 dyn^-1 s^-1 to 1/(Pa*s) (x10); they are not
+//    scaled with body size, because the relative closing volume they produce is the same in a term
+//    neonate (2.5-3 % of the stroke volume) as in an adult (2.4 %). `l_eff` is the blood column that
+//    moves with the leaflets: 1 cm, Mynard's outflow tract length.
 //
 // 2. `sr_ks` (s/mL) on the LV and RV, calibrated so each ventricle loses a fixed fraction of its
 //    developed pressure at its own peak outflow (`--lv`, `--rv`). The fraction is the size-free form
@@ -42,20 +52,27 @@ const out = (...a) => process.stderr.write(a.join(" ") + "\n");
 
 // Haycock body surface area (m^2) from weight (kg) and height (cm), as the reference probe uses
 const bsa = (w, h) => 0.024265 * Math.pow(w, 0.5378) * Math.pow(h, 0.3964);
-const BSA_TERM = bsa(3.545, 51.9); // the term neonate the annulus table belongs to
+// diameter (mm) of a circular annulus of the given area (cm^2)
+const d_of = (area_cm2) => 20.0 * Math.sqrt(area_cm2 / Math.PI);
 
-// annulus diameter at term (mm), opening and closing rate (1/(Pa*s)), per valve name
-const VALVES = {
-  LV_AA: { d: 8.4, k_vo: 0.12, k_vc: 0.12 }, // aortic
-  RV_PA: { d: 8.9, k_vo: 0.2, k_vc: 0.2 },   // pulmonary
-  LA_LV: { d: 12.2, k_vo: 0.3, k_vc: 0.4 },  // mitral
-  RA_RV: { d: 15.0, k_vo: 0.3, k_vc: 0.4 },  // tricuspid, undivided atrium
-  RAIVCI_RV: { d: 15.0 / Math.SQRT2, k_vo: 0.3, k_vc: 0.4 }, // tricuspid, split atrium: half the area each
-  RASVC_RV: { d: 15.0 / Math.SQRT2, k_vo: 0.3, k_vc: 0.4 },
-  // the cross connections of the conotruncal lesions (overriding aorta / transposition): the semilunar
-  // valve they represent is the one they leave the ventricle through
-  LV_PA: { d: 8.9, k_vo: 0.2, k_vc: 0.2 },
-  RV_AA: { d: 8.4, k_vo: 0.12, k_vc: 0.12 },
+// opening and closing rate (1/(Pa*s)) per valve type, Mynard Table III x10
+const AORTIC = { k_vo: 0.12, k_vc: 0.12 };
+const PULMONARY = { k_vo: 0.2, k_vc: 0.2 };
+const AV = { k_vo: 0.3, k_vc: 0.4 }; // mitral and tricuspid
+
+// the two measured anchors: annulus diameter (mm) per valve at the anchor's body surface area
+const ANCHORS = {
+  term: { bsa: bsa(3.545, 51.9), ao: 8.4, pv: 8.9, mv: 12.2, tv: 15.0 },
+  adult: { bsa: bsa(70, 170), ao: d_of(6.8), pv: d_of(7.1), mv: d_of(7.7), tv: d_of(8.0) },
+};
+// which anchor a scenario belongs to, and the body it is scaled to when that is not the scenario's own
+// (a pregnant woman's annulus belongs to the woman, not to the weight the pregnancy adds)
+const SCENARIOS = {
+  adult_male: { anchor: "adult" },
+  adult_female: { anchor: "adult" },
+  adult_female_pregnant_24wk: { anchor: "adult", weight: 60, height: 165 },
+  adult_female_pregnant_30wk: { anchor: "adult", weight: 60, height: 165 },
+  adult_female_pregnant_36wk: { anchor: "adult", weight: 60, height: 165 },
 };
 const L_EFF = 0.01; // m
 
@@ -63,8 +80,27 @@ const path = new URL(`../model_definitions/${SCENARIO}.json`, import.meta.url);
 const json = JSON.parse(fs.readFileSync(path, "utf8"));
 const def = json.model_definition || json;
 const heart = def.models.Heart;
-const size = Math.sqrt(bsa(def.weight, def.height * 100) / BSA_TERM);
-out(`${SCENARIO}: ${def.weight} kg, ${(def.height * 100).toFixed(1)} cm -> annulus scale x${size.toFixed(3)}`);
+const cfg = SCENARIOS[SCENARIO] ?? { anchor: "term" };
+const anchor = ANCHORS[cfg.anchor];
+const _w = cfg.weight ?? def.weight;
+const _h = cfg.height ?? def.height * 100;
+const size = Math.sqrt(bsa(_w, _h) / anchor.bsa);
+out(`${SCENARIO}: ${_w} kg, ${_h.toFixed(1)} cm, BSA ${bsa(_w, _h).toFixed(3)} m2 -> ${cfg.anchor} anchor x${size.toFixed(3)}`);
+
+// annulus diameter (mm) per valve name at this scenario's size. A tricuspid split over the two halves
+// of a divided right atrium gets d/sqrt(2) each, so the halves add up to the one annulus. The cross
+// connections of the conotruncal lesions (overriding aorta / transposition) carry the semilunar valve
+// the ventricle ejects through.
+const VALVES = {
+  LV_AA: { d: anchor.ao, ...AORTIC },
+  RV_PA: { d: anchor.pv, ...PULMONARY },
+  LA_LV: { d: anchor.mv, ...AV },
+  RA_RV: { d: anchor.tv, ...AV },
+  RAIVCI_RV: { d: anchor.tv / Math.SQRT2, ...AV },
+  RASVC_RV: { d: anchor.tv / Math.SQRT2, ...AV },
+  LV_PA: { d: anchor.pv, ...PULMONARY },
+  RV_AA: { d: anchor.ao, ...AORTIC },
+};
 
 // --- 1. valve geometry -------------------------------------------------------------------------
 const geometry = {};
@@ -77,6 +113,11 @@ for (const [name, c] of Object.entries(heart.components)) {
 }
 
 // --- 2. source resistance ----------------------------------------------------------------------
+// NOTE: the generators now re-fit this themselves through scripts/_source_resistance.mjs, which runs
+// the same fixed point on a LIVE model (and accounts for ModelScaler's sr_ks scaling layer). This
+// script keeps its own copy because it works on a definition file, rebuilding per iteration, for
+// scenarios it is pointed at directly. Change the fractions or the rule in BOTH, or move this to the
+// helper when the migration this script performs is no longer needed.
 // peak forward outflow (mL/s) of each ventricle over `beats` beats, with the geometry applied
 const eng = await createEngine();
 async function peaks(ks, beats = 4) {

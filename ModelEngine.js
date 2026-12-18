@@ -952,6 +952,12 @@ const scale_model = function (payload) {
       case "heart_resistances":
         model.ModelScaler.scale_heart_resistances(factor);
         break;
+      case "heart_valve_diameters":
+        model.ModelScaler.scale_heart_valve_diameters(factor);
+        break;
+      case "heart_source_resistance":
+        model.ModelScaler.scale_heart_source_resistance(factor);
+        break;
       // containers
       case "thorax_elastances":
         model.ModelScaler.scale_thorax_elastances(factor);

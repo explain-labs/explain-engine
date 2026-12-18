@@ -45,6 +45,8 @@ export default class ModelScaler {
       right_heart_el_max: 1.0,
       right_heart_uvol: 1.0,
       heart_res: 1.0,
+      heart_valve_diam: 1.0,
+      heart_sr: 1.0,
       thorax_el: 1.0,
       pericardium_el: 1.0,
     };
@@ -52,6 +54,7 @@ export default class ModelScaler {
 
   // Apply a scaling delta to a specific factor property on a list of named components
   _apply(names, prop, factor) {
+    if (!Array.isArray(names)) return; // a group this scenario's config does not define
     for (const name of names) {
       const comp = this._model.models[name];
       if (comp && comp[prop] !== undefined) {
@@ -258,6 +261,27 @@ export default class ModelScaler {
     this._prev.heart_res = factor;
   }
 
+  // The heart valves' annulus diameter (HeartValve.diameter, absolute mm — it is NOT carried by any
+  // other group, so without this a rescaled body keeps the valves of the scenario it came from).
+  // The factor is a LINEAR dimension: orifice area grows with its square. Geometric similarity with
+  // the linearly scaled chamber volumes means diameter = cbrt(weight factor), which is also what the
+  // BSA rule in scripts/_fix_heart_valves.mjs gives (area ~ BSA ~ W^0.67, so diameter ~ W^0.33).
+  // This keeps a rescaled body self-consistent; it canNOT turn a neonate into an anatomically correct
+  // adult, because the PROPORTIONS between the valves change with development (the newborn's mitral
+  // annulus is 1.45 x its aortic one, the adult's 1.06). See docs/HeartValve.md.
+  scale_heart_valve_diameters(factor) {
+    this._apply(this._config.heart.valve_diameter, "diameter_factor_scaling_ps", factor);
+    this._prev.heart_valve_diam = factor;
+  }
+
+  // The ventricular source-resistance coefficient (HeartChamber.sr_ks, s/mL). It multiplies the
+  // chamber's own outflow in mL/s, so it must scale INVERSELY with body size or the same fractional
+  // pressure loss would not hold: ks = fraction / peak outflow, and peak outflow grows with weight.
+  scale_heart_source_resistance(factor) {
+    this._apply(this._config.heart.source_resistance, "sr_ks_factor_scaling_ps", factor);
+    this._prev.heart_sr = factor;
+  }
+
   // --- CONTAINERS ---
 
   scale_thorax_elastances(factor) {
@@ -308,6 +332,8 @@ export default class ModelScaler {
     this._bake(all, "el_k", "el_k_factor_scaling_ps");
     this._bake(all, "el_min", "el_min_factor_scaling_ps");
     this._bake(all, "el_max", "el_max_factor_scaling_ps");
+    this._bake(all, "diameter", "diameter_factor_scaling_ps");
+    this._bake(all, "sr_ks", "sr_ks_factor_scaling_ps");
     this._bake_resistance(all);
 
     // reset all tracking
@@ -379,6 +405,13 @@ export default class ModelScaler {
     // this.scale_left_heart_u_vol(vol_factor);
     // this.scale_right_heart_u_vol(vol_factor);
 
+    // heart valve anatomy: a linear dimension, so the cube root of the volume factor, and the source
+    // resistance inversely with weight (it multiplies an absolute flow). Both are active, unlike the
+    // elastance/resistance scaling below: a valve that kept its old millimetres, or a source
+    // resistance that kept its old coefficient, is not a smaller patient but a broken one.
+    this.scale_heart_valve_diameters(Math.cbrt(vol_factor));
+    this.scale_heart_source_resistance(inv_factor);
+
     // elastances (inverse with weight)
     // this.scale_blood_elastances(inv_factor);
     // this.scale_pulmonary_elastances(inv_factor);
@@ -418,6 +451,8 @@ export default class ModelScaler {
   }
 
   reset() {
+    this.scale_heart_valve_diameters(1.0);
+    this.scale_heart_source_resistance(1.0);
     this.scale_blood_volume(1.0);
     this.scale_heart_volume(1.0);
     this.scale_lung_volume(1.0);

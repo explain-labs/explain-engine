@@ -40,8 +40,15 @@ export class HeartChamber extends TimeVaryingElastance {
     // (scripts/_fix_source_resistance.mjs); 0 = off, the chamber behaves as before.
     this.sr_ks = 0.0; // source-resistance coefficient (s/mL)
 
+    // Scaling layer for sr_ks. Only the scaling layer: sr_ks is a calibration coefficient, not an
+    // intervention target, and ModelScaler must be able to scale it (it multiplies an absolute flow
+    // in mL/s, so a rescaled body needs a rescaled coefficient). House convention for the name and
+    // for the additive composition below; `incorporate` bakes it into sr_ks.
+    this.sr_ks_factor_scaling_ps = 1.0; // persistent scaling factor for the source-resistance coefficient
+
     // initialize dependent properties unique to a HeartChamber
     this.sr_q_out = 0.0; // current outflow through this chamber's own outflow valves (mL/s)
+    this.sr_ks_eff = 0.0; // calculated source-resistance coefficient (s/mL)
     this.to2 = 0.0; // total oxygen concentration (mmol/l)
     this.tco2 = 0.0; // total carbon dioxide concentration (mmol/l)
     this.ph = -1.0; // ph (unitless)
@@ -90,7 +97,9 @@ export class HeartChamber extends TimeVaryingElastance {
   // a free wall at a shifted volume through this method, so it sees the same correction.
   recoil_at(vol) {
     const _p = super.recoil_at(vol);
-    return this.sr_ks > 0.0 ? _p * (1.0 - this.sr_ks * this.sr_q_out) : _p;
+    if (!(this.sr_ks > 0.0)) return _p;
+    this.sr_ks_eff = this.sr_ks + (this.sr_ks_factor_scaling_ps - 1.0) * this.sr_ks;
+    return _p * (1.0 - this.sr_ks_eff * this.sr_q_out);
   }
   // this method overrides the calc_elastances method of the 
   calc_elastances() {    
