@@ -138,6 +138,7 @@ The reusable physical primitives every component model is built from.
 | [Sle6000](./Sle6000.md) | SLE6000 neonatal ventilator, the ventilator of every shipped scenario (the adults included): the Ventilator driven through the device's modes, settings, circuits and monitored values, with the OxyGenie closed-loop O2 controller. |
 | [Ecls](./Ecls.md) | Extracorporeal life support (ECMO): pump, oxygenator, cannulae. |
 | [Monitor](./Monitor.md) | Patient monitor; derives displayed vitals from model state. |
+| [Doppler](./Doppler.md) | Read-only echo Doppler probe: velocities and per-beat measurements at nine sites. |
 | [Resuscitation](./Resuscitation.md) | CPR: chest compressions and ventilation cycles. *(experimental)* |
 
 ## Engine helpers (`helpers/`)

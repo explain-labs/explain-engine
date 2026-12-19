@@ -51,6 +51,7 @@ export { Drugs } from "./component_models/Drugs";
 // import the device models
 export { Ecls } from "./device_models/Ecls";
 export { Monitor } from "./device_models/Monitor";
+export { Doppler } from "./device_models/Doppler";
 export { Resuscitation } from "./device_models/Resuscitation";
 export { Ventilator } from "./device_models/Ventilator";
 export { Sle6000 } from "./device_models/Sle6000";
