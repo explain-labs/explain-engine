@@ -60,11 +60,38 @@ why the deterioration is abrupt, and why this is an emergency rather than a grad
   the *relaxed* shelf and this model adds the penalty on top.
 - **Stiffening comes free.** `BloodVessel` composes its multipliers multiplicatively and carries the
   α R→E coupling, so a tightening shelf also stiffens that segment, as a fibromuscular narrowing does.
-- **Parameters are echo measurements.** `diameter_open` / `diameter_closed` are the isthmus lumen in
-  mm, which is what is measured at the bedside. The default open diameter, 1.9 mm, is the mean of 26
-  consecutive neonates with isolated critical coarctation (Hysko 2023,
-  doi [10.1016/j.jacadv.2023.100326](https://doi.org/10.1016/j.jacadv.2023.100326)), widening to
-  2.8–3.0 mm after relief.
+- **Convective loss as well as viscous.** A narrowing this tight loses most of its pressure to
+  acceleration, not to viscosity, so the shelf also writes a Bernoulli coefficient
+  `B = orifice_b(diameter, discharge_coeff)` onto the isthmus vessel's `r_k`, giving
+  `ΔP = r·Q + B·Q²`. The `Resistor` solves that exactly per step, so there is nothing to linearise
+  around. `B ∝ 1/d⁴` exactly like the Poiseuille term, so one lumen drives both. `B` is written as the
+  vessel's *base* `r_k` rather than through a factor, because the term baby's isthmus has no quadratic
+  term at all and a multiplier on zero stays zero.
+- **Velocity and gradient are one calculation.** `velocity` is the jet velocity the Bernoulli term
+  implies — exactly the continuity velocity through the vena contracta — so the Doppler read-out and
+  the pressure drop can no longer disagree. Point the scenario's `dao` Doppler site at
+  `Coarctation.velocity` as a `jet` source to get the per-beat envelope. Before this, the site used a
+  fixed diameter chosen independently of the isthmus resistance and reported 14 m/s beside a 10 mmHg
+  gradient.
+
+### Calibration note: `diameter_open` is hydraulic, not anatomic
+
+`diameter_open` and `diameter_closed` are **effective hydraulic lumens**, and they are *larger* than
+the diameter an echocardiographer measures. The calibrated `coarctation` scenario uses 4.6 mm open and
+1.3 mm closed, against the 1.9 mm that Hysko 2023
+(doi [10.1016/j.jacadv.2023.100326](https://doi.org/10.1016/j.jacadv.2023.100326)) measured in 26
+consecutive neonates with isolated critical coarctation.
+
+The gap is real and has a cause: **this model has no pressure recovery.** A real stenotic jet
+re-expands downstream and recovers a substantial part of its convective loss, which is why catheter
+pullback gradients run well below the Doppler peak-instantaneous value (Doppler ≈ 2× the catheter
+peak-to-peak — Ghorbannia 2024). The model charges the full `B·Q²` and never gives any of it back, so a
+true 1.9 mm orifice would cost about 27 mmHg at rest, where the real baby has 3. The effective lumen
+also stands in for the ductal ampulla, which widens the channel alongside the shelf.
+
+So: calibrate these two numbers against the *gradient and velocity*, which is what the scenario does,
+and read `isthmus_d` in the reference set as the anatomy the resistance represents rather than as
+something the model reproduces.
 
 ## Parameters
 
@@ -81,12 +108,9 @@ Dependent, recomputed each step: `patency`, `diameter`, `r_factor`.
 
 ## Not modelled
 
-- **The shelf's geometry and any convective loss.** The isthmus stays a *linear* resistance, so the
-  model gives a pressure drop, not a jet. The `dao` Doppler site insonates the isthmus with a diameter
-  fixed by the scenario, so **its velocity does not track this narrowing lumen** — read the gradient,
-  not the velocity, when the shelf is moving. Giving the isthmus a Bernoulli term (`r_k` via
-  `helpers/Orifice.js`, as `Pda` and `Shunts` have) would make velocity and gradient consistent and is
-  the obvious next step.
+- **Pressure recovery**, as above: the convective loss is charged in full and never recovered, which is
+  why `diameter_open` is a hydraulic rather than an anatomic lumen.
+- **The shelf's detailed geometry** — eccentricity, length, and where the duct inserts relative to it.
 - **Ventricular failure.** This model obstructs; it does not make the left ventricle give way.
   `HeartFunction`'s afterload depression has a `stress_deadband` of 1.5, and closing the duct raises
   mean pressure by only about 36 %, so `el_max_load_factor_lv` stays at 1.000 and the ventricle keeps

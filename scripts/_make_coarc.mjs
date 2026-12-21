@@ -72,12 +72,15 @@ const COARC = {
   coarctation: {
     // AD.r_for with the duct WIDE OPEN and the shelf therefore relaxed. The Coarctation model adds the
     // Poiseuille penalty on top as the ductal tissue constricts, so this is the loose end of the range.
-    isthmus: Number(opt("--isthmus", 300)),
+    isthmus: Number(opt("--isthmus", 120)),
     interrupted: false,
     shelf: { // the juxtaductal shelf, driven by duct patency (component_models/Coarctation.js)
-      diameter_open: Number(opt("--isthmus-open", 1.9)), // Hysko 2023, n=26 isolated critical CoA
-      diameter_closed: Number(opt("--isthmus-closed", 1.0)),
+      diameter_open: Number(opt("--isthmus-open", 4.6)), // EFFECTIVE hydraulic lumen, not the 1.9 mm
+      // anatomic diameter Hysko measured by echo: the model has no pressure recovery, so a true 1.9 mm
+      // orifice would cost ~27 mmHg at rest. See the calibration note in docs/Coarctation.md.
+      diameter_closed: Number(opt("--isthmus-closed", 1.3)),
       shelf_exponent: Number(opt("--shelf-exp", 1.0)),
+      discharge_coeff: Number(opt("--shelf-cd", 0.8)),
     },
     vsd: Number(opt("--vsd", 0)), // intact ventricular septum
     isthmus_d: 1.9, // mm, the echo diameter this resistance stands for (Hysko, n=26) - sets the Doppler site
@@ -117,14 +120,14 @@ const COARC = {
 const PVR_VESSELS = ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"];
 
 const CFG = {
-  pvr: Number(opt("--pvr", 2.5)),
+  pvr: Number(opt("--pvr", 1.5)),
   // In these lesions the right ventricle supplies the lower body through the duct as well as the lungs,
   // as it did before birth, so it never involutes. Without the wall fix HeartFunction reads the systemic
   // pressure it works against as afterload mismatch and depresses it (the same trap as _make_tof.mjs and
   // _make_hlhs.mjs). el_max is left at 1.0 by default: unlike HLHS this ventricle is not the ONLY pump.
   rv_wall: opt("--rv-wall", "1") !== "0",
   rv_emax: Number(opt("--rv-emax", 1.0)),
-  duct_mm: Number(opt("--duct", 4.0)), // the duct's anatomic maximum at both ends (mm)
+  duct_mm: Number(opt("--duct", 2.0)), // the duct's anatomic maximum at both ends (mm)
   duct_rel: Number(opt("--duct-rel", 0.5)), // its own closing tendency; PGE1 opens it the rest of the way
   pge1: Number(opt("--pge1", 0.02)), // mcg/kg/min
   age_days: 3, // 72 h
@@ -198,11 +201,21 @@ for (const key of keys) {
   // comp_from is resolved into an object reference during init_model, so this cannot be done on the live
   // model. PA <-> AD: the duct now desaturates only the lower body.
   j.model_definition.models.Pda.components.AAR_DA.comp_from = "AD";
-  // the Doppler probe's `dao` site insonates AAR_AD - the isthmus itself. Its diameter is the term baby's
-  // 6.18 mm aorta; in a coarctation it has to be the coarcted lumen or the velocity is meaningless.
-  if (cfg.isthmus_d) {
-    const site = j.model_definition.models.Doppler?.sites?.find((s) => s.name === "dao");
-    if (site) site.diameter = cfg.isthmus_d;
+  // The Doppler probe's `dao` site insonates AAR_AD - the isthmus itself. In the term baby it is a
+  // "vessel" site: flow through a fixed 6.18 mm lumen. That is wrong here twice over, because the lumen
+  // is neither 6.18 mm nor fixed, and because a diameter chosen independently of the isthmus resistance
+  // makes the velocity and the gradient two unrelated numbers. Point it instead at the shelf's own jet,
+  // which is computed from the same Bernoulli coefficient that produces the gradient.
+  if (cfg.shelf) {
+    const sites = j.model_definition.models.Doppler?.sites;
+    const site = sites?.find((s) => s.name === "dao");
+    if (site) {
+      site.kind = "jet";
+      site.sources = ["Coarctation.velocity"];
+      site.open_if = "Coarctation.diameter";
+      site.profile = 0; // a jet velocity is already the peak; no profile correction
+      delete site.diameter;
+    }
   }
 
   // the juxtaductal shelf: ductal tissue in the aortic wall, so it constricts WITH the duct. Without it

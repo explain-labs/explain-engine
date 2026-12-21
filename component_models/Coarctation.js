@@ -1,4 +1,5 @@
 import { BaseModelClass } from "../base_models/BaseModelClass";
+import { orifice_b, jet_velocity } from "../helpers/Orifice";
 
 /*
 The juxtaductal coarctation shelf.
@@ -86,7 +87,12 @@ export class Coarctation extends BaseModelClass {
     // independent properties
     // -----------------------------------------------
     this.isthmus_model = "AD"; // BloodVessel carrying the isthmus resistor (AAR -> AD)
+    this.isthmus_resistor = "AAR_AD"; // that resistor, read for the flow the jet velocity is built from
     this.duct_model = "Pda"; // where the ductal tissue's constriction is read
+    // Vena-contracta contraction of the shelf (Cd, 0..1). A coarctation shelf is a sharp fibromuscular
+    // ridge projecting into the lumen, not a smooth funnel, so it sits at the sharp-edged end of the
+    // range (~0.6-0.65) rather than the duct's 0.9.
+    this.discharge_coeff = 0.65;
     this.diameter_open = 1.9; // isthmus lumen (mm) with the ductal tissue fully relaxed
     this.diameter_closed = 1.0; // isthmus lumen (mm) once the ductal tissue has fully constricted
     this.shelf_exponent = 1.0; // how the lumen follows duct patency; >1 delays the narrowing
@@ -98,17 +104,21 @@ export class Coarctation extends BaseModelClass {
     this.patency = 1.0; // ductal tissue, 0 (fully constricted) .. 1 (fully relaxed)
     this.diameter = 1.9; // current isthmus lumen (mm)
     this.r_factor = 1.0; // Poiseuille penalty written onto the isthmus this step
+    this.bernoulli_b = 0.0; // orifice coefficient B = K/A_eff² (mmHg·s²/L²)
+    this.velocity = 0.0; // jet velocity through the shelf (m/s), signed with the flow
 
     // -----------------------------------------------
     // local references (preceded with _)
     // -----------------------------------------------
     this._isthmus = null;
+    this._resistor = null;
     this._duct = null;
   }
 
   init_model(args = {}) {
     super.init_model(args);
     this._isthmus = this._model_engine.models[this.isthmus_model] ?? null;
+    this._resistor = this._model_engine.models[this.isthmus_resistor] ?? null;
     this._duct = this._model_engine.models[this.duct_model] ?? null;
   }
 
@@ -140,5 +150,24 @@ export class Coarctation extends BaseModelClass {
     // compose with whatever else writes the non-persistent layer this step; the vessel consumes it
     // and resets it to 1.0 in calc_resistances
     isthmus.r_factor *= f;
+
+    // ----- convective (Bernoulli) loss across the shelf -----
+    // A narrowing this tight loses most of its pressure to acceleration, not to viscosity, so the
+    // isthmus carries a quadratic term as well: ΔP = r·Q + B·Q². The Resistor solves that exactly per
+    // step (f = 2ΔP / (r + √(r² + 4·B·ΔP))), so there is no lag or chatter to linearise around, unlike
+    // the duct's wide-open low-resistance case which needs Pda's semi-implicit form.
+    //
+    // B is written as the vessel's BASE r_k rather than through a factor, because the term baby's
+    // isthmus has no quadratic term at all (r_k = 0) and a multiplier on zero stays zero. The vessel
+    // still applies its own r_k factor stack on top, and pushes the result down to the resistor.
+    const b = orifice_b(d, this.discharge_coeff);
+    this.bernoulli_b = b;
+    isthmus.r_k = b;
+
+    // The jet velocity the Bernoulli term implies, which is exactly the continuity velocity through
+    // the vena contracta (see helpers/Orifice). This is the honest Doppler read-out for the shelf: it
+    // and the gradient are now one calculation rather than two independent guesses. Point the
+    // scenario's `dao` Doppler site at it as a "jet" source to get the per-beat envelope.
+    this.velocity = this._resistor ? jet_velocity(b, this._resistor.flow) : 0.0;
   }
 }
