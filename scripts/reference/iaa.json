@@ -635,7 +635,7 @@
    "notes": "THE MOST DIRECT EVIDENCE for the whole design, and the weakest: Norwood's single day-3 neonate had a 20 mmHg systolic gradient before PGE1 that was ABOLISHED to 0 with the duct wide open, with no significant fall in systolic pressure, and no detectable PA-to-descending-aorta gradient. The numbers come from indexed PDF snippets and could NOT be verified at source - obtain the paper before relying on them. Rudolph Fig. 12.7 is consistent: ascending m56 against descending m50."
   },
   {
-   "key": "grad_sys_closed",
+   "key": "grad_sys_restricted",
    "group": "coarc",
    "label": "Arm-leg SYSTOLIC gradient, duct constricted",
    "unit": "mmHg",
@@ -652,8 +652,28 @@
     "rudolph2009"
    ],
    "grade": "A (n=1)",
-   "model_readout": "per-beat max AA.pres - per-beat max AD.pres (closed-duct state)",
-   "notes": "A single shocked IAA case. Rudolph Fig. 12.8 is the textbook equivalent."
+   "model_readout": "per-beat max AA.pres - per-beat max AD.pres (restricted-duct state)",
+   "notes": "A single shocked IAA case; Rudolph Fig. 12.8 is the textbook equivalent. This row is _restricted rather than _closed deliberately: in an interrupted arch the duct IS the aorta, so a fully closed duct is not a teaching state but an arrest. The probe still measures the closed state and reports it without a verdict."
+  },
+  {
+   "key": "spo2_split_restricted",
+   "group": "coarc",
+   "label": "Pre- minus post-ductal SpO2, duct constricted",
+   "unit": "%",
+   "mean": 10,
+   "sd": null,
+   "low": 4,
+   "high": 16,
+   "range_type": null,
+   "method": "pulse oximetry, 95 pre / 85 post",
+   "age": "9 d",
+   "n": 1,
+   "sources": [
+    "lee2010"
+   ],
+   "grade": "A (n=1)",
+   "model_readout": "Monitor.sao2_pre - Monitor.sao2_post (restricted-duct state)",
+   "notes": "The split widens as the duct narrows, because the lower body loses flow faster than it loses saturation."
   },
   {
    "key": "spo2_split",

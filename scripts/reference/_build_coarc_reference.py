@@ -587,12 +587,22 @@ def iaa_rows():
                   "from indexed PDF snippets and could NOT be verified at source - obtain the "
                   "paper before relying on them. Rudolph Fig. 12.7 is consistent: ascending m56 "
                   "against descending m50."),
-        row("grad_sys_closed", "coarc", "Arm-leg SYSTOLIC gradient, duct constricted", "mmHg",
+        row("grad_sys_restricted", "coarc", "Arm-leg SYSTOLIC gradient, duct constricted", "mmHg",
             mean=20, low=10, high=30,
             method="cuff, arm 70/45 vs leg 50/30", n=1, age="9 d",
             sources=["lee2010", "rudolph2009"], grade="A (n=1)",
-            model_readout="per-beat max AA.pres - per-beat max AD.pres (closed-duct state)",
-            notes="A single shocked IAA case. Rudolph Fig. 12.8 is the textbook equivalent."),
+            model_readout="per-beat max AA.pres - per-beat max AD.pres (restricted-duct state)",
+            notes="A single shocked IAA case; Rudolph Fig. 12.8 is the textbook equivalent. This row is "
+                  "_restricted rather than _closed deliberately: in an interrupted arch the duct IS the "
+                  "aorta, so a fully closed duct is not a teaching state but an arrest. The probe still "
+                  "measures the closed state and reports it without a verdict."),
+        row("spo2_split_restricted", "coarc", "Pre- minus post-ductal SpO2, duct constricted", "%",
+            mean=10, low=4, high=16,
+            method="pulse oximetry, 95 pre / 85 post", n=1, age="9 d",
+            sources=["lee2010"], grade="A (n=1)",
+            model_readout="Monitor.sao2_pre - Monitor.sao2_post (restricted-duct state)",
+            notes="The split widens as the duct narrows, because the lower body loses flow faster than "
+                  "it loses saturation."),
         row("spo2_split", "coarc", "Pre- minus post-ductal SpO2", "%",
             mean=2, low=-2, high=6, range_type="per-baby spread across 4 cases",
             method="right hand + foot pulse oximetry, median 38 h", n=4,

@@ -97,8 +97,21 @@ const COARC = {
     isthmus: null,
     shelf: null, // nothing to narrow: the arch is already discontinuous
     interrupted: true, // AD.no_flow: no antegrade flow at all
-    vsd: Number(opt("--vsd", 4)), // non-restrictive; present in over 90 % of interrupted arches
+    vsd: Number(opt("--vsd", 6)), // non-restrictive; present in over 90 % of interrupted arches
+    // In an interrupted arch the duct IS the descending aorta - every drop the lower body gets passes
+    // through it - so it is far wider than the duct of a coarctation, and the pulmonary resistance is
+    // left at the term baby's (the big VSD, not a raised PVR, is what lifts pulmonary artery pressure
+    // to systemic here).
+    duct_mm: Number(opt("--duct", 6.0)),
+    pvr: Number(opt("--pvr", 1.0)),
     isthmus_d: null,
+    // Subvalvar left ventricular outflow obstruction, characteristic of type B: the posterior-malalignment
+    // VSD pushes the outlet septum into the LV outflow tract. It is not decoration - it is what sends left
+    // ventricular blood through the defect into the pulmonary artery and thence the duct, which is why the
+    // LOWER body can be better saturated than the upper (Rudolph Fig. 12.7: ascending 85 %, descending 95 %).
+    // Geva 1993 measured an LVOT area of 0.64 +/- 0.25 cm2/m2 where obstruction developed against
+    // 1.70 +/- 1.01 normal; an area ratio of 0.38 is a diameter ratio of about 0.6.
+    lvoto: Number(opt("--lvoto", 0.6)), // multiplier on the aortic valve diameter
     title: "INTERRUPTED AORTIC ARCH (PGE1)",
     desc:
       "Term neonate (3.5 kg, 72 h) with an interrupted aortic arch: the arch is discontinuous, so the " +
@@ -252,20 +265,28 @@ for (const key of keys) {
   }
 
   // ---- C. the duct, held open on PGE1 ----------------------------------------------------------------
-  M.Pda.diameter_ao_max = CFG.duct_mm;
-  M.Pda.diameter_pa_max = CFG.duct_mm;
+  const duct_mm = cfg.duct_mm ?? CFG.duct_mm;
+  M.Pda.diameter_ao_max = duct_mm;
+  M.Pda.diameter_pa_max = duct_mm;
   M.Pda.diameter_relative = CFG.duct_rel;
   M.Drugs.set_infusion("pge1", CFG.pge1);
-  log.push(`C duct: ${CFG.duct_mm} mm x${CFG.duct_rel} + PGE1 ${CFG.pge1} mcg/kg/min, re-pointed PA <-> AD`);
+  log.push(`C duct: ${duct_mm} mm x${CFG.duct_rel} + PGE1 ${CFG.pge1} mcg/kg/min, re-pointed PA <-> AD`);
 
   // ---- C2. pulmonary vascular resistance -------------------------------------------------------------
-  for (const n of PVR_VESSELS) { M[n].r_for *= CFG.pvr; M[n].r_back *= CFG.pvr; }
-  log.push(`C2 PVR: x${CFG.pvr} (lifts PA pressure to systemic, so the duct supplies the lower body rather than stealing from it)`);
+  const pvr = cfg.pvr ?? CFG.pvr;
+  for (const n of PVR_VESSELS) { M[n].r_for *= pvr; M[n].r_back *= pvr; }
+  log.push(`C2 PVR: x${pvr} (lifts PA pressure to systemic, so the duct supplies the lower body rather than stealing from it)`);
 
   // ---- C3. the right ventricle, which has never stopped doing systemic work -------------------------
   if (CFG.rv_wall) M.HeartFunction.wall_frac_rv = M.HeartFunction.wall_frac_lv;
   if (CFG.rv_emax !== 1) M.RV.el_max *= CFG.rv_emax;
   log.push(`C3 RV: wall_frac_rv ${CFG.rv_wall ? "= wall_frac_lv" : "unchanged"}, el_max x${CFG.rv_emax}`);
+
+  // ---- C4. subvalvar left ventricular outflow obstruction (type B interruption) ---------------------
+  if (cfg.lvoto && cfg.lvoto !== 1) {
+    M.LV_AA.diameter_factor_ps = cfg.lvoto;
+    log.push(`C4 LVOTO: aortic valve diameter x${cfg.lvoto} (${(M.LV_AA.diameter * cfg.lvoto).toFixed(1)} mm), driving LV blood through the VSD`);
+  }
 
   // ---- D. the ventricular septum ---------------------------------------------------------------------
   M.Shunts.diameter_vsd = cfg.vsd;
