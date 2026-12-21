@@ -70,8 +70,15 @@ const flag = (n) => argv.includes(n);
 // calibration, and is swept against the reference set's gradient rows (see the header).
 const COARC = {
   coarctation: {
-    isthmus: Number(opt("--isthmus", 2600)), // tight but patent
+    // AD.r_for with the duct WIDE OPEN and the shelf therefore relaxed. The Coarctation model adds the
+    // Poiseuille penalty on top as the ductal tissue constricts, so this is the loose end of the range.
+    isthmus: Number(opt("--isthmus", 300)),
     interrupted: false,
+    shelf: { // the juxtaductal shelf, driven by duct patency (component_models/Coarctation.js)
+      diameter_open: Number(opt("--isthmus-open", 1.9)), // Hysko 2023, n=26 isolated critical CoA
+      diameter_closed: Number(opt("--isthmus-closed", 1.0)),
+      shelf_exponent: Number(opt("--shelf-exp", 1.0)),
+    },
     vsd: Number(opt("--vsd", 0)), // intact ventricular septum
     isthmus_d: 1.9, // mm, the echo diameter this resistance stands for (Hysko, n=26) - sets the Doppler site
     title: "CRITICAL COARCTATION OF THE AORTA (PGE1)",
@@ -85,6 +92,7 @@ const COARC = {
   },
   iaa: {
     isthmus: null,
+    shelf: null, // nothing to narrow: the arch is already discontinuous
     interrupted: true, // AD.no_flow: no antegrade flow at all
     vsd: Number(opt("--vsd", 4)), // non-restrictive; present in over 90 % of interrupted arches
     isthmus_d: null,
@@ -110,6 +118,12 @@ const PVR_VESSELS = ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"];
 
 const CFG = {
   pvr: Number(opt("--pvr", 2.5)),
+  // In these lesions the right ventricle supplies the lower body through the duct as well as the lungs,
+  // as it did before birth, so it never involutes. Without the wall fix HeartFunction reads the systemic
+  // pressure it works against as afterload mismatch and depresses it (the same trap as _make_tof.mjs and
+  // _make_hlhs.mjs). el_max is left at 1.0 by default: unlike HLHS this ventricle is not the ONLY pump.
+  rv_wall: opt("--rv-wall", "1") !== "0",
+  rv_emax: Number(opt("--rv-emax", 1.0)),
   duct_mm: Number(opt("--duct", 4.0)), // the duct's anatomic maximum at both ends (mm)
   duct_rel: Number(opt("--duct-rel", 0.5)), // its own closing tendency; PGE1 opens it the rest of the way
   pge1: Number(opt("--pge1", 0.02)), // mcg/kg/min
@@ -191,6 +205,22 @@ for (const key of keys) {
     if (site) site.diameter = cfg.isthmus_d;
   }
 
+  // the juxtaductal shelf: ductal tissue in the aortic wall, so it constricts WITH the duct. Without it
+  // the arc runs backwards - an open duct adds a left-to-right steal through the isthmus, so closing it
+  // would lower the arm-leg gradient instead of raising it. See component_models/Coarctation.js.
+  if (cfg.shelf) {
+    j.model_definition.models.Coarctation = {
+      name: "Coarctation",
+      description: "juxtaductal coarctation shelf (ductal tissue narrowing the aortic isthmus)",
+      model_type: "Coarctation",
+      is_enabled: true,
+      components: {},
+      isthmus_model: "AD",
+      duct_model: "Pda",
+      ...cfg.shelf,
+    };
+  }
+
   const model = eng.build(j.model_definition);
   if (!model?.models) { say(`${key}: build failed for the term_neonate_72h baseline`); process.exit(1); }
   const M = model.models;
@@ -204,7 +234,8 @@ for (const key of keys) {
   } else {
     M.AD.r_for = cfg.isthmus;
     M.AD.r_back = cfg.isthmus;
-    log.push(`B isthmus: AD.r_for = ${cfg.isthmus} (baseline ~28.6), standing for a ${cfg.isthmus_d} mm lumen`);
+    log.push(`B isthmus: AD.r_for = ${cfg.isthmus} (term baseline ~28.6) with the duct wide and the shelf relaxed`);
+    log.push(`B shelf: lumen ${cfg.shelf.diameter_open} -> ${cfg.shelf.diameter_closed} mm as the ductal tissue constricts (r ∝ 1/d⁴)`);
   }
 
   // ---- C. the duct, held open on PGE1 ----------------------------------------------------------------
@@ -217,6 +248,11 @@ for (const key of keys) {
   // ---- C2. pulmonary vascular resistance -------------------------------------------------------------
   for (const n of PVR_VESSELS) { M[n].r_for *= CFG.pvr; M[n].r_back *= CFG.pvr; }
   log.push(`C2 PVR: x${CFG.pvr} (lifts PA pressure to systemic, so the duct supplies the lower body rather than stealing from it)`);
+
+  // ---- C3. the right ventricle, which has never stopped doing systemic work -------------------------
+  if (CFG.rv_wall) M.HeartFunction.wall_frac_rv = M.HeartFunction.wall_frac_lv;
+  if (CFG.rv_emax !== 1) M.RV.el_max *= CFG.rv_emax;
+  log.push(`C3 RV: wall_frac_rv ${CFG.rv_wall ? "= wall_frac_lv" : "unchanged"}, el_max x${CFG.rv_emax}`);
 
   // ---- D. the ventricular septum ---------------------------------------------------------------------
   M.Shunts.diameter_vsd = cfg.vsd;
