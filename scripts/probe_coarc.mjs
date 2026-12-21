@@ -69,8 +69,23 @@ const mlmin = (q) => (q || 0) * 60 * 1000;
 console.log(`\n=== coarctation/IAA probe: ${scenario}  (warmup ${SECONDS}s, ANS ${m.Ans?.is_enabled ? "ON" : "OFF"}) ===\n`);
 console.log(`Pre-ductal  (upper, AA)   ${String(r(aaSys, 0)).padStart(3)}/${r(aaDia, 0)} mmHg  mean ${r(acc.aa)}   SpO2 ${r(acc.so2_aa)}%`);
 console.log(`Post-ductal (lower, AD)   ${String(r(adSys, 0)).padStart(3)}/${r(adDia, 0)} mmHg  mean ${r(acc.ad)}   SpO2 ${r(acc.so2_ad)}%`);
-console.log(`Pre-post gradient         ${String(r(acc.aa - acc.ad)).padStart(7)} mmHg (mean)   ${acc.aa - acc.ad > 5 ? "<- upper-body hypertension / weak femorals" : ""}`);
-console.log(`Differential cyanosis     ${String(r(acc.so2_aa - acc.so2_ad)).padStart(7)} %      ${acc.so2_aa - acc.so2_ad > 3 ? "<- pre>post: duct-fed lower body" : ""}`);
+// The gradient and the saturation split are ANTI-correlated, and neither sign is a given:
+//   - with the duct wide open the pressures equalise (Rudolph Fig. 12.4: a 3 mmHg mean gradient), so a
+//     small gradient here is the expected finding, not a failure. It appears as the duct constricts.
+//   - in isolated coarctation the saturation split is essentially ZERO (Zou, n=133: 95.2 vs 94.5, no
+//     significant difference between any of the four limbs; four in five of these babies pass pulse-ox
+//     screening), and in IAA with a VSD it can REVERSE, the lower body ending up better saturated than
+//     the upper because the defect streams LV blood into the pulmonary artery and thence the duct
+//     (Rudolph Fig. 12.7: 85 % above, 95 % below). See docs/CoarctationReference.md.
+const grad = acc.aa - acc.ad, split = acc.so2_aa - acc.so2_ad;
+const gradNote = grad > 15 ? "<- upper-body hypertension / weak femorals (a restricting duct)"
+  : grad > 5 ? "<- a gradient is appearing: the duct is no longer carrying the lower body"
+  : "<- equalised, as expected while the duct is wide open";
+const splitNote = split > 3 ? "<- pre > post: the lower body is duct-fed (desaturated)"
+  : split < -3 ? "<- REVERSED (post > pre): LV blood reaches the duct through the VSD"
+  : "<- no appreciable split, which is the usual finding in isolated coarctation";
+console.log(`Pre-post gradient         ${String(r(grad)).padStart(7)} mmHg (mean)   ${gradNote}`);
+console.log(`Differential cyanosis     ${String(r(split)).padStart(7)} %      ${splitNote}`);
 console.log(`Isthmus flow (AAR->AD)    ${String(r(mlmin(acc.q_isth), 0)).padStart(7)} mL/min   ${Math.abs(mlmin(acc.q_isth)) < 1 ? "(none — arch interrupted)" : "(antegrade trickle through the coarctation)"}`);
 console.log(`Ductal flow (PDA->AD)     ${String(r(mlmin(acc.q_da), 0)).padStart(7)} mL/min   ${mlmin(acc.q_da) < -1 ? "PA->AD (lower-body lifeline, R->L)" : mlmin(acc.q_da) > 1 ? "AD->PA (L->R)" : "~nil"}`);
 console.log(`VSD flow                  ${String(r(mlmin(acc.q_vsd), 0)).padStart(7)} mL/min   ${mlmin(acc.q_vsd) > 1 ? "LV->RV (L->R)" : Math.abs(mlmin(acc.q_vsd)) < 1 ? "(none)" : "RV->LV"}`);
