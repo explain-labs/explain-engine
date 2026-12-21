@@ -1,0 +1,263 @@
+// Build the two left-aortic-arch-obstruction neonates from the calibrated term_neonate_72h baseline:
+//
+//   coarctation  critical juxtaductal coarctation of the aorta. A severely narrowed but still PATENT
+//                aortic isthmus. Intact atrial and ventricular septum.
+//   iaa          interrupted aortic arch (type B) with a ventricular septal defect. The arch is
+//                discontinuous: no antegrade flow at all reaches the descending aorta.
+//
+// Both make the LOWER body duct-dependent. The upper body (head and arms, off the ascending aorta AA)
+// is perfused antegrade by the left ventricle; everything below the duct - gut, kidneys, legs, off the
+// descending aorta AD - depends on the ductus arteriosus delivering pulmonary-artery blood
+// right-to-left into the descending aorta. The duct is held open on prostaglandin E1.
+//
+// THE POINT OF THESE PATIENTS (see docs/CoarctationReference.md)
+// --------------------------------------------------------------
+// With the duct WIDE OPEN the lesion is nearly invisible: the duct bypasses the narrowing, so the
+// pre- and post-ductal pressures equalise (Rudolph Fig. 12.4: a 3 mmHg mean gradient) and the
+// saturations are the same above and below (Zou, n=133: 95.2 vs 94.5, no significant difference
+// between any of the four limbs - four in five of these babies pass pulse-oximetry screening).
+// The lesion declares itself only as the duct constricts. So the scenario ships in the deceptively
+// stable state, and DUCT DIAMETER is the lever that walks it along the clinical spectrum:
+//
+//   Pda.diameter_relative          state            arm-leg systolic gradient
+//   as shipped                     wide on PGE1     ~0-5 mmHg      (Rudolph Fig. 12.4)
+//   x0.3                           restricted       ~28 mmHg       (Hysko 2023, n=26 on PGE1)
+//   0                              closed           peaks, then NARROWS as the LV fails
+//
+// The probe runs exactly that sweep:
+//   node scripts/probe_term_reference.mjs coarctation --ref scripts/reference/coarctation.json
+//   node scripts/probe_coarc.mjs coarctation
+//
+// ENGINE WIRING (JSON-only, no engine code change; both facts cost time the first time round)
+// --------------------------------------------------------------------------------------------
+//  1. The duct is normally wired AAR -> PA, but for these lesions it must join the DESCENDING aorta,
+//     so the Pda's resistor is re-pointed: Pda.components.AAR_DA.comp_from = "AD" (PA <-> AD). The Pda
+//     model drives whatever endpoints its resistor names. This is what keeps the duct desaturating
+//     only the lower body. It must be done in the DEFINITION, before build(), because comp_from is
+//     resolved into a reference during init_model.
+//  2. The isthmus lever is Circulation.components.AD.r_for, NOT AAR_AD.r_for: the AD BloodVessel
+//     adopts its same-named input resistor and overwrites r_for with AD.r_for_eff every step, so a
+//     direct edit to the resistor is wiped. Interruption is AD.no_flow = true, which propagates the
+//     same way. Both can be set on the LIVE model (unlike the duct re-point).
+//
+// What is deliberately NOT done: the left ventricle is left exactly as the term baby's. A normal
+// neonatal LV meeting a sudden afterload is the physiology of this lesion ("the neonatal myocardium
+// is very sensitive to rapid increases in afterload" - Rudolph), so whatever HeartFunction's load
+// term does to it is a result, not something to calibrate away. Contrast _make_tof.mjs / _make_hlhs.mjs,
+// where the RV has carried systemic pressure since fetal life and its wall had to be thickened.
+//
+//   node scripts/_make_coarc.mjs <coarctation|iaa|--all> [--isthmus R] [--duct MM] [--duct-rel F]
+//                                [--pge1 D] [--vsd MM] [--seconds S] [--write | --out DIR]
+//                                [--diagram-only]
+//
+// --write writes model_definitions/<key>.json and adds it to index.json; --out writes DIR/<key>.json
+// (a prototype); neither = dry run. Afterwards add the interventricular septum back:
+//   node scripts/_add_septum.mjs <key>
+
+import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
+import { createEngine } from "./_harness.mjs";
+import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
+import { SHUNT_STYLE, narrowConnector, hideConnectors, addVsdConnector, simplifyDiagram } from "./_diagram.mjs";
+
+const argv = process.argv.slice(2);
+const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
+const flag = (n) => argv.includes(n);
+
+// ---- per-variant lever table -------------------------------------------------------------------------
+// isthmus: AD.r_for in mmHg*s/L. The term baseline is ~28.6; the value here is the whole point of the
+// calibration, and is swept against the reference set's gradient rows (see the header).
+const COARC = {
+  coarctation: {
+    isthmus: Number(opt("--isthmus", 2600)), // tight but patent
+    interrupted: false,
+    vsd: Number(opt("--vsd", 0)), // intact ventricular septum
+    isthmus_d: 1.9, // mm, the echo diameter this resistance stands for (Hysko, n=26) - sets the Doppler site
+    title: "CRITICAL COARCTATION OF THE AORTA (PGE1)",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with a critical juxtaductal coarctation of the aorta: a severely " +
+      "narrowed but patent aortic isthmus, with the ductus arteriosus held open on prostaglandin E1. " +
+      "The lower body - gut, kidneys and legs - is perfused by a trickle through the isthmus plus " +
+      "right-to-left ductal flow into the descending aorta. While the duct is wide the pressures and " +
+      "saturations are nearly normal and the lesion is easily missed; it declares itself as the duct " +
+      "closes, with upper-body hypertension, absent femoral pulses and circulatory collapse.",
+  },
+  iaa: {
+    isthmus: null,
+    interrupted: true, // AD.no_flow: no antegrade flow at all
+    vsd: Number(opt("--vsd", 4)), // non-restrictive; present in over 90 % of interrupted arches
+    isthmus_d: null,
+    title: "INTERRUPTED AORTIC ARCH (PGE1)",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with an interrupted aortic arch: the arch is discontinuous, so the " +
+      "descending aorta and the entire lower body are perfused exclusively right-to-left through the " +
+      "ductus arteriosus, held open on prostaglandin E1, with a non-restrictive ventricular septal " +
+      "defect. Because the defect streams left-ventricular blood into the pulmonary artery and thence " +
+      "the duct, the lower body may be BETTER saturated than the upper. A duct-dependent systemic " +
+      "lesion, strongly associated with 22q11 deletion, that collapses into shock as the duct closes.",
+  },
+};
+
+// Pulmonary arteriolar resistance multiplier. NOT cosmetic: it is what makes the lower body
+// duct-DEPENDENT. With the healthy 72 h PVR the pulmonary artery sits below the descending aorta, so a
+// wide duct runs the wrong way (aorta -> PA), stealing from the lower body instead of supplying it, and
+// closing the duct then makes the baby BETTER. A large systemic-to-pulmonary communication holds the
+// pulmonary resistance up ("the presence of a large systemic-to-pulmonary communication impedes the
+// normal decline of pulmonary vascular resistance", Rudolph ch. 12), which lifts PA pressure to systemic
+// and reverses the duct. Same lever and same reason as _make_hlhs.mjs.
+const PVR_VESSELS = ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"];
+
+const CFG = {
+  pvr: Number(opt("--pvr", 2.5)),
+  duct_mm: Number(opt("--duct", 4.0)), // the duct's anatomic maximum at both ends (mm)
+  duct_rel: Number(opt("--duct-rel", 0.5)), // its own closing tendency; PGE1 opens it the rest of the way
+  pge1: Number(opt("--pge1", 0.02)), // mcg/kg/min
+  age_days: 3, // 72 h
+};
+const SECONDS = Number(opt("--seconds", 300));
+const WRITE = flag("--write");
+const OUT = opt("--out", null);
+const DIAGRAM_ONLY = flag("--diagram-only");
+const dir = new URL("../model_definitions/", import.meta.url);
+const say = (...a) => process.stderr.write(a.join(" ") + "\n");
+
+const keys = flag("--all") ? Object.keys(COARC) : argv.filter((a) => !a.startsWith("-") && COARC[a]);
+if (keys.length === 0) {
+  say(`usage: node scripts/_make_coarc.mjs <${Object.keys(COARC).join("|")}|--all> [--write|--out DIR]`);
+  process.exit(1);
+}
+
+// ---- teaching diagram ---------------------------------------------------------------------------------
+// The upper and lower body are lumped into one disc each, because the pre- vs post-ductal split IS the
+// lesson: an upper body fed antegrade by the LV, a lower body fed backwards through the duct.
+function archDiagram(baseDiagram, cfg) {
+  const dd = structuredClone(baseDiagram);
+  const dc = dd.components;
+
+  // the duct joins the DESCENDING aorta, matching the re-pointed resistor
+  if (dc.DA) dc.DA.dbcFrom = "AD";
+
+  if (cfg.interrupted) hideConnectors(dc, "AAR_AD"); // the arch simply stops
+  else narrowConnector(dc, "AAR_AD"); // the coarctation shelf, drawn as a thin line
+  if (cfg.vsd > 0) addVsdConnector(dc);
+  if (dc.TITLE) dc.TITLE.label = cfg.title;
+
+  return simplifyDiagram(dd, {
+    hide: ["IPS", "COR", "RV_AA", ...(cfg.vsd > 0 ? [] : ["VSD"])],
+    lump: [
+      { name: "RUB", label: "UPPER\nBODY", members: ["RUB", "BR", "VUB"], layout: { sprite: { pos: { y: 0.32 } } } },
+      { name: "RLB", label: "LOWER\nBODY", members: ["RLB", "LS", "KID", "INT", "VLB"] },
+    ],
+    layout: {
+      SVC: { sprite: { pos: { x: -0.56, y: 0.2 } } },
+      IVCI: { sprite: { pos: { dgs: 145 } } },
+      ...SHUNT_STYLE.layout,
+    },
+    labels: { ...SHUNT_STYLE.labels, IVCI: "IVC" },
+    settings: { ...SHUNT_STYLE.settings, scaling: 1 },
+  });
+}
+
+for (const key of keys) {
+  const cfg = COARC[key];
+
+  if (DIAGRAM_ONLY) {
+    const base = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8")).diagram_definition;
+    const file = new URL(`${key}.json`, dir);
+    const j = JSON.parse(fs.readFileSync(file, "utf8"));
+    j.diagram_definition = archDiagram(base, cfg);
+    if (j.model_definition?.diagram_definition !== undefined) j.model_definition.diagram_definition = j.diagram_definition;
+    const text = JSON.stringify(j, null, 2);
+    if (WRITE) { fs.writeFileSync(file, text); say(`${key}: diagram rewritten`); } else say(`${key}: diagram rebuilt, dry run (pass --write)`);
+    continue;
+  }
+
+  const eng = await createEngine();
+  const j = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8"));
+  // build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the
+  // septum back afterwards with scripts/_add_septum.mjs
+  j.model_definition = removeSeptum(j.model_definition);
+  const baselineWeight = j.model_definition._baseline_weight;
+
+  // ---- A. re-point the duct to the descending aorta, BEFORE build ------------------------------------
+  // comp_from is resolved into an object reference during init_model, so this cannot be done on the live
+  // model. PA <-> AD: the duct now desaturates only the lower body.
+  j.model_definition.models.Pda.components.AAR_DA.comp_from = "AD";
+  // the Doppler probe's `dao` site insonates AAR_AD - the isthmus itself. Its diameter is the term baby's
+  // 6.18 mm aorta; in a coarctation it has to be the coarcted lumen or the velocity is meaningless.
+  if (cfg.isthmus_d) {
+    const site = j.model_definition.models.Doppler?.sites?.find((s) => s.name === "dao");
+    if (site) site.diameter = cfg.isthmus_d;
+  }
+
+  const model = eng.build(j.model_definition);
+  if (!model?.models) { say(`${key}: build failed for the term_neonate_72h baseline`); process.exit(1); }
+  const M = model.models;
+  const log = [];
+
+  // ---- B. the arch obstruction, on the live model ----------------------------------------------------
+  if (cfg.interrupted) {
+    M.AD.no_flow = true;
+    M.AAR_AD.flow = 0; // a resistor that stops stepping keeps its last flow, which the diagram animates
+    log.push("B isthmus: AD.no_flow = true (arch interrupted, no antegrade flow)");
+  } else {
+    M.AD.r_for = cfg.isthmus;
+    M.AD.r_back = cfg.isthmus;
+    log.push(`B isthmus: AD.r_for = ${cfg.isthmus} (baseline ~28.6), standing for a ${cfg.isthmus_d} mm lumen`);
+  }
+
+  // ---- C. the duct, held open on PGE1 ----------------------------------------------------------------
+  M.Pda.diameter_ao_max = CFG.duct_mm;
+  M.Pda.diameter_pa_max = CFG.duct_mm;
+  M.Pda.diameter_relative = CFG.duct_rel;
+  M.Drugs.set_infusion("pge1", CFG.pge1);
+  log.push(`C duct: ${CFG.duct_mm} mm x${CFG.duct_rel} + PGE1 ${CFG.pge1} mcg/kg/min, re-pointed PA <-> AD`);
+
+  // ---- C2. pulmonary vascular resistance -------------------------------------------------------------
+  for (const n of PVR_VESSELS) { M[n].r_for *= CFG.pvr; M[n].r_back *= CFG.pvr; }
+  log.push(`C2 PVR: x${CFG.pvr} (lifts PA pressure to systemic, so the duct supplies the lower body rather than stealing from it)`);
+
+  // ---- D. the ventricular septum ---------------------------------------------------------------------
+  M.Shunts.diameter_vsd = cfg.vsd;
+  log.push(`D septum: diameter_vsd = ${cfg.vsd}${cfg.vsd ? " (non-restrictive)" : " (intact)"}, FO left at the term baby's ${M.Shunts.diameter_fo} mm`);
+
+  model.age = CFG.age_days / 365;
+  eng.calc(SECONDS);
+
+  // the ventricular source resistance is a fraction of the ventricle's OWN peak outflow, so it is re-fit
+  // once the loading conditions have changed
+  calibrateSourceResistance(eng, model, { log });
+  eng.calc(SECONDS);
+
+  model.name = key;
+  model.description = cfg.desc;
+
+  j.diagram_definition = archDiagram(j.diagram_definition, cfg);
+  j.name = key;
+  j.description = cfg.desc;
+  j.provenance = "script-generated";
+  j.provenance_note = `derived from term_neonate_72h by scripts/_make_coarc.mjs (${key} lever table); reference values in docs/CoarctationReference.md`;
+  j.model_definition = serializeState(model);
+  if (baselineWeight !== undefined) j.model_definition._baseline_weight = baselineWeight;
+  const text = JSON.stringify(j, null, 2);
+  JSON.parse(text);
+
+  const Mon = M.Monitor;
+  say(`\n${key}:\n  ${log.join("\n  ")}`);
+  say(`  after ${2 * SECONDS} s: SpO2 ${Mon.sao2_pre.toFixed(1)} pre / ${Mon.sao2_post.toFixed(1)} post, ` +
+      `HR ${Mon.heart_rate.toFixed(0)}, MAP ${Mon.minmax.abp_pre_pres_mean.toFixed(1)}, ` +
+      `duct ${(M.Pda.flow * 60000 / model.weight).toFixed(0)} mL/kg/min, ` +
+      `isthmus ${(M.AAR_AD.flow * 60000 / model.weight).toFixed(0)} mL/kg/min`);
+
+  if (WRITE) {
+    fs.writeFileSync(new URL(`${key}.json`, dir), text);
+    const idxUrl = new URL("index.json", dir);
+    const idx = JSON.parse(fs.readFileSync(idxUrl, "utf8"));
+    if (!idx.includes(key)) { idx.push(key); fs.writeFileSync(idxUrl, JSON.stringify(idx, null, 2) + "\n"); }
+    say(`  wrote model_definitions/${key}.json`);
+  } else if (OUT) {
+    fs.writeFileSync(`${OUT}/${key}.json`, text);
+    say(`  wrote ${OUT}/${key}.json`);
+  } else say("  dry run (pass --write or --out DIR)");
+}
