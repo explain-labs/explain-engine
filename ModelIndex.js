@@ -34,6 +34,7 @@ export { Breathing } from "./component_models/Breathing";
 export { Apnea } from "./component_models/Apnea";
 export { Respiration } from "./component_models/Respiration";
 export { Surfactant } from "./component_models/Surfactant";
+export { PulmonaryEdema } from "./component_models/PulmonaryEdema";
 
 export { Ans } from "./component_models/Ans";
 export { AnsAfferent } from "./component_models/AnsAfferent";

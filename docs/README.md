@@ -131,6 +131,7 @@ The reusable physical primitives every component model is built from.
 | [Apnea](./Apnea.md) | Apnea of prematurity: episodic ventilation suppression (central/obstructive/mixed) → emergent desaturation + hypoxic bradycardia. |
 | [Respiration](./Respiration.md) | Respiratory coordinator: lung, chest-wall, airway and exchange levers, series dead space, atelectasis (recruitment, resorption). |
 | [Surfactant](./Surfactant.md) | Dynamic RDS alveolar recruitment/derecruitment with hysteresis + surfactant therapy. |
+| [PulmonaryEdema](./PulmonaryEdema.md) | Alveolar flooding from pulmonary capillary pressure: a Starling threshold on the blood's own albumin, flooding a fraction of each lung that it hands to Respiration's atelectasis machinery. |
 
 ## Devices (`device_models/`)
 
