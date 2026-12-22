@@ -1,0 +1,385 @@
+// Build the total anomalous pulmonary venous connection neonates from the calibrated term_neonate_72h
+// baseline:
+//
+//   tapvc             supracardiac TAPVC via the innominate vein, UNOBSTRUCTED. A wide vertical vein, a
+//                     non-restrictive atrial communication, the duct closed. The comfortable blue baby
+//                     with pulmonary overcirculation.
+//   tapvc_obstructed  the same anatomy with the vertical vein pinched where it crosses the left
+//                     bronchus and the left pulmonary artery. Pulmonary venous hypertension, oedema,
+//                     suprasystemic pulmonary artery pressure, severe cyanosis - the surgical emergency.
+//
+// ANATOMY (Basel chd-diagrams.com id 56, stem 030_2, "Total anomalous pulmonary venous connection
+// (TAPVC); supracardiac type via inomminate veins")
+// -------------------------------------------------------------------------------------------------
+// The four pulmonary veins meet in a confluence behind the heart, with NO connection to the left
+// atrium. From the left end of the confluence an ascending (vertical) vein runs up to the left
+// innominate vein, which crosses to the right superior vena cava and so to the right atrium. All of the
+// pulmonary venous return therefore arrives on the systemic venous side, mixes completely in the right
+// atrium, and the left heart is filled ONLY by an obligatory right-to-left atrial shunt.
+//
+// THE POINT OF THESE PATIENTS (see docs/TapvcReference.md)
+// --------------------------------------------------------
+// Because mixing is complete in the right atrium, pulmonary and systemic arterial saturations are
+// equal, so arterial saturation is a pure read-out of Qp:Qs. Everything then follows from ONE number -
+// how narrow the channel is - which is why the vertical vein's lumen is this family's single lever:
+//
+//   Tapvc.diameter_stenosis    state                    saturation        pulmonary venous pressure
+//   8.0 mm (= the channel)     unobstructed             85-88 %           normal
+//   ~3 mm                      moderately obstructed    ~65-70 %          Rudolph Fig 13.4, wedge 20
+//   ~2.2 mm                    severely obstructed      ~50-70 %          Rudolph Fig 13.5, wedge m28
+//
+// Two findings worth preserving, both counter-intuitive:
+//
+//  1. PROSTAGLANDIN IS THE WRONG DRUG, and a patent duct cuts both ways. While the duct is wide it caps
+//     pulmonary artery pressure at systemic and shunts right-to-left, which LOWERS pulmonary flow and
+//     venous pressure - less oedema, but worse hypoxaemia. Closing it raises Qp and improves saturation
+//     while aggravating the oedema (Rudolph ch 13, "Role of the ductus arteriosus"). TAPVC is
+//     foramen-ovale-dependent, not duct-dependent. The shipped obstructed patient has a CLOSED duct, so
+//     pulmonary artery pressure can exceed aortic, which is the classic picture; opening it is the
+//     teaching manoeuvre and must move saturation DOWN.
+//  2. OBSTRUCTED HEARTS MEASURE "BETTER" on several echo indices (Xiang 2022, n=70): stroke volume
+//     2.97 vs 5.67 mL and LVEF 76 vs 69 % when obstructed, because the left ventricle is small and
+//     underfilled rather than strong. A high ejection fraction here is a finding, not a calibration
+//     error.
+//
+// ENGINE WIRING (JSON-only for the reroute; the obstruction needs the model)
+// --------------------------------------------------------------------------
+//  1. The reroute is PV_LA.comp_to. PV_LA is a free-standing Resistor: the LA HeartChamber does not
+//     adopt it, and neither does the destination vessel, which adopts only resistors named
+//     "<input>_<its own name>" from its `inputs` list. So leave the destination's `inputs` ALONE - add
+//     PV to it and the vessel would overwrite r_for every step and wipe the obstruction.
+//     It must be set in the DEFINITION, before build(), because comp_to is resolved into a reference
+//     during init_model.
+//  2. The obstruction is the PulmonaryVenousConnection model, which owns PV_LA's resistance and
+//     publishes the vertical vein's Doppler jet. A raw r_for would work hydraulically but gives no
+//     lumen and no velocity, and the bedside rule for pulmonary venous obstruction IS a velocity.
+//  3. Pulmonary oedema is the PulmonaryEdema model, which needs Respiration.atelectasis_recruitable
+//     false - flooded alveoli are not recruitable at an opening pressure.
+//
+//   node scripts/_make_tapvc.mjs <tapvc|tapvc_obstructed|--all> [--stenosis MM] [--channel MM]
+//                                [--fo MM] [--duct-rel F] [--dest VUB|SVC] [--small-left-heart]
+//                                [--seconds S] [--write | --out DIR] [--diagram-only]
+//
+// --write writes model_definitions/<key>.json and adds it to index.json; --out writes DIR/<key>.json
+// (a prototype); neither = dry run. Afterwards add the interventricular septum back:
+//   node scripts/_add_septum.mjs <key>
+
+import fs from "node:fs";
+import { removeSeptum } from "./_septum.mjs";
+import { createEngine } from "./_harness.mjs";
+import { serializeState } from "./_serialize_state.mjs";
+import { calibrateSourceResistance } from "./_source_resistance.mjs";
+import { SHUNT_STYLE, hideConnectors, simplifyDiagram } from "./_diagram.mjs";
+
+const argv = process.argv.slice(2);
+const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
+const flag = (n) => argv.includes(n);
+const say = (s) => process.stderr.write(s + "\n");
+
+const WRITE = flag("--write");
+const OUT = opt("--out", null);
+const DIAGRAM_ONLY = flag("--diagram-only");
+const SECONDS = Number(opt("--seconds", 120));
+// where the vertical vein lands. VUB (the upper-body venous pool, wired VUB -> SVC) is the faithful
+// target for a connection via the INNOMINATE vein, which collects the head and arm return before
+// emptying into the cava; SVC is the alternative, and what an earlier build on the old engine used.
+const DEST = opt("--dest", "VUB");
+const SMALL_LEFT_HEART = flag("--small-left-heart");
+
+// The pulmonary arterioles. Rudolph names THREE mechanisms of pulmonary arterial hypertension in
+// obstructed anomalous drainage: "the high pulmonary venous pressure results in passive pulmonary
+// arterial hypertension, pulmonary vasoconstriction results from alveolar hypoxia, and pulmonary venous
+// hypertension induces pulmonary arteriolar constriction". The engine has the first (the dam) and the
+// second (PulmonaryEdema -> atelectasis -> hypoxic vasoconstriction). It has NO mechanism for the third,
+// so the obstructed patient needs that reactive arteriolar constriction applied as a resistance
+// multiplier, exactly as hlhs and coarctation apply theirs.
+const PVR_VESSELS = ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"];
+
+// ---- shared settings -------------------------------------------------------------------------------
+const CFG = {
+  age_days: 3,          // 72 h, as the baseline
+  channel_mm: Number(opt("--channel", 8.0)),  // the unpinched vertical/innominate vein
+  length_mm: 40.0,      // confluence -> cava
+  stenosis_length: 8.0, // the pinch where the vein crosses the left PA and bronchus
+  discharge_coeff: 0.8,
+};
+
+// ---- per-variant lever table -------------------------------------------------------------------------
+const TAPVC = {
+  tapvc: {
+    // no stenosis: the narrowed segment is as wide as the channel, so the two behave as one tube
+    stenosis: Number(opt("--stenosis", CFG.channel_mm)),
+    // Xiang 2022: unobstructed ASD 9.98 +/- 4.37 mm, "rarely restrictive"
+    fo: Number(opt("--fo", 8.0)),
+    duct_rel: Number(opt("--duct-rel", 0.0)), // closed; Xiang found a duct in only 25 % of unobstructed
+    pvr: Number(opt("--pvr", 1.0)), // no reactive constriction: the channel is wide, the veins are not hypertensive
+    title: "TAPVC, SUPRACARDIAC, UNOBSTRUCTED",
+    label: "TAPVC, supracardiac, unobstructed",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with total anomalous pulmonary venous connection, supracardiac type: " +
+      "the pulmonary veins meet in a confluence behind the heart and drain through a wide vertical vein " +
+      "into the left innominate vein and the superior vena cava. No connection reaches the left atrium, " +
+      "so all pulmonary and systemic venous blood mixes completely in the right atrium and the left " +
+      "heart is filled only by an obligatory right-to-left shunt across a non-restrictive atrial " +
+      "communication. The channel is UNOBSTRUCTED: pulmonary venous pressure is normal, pulmonary " +
+      "vascular resistance has fallen, and the large pulmonary-to-systemic flow ratio keeps arterial " +
+      "saturation in the mid-80s. A comfortable blue baby with pulmonary overcirculation - the form " +
+      "that is often not diagnosed for weeks. Narrow Tapvc.diameter_stenosis to walk this patient into " +
+      "the obstructed state.",
+  },
+  tapvc_obstructed: {
+    // the pinch. Tighter than the open-loop table suggests, because the oedema it causes diverts
+    // pulmonary flow (hypoxic vasoconstriction), and the falling flow relieves the gradient - the
+    // self-limiting balance Rudolph describes. Calibrated against docs/TapvcReference.md.
+    stenosis: Number(opt("--stenosis", 2.2)),
+    // Xiang 2022: obstructed ASD 7.21 +/- 1.91 mm, significantly smaller than unobstructed (P = .002)
+    fo: Number(opt("--fo", 7.0)),
+    // closed, so pulmonary artery pressure can exceed aortic (Rudolph: "if there is no communication
+    // between the ventricles or between the aorta and pulmonary artery, pressure in the pulmonary
+    // artery often exceeds that in the aorta"). Opening it is the teaching manoeuvre.
+    duct_rel: Number(opt("--duct-rel", 0.0)),
+    pvr: Number(opt("--pvr", 1.0)), // reactive arteriolar constriction; see PVR_VESSELS above
+    title: "TAPVC, SUPRACARDIAC, OBSTRUCTED",
+    label: "TAPVC, supracardiac, obstructed",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with total anomalous pulmonary venous connection, supracardiac type, " +
+      "with an OBSTRUCTED vertical vein - pinched where it crosses between the left bronchus and the " +
+      "left pulmonary artery, the commonest site. The dammed lungs develop pulmonary venous " +
+      "hypertension and alveolar oedema, which adds intrapulmonary shunt and hypoxic vasoconstriction " +
+      "to the passive and reactive pulmonary arterial hypertension, so pulmonary flow FALLS and " +
+      "arterial saturation falls with it. Pulmonary artery pressure exceeds aortic. This is a true " +
+      "neonatal surgical emergency and it does not respond to prostaglandin: the lesion is " +
+      "foramen-ovale-dependent, not duct-dependent. Opening the duct lowers pulmonary venous pressure " +
+      "and the oedema but makes the hypoxaemia WORSE, which is the teaching point.",
+  },
+};
+
+const keys = flag("--all") ? Object.keys(TAPVC) : argv.filter((a) => !a.startsWith("-") && TAPVC[a]);
+if (!keys.length) { say("usage: node scripts/_make_tapvc.mjs <tapvc|tapvc_obstructed|--all> [--write]"); process.exit(1); }
+
+const dir = new URL("../model_definitions/", import.meta.url);
+
+// ---- teaching diagram ---------------------------------------------------------------------------------
+// The PV_LA connector is re-pointed so the animation shows the anomalous drainage and a left atrium fed
+// only across the foramen ovale. PV keeps its ring position; since the destination is off the ring the
+// path renders as a curved chord across the diagram interior, drawn arc_flip so it bends over the
+// pulmonary side rather than down over the upper-body nodes (a straight one would lie on the FO chord).
+function tapvcDiagram(baseDiagram, cfg) {
+  return simplifyDiagram(baseDiagram, {
+    connectors: (dc) => {
+      hideConnectors(dc, "AAR_DA", "PDA");
+      const pv = dc.PV_LA;
+      if (pv) {
+        pv.dbcTo = DEST;
+        pv.to = DEST;
+        pv.label = "vertical vein";
+        pv.arc_flip = true;
+        pv.no_flow = false;
+      }
+    },
+    layout: { ...SHUNT_STYLE.layout },
+    labels: { ...SHUNT_STYLE.labels, PV_LA: "vertical vein", IVCI: "IVC" },
+    settings: { ...SHUNT_STYLE.settings, scaling: 1 },
+  });
+}
+
+for (const key of keys) {
+  const cfg = TAPVC[key];
+
+  if (DIAGRAM_ONLY) {
+    const base = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8")).diagram_definition;
+    const file = new URL(`${key}.json`, dir);
+    const j = JSON.parse(fs.readFileSync(file, "utf8"));
+    j.diagram_definition = tapvcDiagram(base, cfg);
+    if (j.model_definition?.diagram_definition !== undefined) j.model_definition.diagram_definition = j.diagram_definition;
+    const text = JSON.stringify(j, null, 2);
+    if (WRITE) { fs.writeFileSync(file, text); say(`${key}: diagram rewritten`); } else say(`${key}: diagram rebuilt, dry run (pass --write)`);
+    continue;
+  }
+
+  const eng = await createEngine();
+  const j = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8"));
+  // build from the source WITHOUT its interventricular septum (undo its baked free-wall split); add the
+  // septum back afterwards with scripts/_add_septum.mjs
+  j.model_definition = removeSeptum(j.model_definition);
+  const baselineWeight = j.model_definition._baseline_weight;
+  const D = j.model_definition.models;
+
+  // ---- A. the reroute, BEFORE build ------------------------------------------------------------------
+  // comp_to is resolved into an object reference during init_model, so this cannot be done on the live
+  // model. The destination's `inputs` list is deliberately NOT touched: a BloodVessel adopts only
+  // resistors named "<input>_<itself>", so PV_LA stays free-standing and the model below keeps control
+  // of its resistance.
+  D.Circulation.components.PV_LA.comp_to = DEST;
+
+  // ---- A2. the anomalous channel ---------------------------------------------------------------------
+  D.Tapvc = {
+    name: "Tapvc",
+    description: "anomalous pulmonary venous channel (confluence -> vertical vein -> innominate vein -> SVC)",
+    model_type: "PulmonaryVenousConnection",
+    is_enabled: true,
+    components: {},
+    resistor: "PV_LA",
+    inlet: "PV",
+    diameter: CFG.channel_mm,
+    diameter_stenosis: cfg.stenosis,
+    length: CFG.length_mm,
+    stenosis_length: CFG.stenosis_length,
+    discharge_coeff: CFG.discharge_coeff,
+  };
+
+  // ---- A3. pulmonary oedema ---------------------------------------------------------------------------
+  // Carried by BOTH patients, so the unobstructed one can be walked into obstruction on the live model.
+  // It is quiescent while the channel is wide: capillary pressure stays well under the flooding
+  // threshold and the model is a clean no-op.
+  D.PulmonaryEdema = {
+    name: "PulmonaryEdema",
+    description: "alveolar flooding driven by pulmonary capillary pressure",
+    model_type: "PulmonaryEdema",
+    is_enabled: true,
+    components: {},
+    bed_left: "LL_CAP",
+    bed_right: "RL_CAP",
+  };
+  // flooded alveoli are not recruitable at an opening pressure; see docs/PulmonaryEdema.md
+  D.Respiration.atelectasis_recruitable = false;
+
+  // ---- A4. the vertical vein's Doppler site ------------------------------------------------------------
+  // The bedside rule for pulmonary venous obstruction is a velocity (> ~0.5 m/s in the vertical vein, or
+  // loss of the normal pulsatile pulmonary venous pattern), so the channel's own jet gets a site.
+  const sites = D.Doppler?.sites;
+  if (sites && !sites.find((s) => s.name === "pvc")) {
+    sites.push({
+      name: "pvc",
+      kind: "jet",
+      sources: ["Tapvc.velocity_doppler"],
+      open_if: "Tapvc.diameter_stenosis",
+      profile: 0, // a jet velocity is already the peak; no profile correction
+    });
+  }
+
+  const model = eng.build(j.model_definition);
+  if (!model?.models) { say(`${key}: build failed for the term_neonate_72h baseline`); process.exit(1); }
+  const M = model.models;
+  const log = [];
+  log.push(`A reroute: PV_LA.comp_to = "${DEST}" (confluence -> vertical vein -> innominate -> cava)`);
+  log.push(`A2 channel: ${CFG.channel_mm} mm over ${CFG.length_mm} mm, narrowed to ${cfg.stenosis} mm over ${CFG.stenosis_length} mm`);
+
+  // ---- B. the obligatory atrial shunt ------------------------------------------------------------------
+  // This carries the ENTIRE filling of the left heart, right-to-left. fo_lr_factor is left at the term
+  // baby's value, which on the CURRENT engine is 1 (symmetric) - docs/chd_duct_fo_dependent.md still
+  // says 25, which described the old engine and is stale. A symmetric foramen is fine here: unlike
+  // HLHS the shunt direction is set by the pressure difference, and with no pulmonary venous return
+  // reaching the left atrium that difference is firmly right-to-left.
+  M.Shunts.diameter_fo = cfg.fo;
+  M.Shunts.diameter_vsd = 0; // intact ventricular septum
+  log.push(`B atrial septum: diameter_fo = ${cfg.fo} mm (obligate R->L, the whole left-heart filling), ` +
+           `fo_lr_factor left at ${M.Shunts.fo_lr_factor}; ventricular septum intact`);
+
+  // ---- C. the duct ------------------------------------------------------------------------------------
+  M.Pda.diameter_relative = cfg.duct_rel;
+  log.push(`C duct: diameter_relative = ${cfg.duct_rel}` +
+           (cfg.duct_rel === 0 ? " (closed - TAPVC is FO-dependent, not duct-dependent; PGE1 does not help)" : ""));
+
+  // ---- C2. reactive pulmonary arteriolar constriction ----------------------------------------------
+  // The one of Rudolph's three mechanisms the engine cannot produce by itself (see PVR_VESSELS).
+  if (cfg.pvr && cfg.pvr !== 1) {
+    for (const n of PVR_VESSELS) { M[n].r_for *= cfg.pvr; M[n].r_back *= cfg.pvr; }
+    log.push(`C2 PVR: x${cfg.pvr} (reactive arteriolar constriction induced by pulmonary venous hypertension)`);
+  }
+
+  // ---- D. the small left heart (optional) ---------------------------------------------------------------
+  // Rudolph: the left atrium and ventricle are frequently small, because the veins never contributed to
+  // the atrial wall and foraminal flow does not compensate in utero. Off by default: whether the engine
+  // needs it to reach Xiang's RV/LV ratio (~1.6) and stroke volumes is a question for the probe, not an
+  // assumption. Note the Basel drawing does NOT emphasise a small left heart.
+  if (SMALL_LEFT_HEART) {
+    M.LA.u_vol_factor_ps = 0.7;
+    M.LV.u_vol_factor_ps = 0.7;
+    log.push("D left heart: LA/LV u_vol x0.7 (Rudolph: frequently small)");
+  }
+
+  model.age = CFG.age_days / 365;
+  eng.calc(SECONDS);
+
+  // the ventricular source resistance is a fraction of the ventricle's OWN peak outflow, so it is re-fit
+  // once the loading conditions have changed
+  calibrateSourceResistance(eng, model, { log });
+  eng.calc(SECONDS);
+
+  model.name = key;
+  model.description = cfg.desc;
+
+  // Snapshot the read-outs BEFORE serializing: serializeState collapses each model's components back
+  // into their parent, so model.models loses the chamber and valve entries (LA, LV, ...) and keeps only
+  // the ~70 top-level ones. Anything read after it must be a top-level model or a copied value.
+  //
+  // Every flow here is AVERAGED over a window. The raw props are instantaneous - LV_AA.flow is zero
+  // through diastole and Shunts.flow_fo swings with the atrial pressure difference - so reading them at
+  // one instant produces numbers that look like physiology and are not. (A negative instantaneous LV
+  // output in a build log is how this was noticed.)
+  const Mon = M.Monitor, T = M.Tapvc, E = M.PulmonaryEdema;
+  const SLICE = 0.02, WINDOW = 20, N = Math.round(WINDOW / SLICE);
+  const acc = {};
+  const add = (k, v) => { acc[k] = (acc[k] || 0) + (v ?? 0); };
+  for (let i = 0; i < N; i++) {
+    eng.calc(SLICE);
+    add("q_channel", T.flow);
+    add("q_fo", M.Shunts.flow_fo);
+    add("lvo", M.LV_AA.flow);
+    add("rvo", M.RV_PA.flow);
+    add("pv", T.pres_in);
+    add("gradient", T.pres_gradient);
+    add("la", M.LA.pres);
+    add("ra", M.RAIVCI.pres);
+    add("pc", E.pres_cap_left);
+  }
+  const mean = (k) => acc[k] / N;
+  const perKg = (k) => (mean(k) * 60000) / model.weight; // L/s -> mL/kg/min
+  const report = {
+    sat_pre: Mon.sao2_pre, sat_post: Mon.sao2_post, hr: Mon.heart_rate,
+    map: Mon.minmax.abp_pre_pres_mean, pap: Mon.minmax.pap_pres_mean,
+    pv: mean("pv"), gradient: mean("gradient"), jet: T.velocity_doppler_max,
+    q_channel: perKg("q_channel"),
+    threshold: E.pres_threshold, pc: mean("pc"),
+    flooded: E.fraction_left, flooded_target: E.target_left,
+    q_fo: perKg("q_fo"),
+    la: mean("la"), ra: mean("ra"),
+    lvo: perKg("lvo"), rvo: perKg("rvo"),
+    qpqs: mean("lvo") !== 0 ? mean("rvo") / mean("lvo") : 0,
+  };
+
+  j.diagram_definition = tapvcDiagram(j.diagram_definition, cfg);
+  j.name = key;
+  j.description = cfg.desc;
+  j.provenance = "script-generated";
+  j.provenance_note = `derived from term_neonate_72h by scripts/_make_tapvc.mjs (${key} lever table); reference values in docs/TapvcReference.md`;
+  j.model_definition = serializeState(model);
+  if (baselineWeight !== undefined) j.model_definition._baseline_weight = baselineWeight;
+  const text = JSON.stringify(j, null, 2);
+  JSON.parse(text);
+
+  const R = report;
+  say(`\n${key}:\n  ${log.join("\n  ")}`);
+  say(`  after ${2 * SECONDS} s: SpO2 ${R.sat_pre.toFixed(1)} pre / ${R.sat_post.toFixed(1)} post, ` +
+      `HR ${R.hr.toFixed(0)}, MAP ${R.map.toFixed(1)}, PAP ${R.pap.toFixed(1)}` +
+      `${R.pap >= R.map ? "  <- PAP >= MAP" : ""}`);
+  say(`  output:  LV ${R.lvo.toFixed(0)} / RV ${R.rvo.toFixed(0)} mL/kg/min, Qp:Qs ${R.qpqs.toFixed(2)}`);
+  say(`  channel: PV ${R.pv.toFixed(1)} mmHg, gradient ${R.gradient.toFixed(1)}, ` +
+      `jet ${R.jet.toFixed(2)} m/s, flow ${R.q_channel.toFixed(0)} mL/kg/min`);
+  say(`  oedema:  threshold ${R.threshold.toFixed(1)} mmHg, Pc ${R.pc.toFixed(1)}, ` +
+      `flooded ${(100 * R.flooded).toFixed(1)} % (target ${(100 * R.flooded_target).toFixed(1)} %)`);
+  say(`  atrial:  FO flow ${Math.abs(R.q_fo).toFixed(0)} mL/kg/min ` +
+      `(${R.q_fo < 0 ? "R->L" : "L->R"}), LA ${R.la.toFixed(1)} / RA ${R.ra.toFixed(1)} mmHg`);
+
+  if (WRITE) {
+    fs.writeFileSync(new URL(`${key}.json`, dir), text);
+    const idxUrl = new URL("index.json", dir);
+    const idx = JSON.parse(fs.readFileSync(idxUrl, "utf8"));
+    if (!idx.includes(key)) { idx.push(key); fs.writeFileSync(idxUrl, JSON.stringify(idx, null, 2) + "\n"); }
+    say(`  wrote model_definitions/${key}.json`);
+  } else if (OUT) {
+    fs.writeFileSync(`${OUT}/${key}.json`, text);
+    say(`  wrote ${OUT}/${key}.json`);
+  } else say("  dry run (pass --write or --out DIR)");
+}
