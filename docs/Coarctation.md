@@ -116,8 +116,14 @@ Dependent, recomputed each step: `patency`, `diameter`, `r_factor`.
   mean pressure by only about 36 %, so `el_max_load_factor_lv` stays at 1.000 and the ventricle keeps
   ejecting. Clinically the gradient *peaks and then narrows* as the ventricle fails (Hysko found the
   same 27 mmHg gradient in stable and shocked babies, correlating with LV performance and **not** with
-  isthmus or duct diameter), so the model's closed-duct gradient overshoots. End-organ hypoperfusion
-  *is* reproduced: renal flow roughly halves and urine output stops within seconds of closure.
+  isthmus or duct diameter), so the model's closed-duct gradient overshoots: 78.6 mmHg against a
+  reference of 27.3, with EF holding at 56 % against 41.7. Simulating longer does not help - after 8
+  simulated hours of closure the load factor has reached only 0.93 and `remodel_e` 0.95 (`remodel_tc`
+  is 86400 s). The two failing reference rows are therefore **one** shortfall, flagged `lim` by the
+  probe rather than `HIGH`; see "The ventricle that does not fail" in `CoarctationReference.md` for
+  why it is documented instead of chased. End-organ hypoperfusion *is* reproduced: lower-body flow
+  falls from 90 to 39 mL/kg/min within a beat, renal flow roughly halves, and urine output stops
+  within seconds of closure.
 - **Collateral circulation**, correctly: because there is no functional obstruction before birth, no
   collaterals develop. That is precisely why the newborn decompensates so much faster than an older
   child with the same anatomy.

@@ -88,7 +88,8 @@
    ],
    "grade": "C (borrowed: A)",
    "model_readout": "Monitor.heart_rate",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No cohort heart rate exists for either lesion; one shocked IAA case ran at 160."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No cohort heart rate exists for either lesion; one shocked IAA case ran at 160.",
+   "limitation": null
   },
   {
    "key": "sbp",
@@ -108,7 +109,8 @@
    ],
    "grade": "C (borrowed: A)",
    "model_readout": "Monitor.minmax.abp_pre_pres_max",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "dbp",
@@ -128,7 +130,8 @@
    ],
    "grade": "C (borrowed: A)",
    "model_readout": "Monitor.minmax.abp_pre_pres_min",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "map",
@@ -148,7 +151,8 @@
    ],
    "grade": "C (borrowed: A)",
    "model_readout": "Monitor.minmax.abp_pre_pres_mean",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "cvp",
@@ -168,7 +172,8 @@
    ],
    "grade": "C (borrowed: C)",
    "model_readout": "Monitor.minmax.cvp_pres_mean",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Rudolph Fig. 12.4 gives RA a5 v3 m3 with the duct open, rising to a6 v4 m4 (CoA) / a8 v10 m9 (IAA) as the heart fails."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Rudolph Fig. 12.4 gives RA a5 v3 m3 with the duct open, rising to a6 v4 m4 (CoA) / a8 v10 m9 (IAA) as the heart fails.",
+   "limitation": null
   },
   {
    "key": "temp",
@@ -188,7 +193,8 @@
    ],
    "grade": "C (borrowed: C)",
    "model_readout": "Monitor.temp",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "glucose",
@@ -208,7 +214,8 @@
    ],
    "grade": "C (borrowed: A)",
    "model_readout": "AA.solutes.glucose",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "hb",
@@ -228,7 +235,8 @@
    ],
    "grade": "C (borrowed: B)",
    "model_readout": "AA.solutes.hemoglobin (mmol/L x 1.611)",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No lesion-specific haemoglobin was found in any CoA or IAA series."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No lesion-specific haemoglobin was found in any CoA or IAA series.",
+   "limitation": null
   },
   {
    "key": "hct",
@@ -248,7 +256,8 @@
    ],
    "grade": "C (borrowed: B)",
    "model_readout": "Hb / MCHC",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "pco2",
@@ -268,7 +277,8 @@
    ],
    "grade": "C (borrowed: A)",
    "model_readout": "AA.pco2",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No paired pre/post-ductal blood gases exist in either lesion."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No paired pre/post-ductal blood gases exist in either lesion.",
+   "limitation": null
   },
   {
    "key": "po2",
@@ -288,7 +298,8 @@
    ],
    "grade": "C (borrowed: C)",
    "model_readout": "AA.po2",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "be",
@@ -308,7 +319,8 @@
    ],
    "grade": "C (borrowed: C)",
    "model_readout": "AA.be",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. DERIVE BE from the modelled lactate and pH rather than targeting it: the only cohort figure (Hysko -1.8 +/- 1.8 alongside lactate 5.78 and pH 7.24) is internally inconsistent and must not be used."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. DERIVE BE from the modelled lactate and pH rather than targeting it: the only cohort figure (Hysko -1.8 +/- 1.8 alongside lactate 5.78 and pH 7.24) is internally inconsistent and must not be used.",
+   "limitation": null
   },
   {
    "key": "rr",
@@ -328,7 +340,8 @@
    ],
    "grade": "C (borrowed: C)",
    "model_readout": "Monitor.resp_rate",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "gfr",
@@ -348,7 +361,8 @@
    ],
    "grade": "C (borrowed: A/B)",
    "model_readout": "Kidneys.gfr x 1.73 / BSA",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "spo2",
@@ -369,7 +383,8 @@
    ],
    "grade": "C (borrowed from coarctation)",
    "model_readout": "Monitor.sao2_pre",
-   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Zou's 133 echo-confirmed coarctations, 72 % with a patent duct."
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Zou's 133 echo-confirmed coarctations, 72 % with a patent duct.",
+   "limitation": null
   },
   {
    "key": "spo2_post",
@@ -390,7 +405,8 @@
    ],
    "grade": "C (borrowed from coarctation)",
    "model_readout": "Monitor.sao2_post",
-   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. The one verified paired measurement ON PGE1 in a duct-dependent systemic lesion is a single preterm case: 94 pre / 90 post at FiO2 0.30, duct 1.5 mm (Yergatti)."
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. The one verified paired measurement ON PGE1 in a duct-dependent systemic lesion is a single preterm case: 94 pre / 90 post at FiO2 0.30, duct 1.5 mm (Yergatti).",
+   "limitation": null
   },
   {
    "key": "lv_ef",
@@ -410,7 +426,8 @@
    ],
    "grade": "C (borrowed from coarctation)",
    "model_readout": "Heart.lv_ef * 100",
-   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Gray's largely non-shocked cohort sat at EF 67 (IQR 62-73)."
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Gray's largely non-shocked cohort sat at EF 67 (IQR 62-73).",
+   "limitation": null
   },
   {
    "key": "ph",
@@ -430,7 +447,8 @@
    ],
    "grade": "C (borrowed from coarctation)",
    "model_readout": "AA.ph",
-   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "lactate",
@@ -450,7 +468,8 @@
    ],
    "grade": "C (borrowed from coarctation)",
    "model_readout": "Lactate.arterial_lactate",
-   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target."
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
   },
   {
    "key": "urine",
@@ -470,7 +489,8 @@
    ],
    "grade": "C (borrowed: C)",
    "model_readout": "Kidneys.urine_flow x 60 / weight",
-   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Urine output is the usable renal read-out here: creatinine is a lagging, insensitive marker in a 3.5 kg neonate (only 6.6 % 'renal dysfunction' against a 23 % shock rate), and the engine has no creatinine. A shocked IAA case was anuric for its first 2 h."
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Urine output is the usable renal read-out here: creatinine is a lagging, insensitive marker in a 3.5 kg neonate (only 6.6 % 'renal dysfunction' against a 23 % shock rate), and the engine has no creatinine. A shocked IAA case was anuric for its first 2 h.",
+   "limitation": null
   },
   {
    "key": "creatinine",
@@ -491,7 +511,8 @@
    ],
    "grade": "C (borrowed from coarctation)",
    "model_readout": null,
-   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. No creatinine in the engine - reference only. 48 +/- 14 before repair, 58 +/- 13 at diagnosis, 110 in one frank-shock IAA case."
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. No creatinine in the engine - reference only. 48 +/- 14 before repair, 58 +/- 13 at diagnosis, 110 in one frank-shock IAA case.",
+   "limitation": null
   },
   {
    "key": "qs",
@@ -511,7 +532,8 @@
    ],
    "grade": "-",
    "model_readout": "(LV_AA flow) - ductal Ao->PA flow, per kg",
-   "notes": "REFERENCE ONLY - no cardiac output, LV output or RV output has ever been published for either lesion at any age. Healthy term LVO is 196 (108-284) for orientation only."
+   "notes": "REFERENCE ONLY - no cardiac output, LV output or RV output has ever been published for either lesion at any age. Healthy term LVO is 196 (108-284) for orientation only.",
+   "limitation": null
   },
   {
    "key": "rvo",
@@ -531,7 +553,8 @@
    ],
    "grade": "-",
    "model_readout": "Monitor.flows.rvo / weight",
-   "notes": "REFERENCE ONLY, but DIRECTIONAL: the RV supplies the lower body through the duct as well as the lungs, so RVO must exceed the healthy 199 mL/kg/min and exceed LVO. No published value."
+   "notes": "REFERENCE ONLY, but DIRECTIONAL: the RV supplies the lower body through the duct as well as the lungs, so RVO must exceed the healthy 199 mL/kg/min and exceed LVO. No published value.",
+   "limitation": null
   },
   {
    "key": "duct",
@@ -551,7 +574,8 @@
    ],
    "grade": "-",
    "model_readout": "Pda.flow / weight",
-   "notes": "REFERENCE ONLY - no duct flow or flow fraction is published for either lesion. DIRECTION is known: predominantly right-to-left (PA -> descending aorta) and BIDIRECTIONAL in most pre/juxtaductal coarctations (Sreeram, n=31)."
+   "notes": "REFERENCE ONLY - no duct flow or flow fraction is published for either lesion. DIRECTION is known: predominantly right-to-left (PA -> descending aorta) and BIDIRECTIONAL in most pre/juxtaductal coarctations (Sreeram, n=31).",
+   "limitation": null
   },
   {
    "key": "duct_d",
@@ -571,7 +595,8 @@
    ],
    "grade": "-",
    "model_readout": "Pda.diameter_pa",
-   "notes": "REFERENCE ONLY - no measurement exists for a term neonate on PGE1 in either lesion. Hysko plotted duct diameter against PGE1 dose but published no numbers. This is the LEVER that moves the patient between the three states."
+   "notes": "REFERENCE ONLY - no measurement exists for a term neonate on PGE1 in either lesion. Hysko plotted duct diameter against PGE1 dose but published no numbers. This is the LEVER that moves the patient between the three states.",
+   "limitation": null
   },
   {
    "key": "pap_s",
@@ -591,7 +616,8 @@
    ],
    "grade": "C (derived)",
    "model_readout": "Monitor.minmax.pap_pres_max",
-   "notes": "REFERENCE ONLY, but constrained: a wide duct transmits systemic pressure to the pulmonary artery, so PA systolic should approach aortic systolic (Rudolph Fig. 12.7 for IAA: PA 80/8 against an ascending aorta of 80/45). No neonatal pre-operative PA pressure is published for either lesion. The 62 +/- 8 mmHg figure from late-presenting IAA is 1-15-year-olds with established pulmonary vascular disease and MUST NOT be used."
+   "notes": "REFERENCE ONLY, but constrained: a wide duct transmits systemic pressure to the pulmonary artery, so PA systolic should approach aortic systolic (Rudolph Fig. 12.7 for IAA: PA 80/8 against an ascending aorta of 80/45). No neonatal pre-operative PA pressure is published for either lesion. The 62 +/- 8 mmHg figure from late-presenting IAA is 1-15-year-olds with established pulmonary vascular disease and MUST NOT be used.",
+   "limitation": null
   },
   {
    "key": "q_isth",
@@ -611,7 +637,8 @@
    ],
    "grade": "A",
    "model_readout": "AAR_AD.flow / weight",
-   "notes": "ZERO by definition - the arch is discontinuous. The entire lower body is perfused right-to-left through the duct. This is the one IAA row that is not a borrowing."
+   "notes": "ZERO by definition - the arch is discontinuous. The entire lower body is perfused right-to-left through the duct. This is the one IAA row that is not a borrowing.",
+   "limitation": null
   },
   {
    "key": "grad_sys",
@@ -632,7 +659,8 @@
    ],
    "grade": "A (n=1), UNVERIFIED",
    "model_readout": "per-beat max AA.pres - per-beat max AD.pres",
-   "notes": "THE MOST DIRECT EVIDENCE for the whole design, and the weakest: Norwood's single day-3 neonate had a 20 mmHg systolic gradient before PGE1 that was ABOLISHED to 0 with the duct wide open, with no significant fall in systolic pressure, and no detectable PA-to-descending-aorta gradient. The numbers come from indexed PDF snippets and could NOT be verified at source - obtain the paper before relying on them. Rudolph Fig. 12.7 is consistent: ascending m56 against descending m50."
+   "notes": "THE MOST DIRECT EVIDENCE for the whole design, and the weakest: Norwood's single day-3 neonate had a 20 mmHg systolic gradient before PGE1 that was ABOLISHED to 0 with the duct wide open, with no significant fall in systolic pressure, and no detectable PA-to-descending-aorta gradient. The numbers come from indexed PDF snippets and could NOT be verified at source - obtain the paper before relying on them. Rudolph Fig. 12.7 is consistent: ascending m56 against descending m50.",
+   "limitation": null
   },
   {
    "key": "grad_sys_restricted",
@@ -653,7 +681,8 @@
    ],
    "grade": "A (n=1)",
    "model_readout": "per-beat max AA.pres - per-beat max AD.pres (restricted-duct state)",
-   "notes": "A single shocked IAA case; Rudolph Fig. 12.8 is the textbook equivalent. This row is _restricted rather than _closed deliberately: in an interrupted arch the duct IS the aorta, so a fully closed duct is not a teaching state but an arrest. The probe still measures the closed state and reports it without a verdict."
+   "notes": "A single shocked IAA case; Rudolph Fig. 12.8 is the textbook equivalent. This row is _restricted rather than _closed deliberately: in an interrupted arch the duct IS the aorta, so a fully closed duct is not a teaching state but an arrest. The probe still measures the closed state and reports it without a verdict.",
+   "limitation": null
   },
   {
    "key": "spo2_split_restricted",
@@ -673,7 +702,8 @@
    ],
    "grade": "A (n=1)",
    "model_readout": "Monitor.sao2_pre - Monitor.sao2_post (restricted-duct state)",
-   "notes": "The split widens as the duct narrows, because the lower body loses flow faster than it loses saturation."
+   "notes": "The split widens as the duct narrows, because the lower body loses flow faster than it loses saturation.",
+   "limitation": null
   },
   {
    "key": "spo2_split",
@@ -695,7 +725,8 @@
    ],
    "grade": "A",
    "model_readout": "Monitor.sao2_pre - Monitor.sao2_post",
-   "notes": "Larger than in coarctation but still modest, and THE SIGN CAN REVERSE. Rudolph Fig. 12.7 shows the lower body MORE saturated than the upper (85 vs 95) because the VSD streams LV blood into the pulmonary artery and thence through the duct. Granelli's four babies ran -2 to +6. No paired pre/post saturation on PGE1 is published anywhere. Do not hard-code a sign."
+   "notes": "Larger than in coarctation but still modest, and THE SIGN CAN REVERSE. Rudolph Fig. 12.7 shows the lower body MORE saturated than the upper (85 vs 95) because the VSD streams LV blood into the pulmonary artery and thence through the duct. Granelli's four babies ran -2 to +6. No paired pre/post saturation on PGE1 is published anywhere. Do not hard-code a sign.",
+   "limitation": null
   },
   {
    "key": "arch_pattern",
@@ -715,7 +746,8 @@
    ],
    "grade": "A/B",
    "model_readout": "Doppler site 'dao' waveform - qualitative, reference only",
-   "notes": "THE CLEANEST IAA-vs-COARCTATION DISCRIMINATOR: in IAA the proximal arch shows a SYSTOLIC SIGNAL ONLY, with no diastolic component, whereas coarctation shows prominent diastolic flow upstream of the obstruction. The increased velocity recorded 'from the distal arch' in IAA is ductal flow, not arch flow."
+   "notes": "THE CLEANEST IAA-vs-COARCTATION DISCRIMINATOR: in IAA the proximal arch shows a SYSTOLIC SIGNAL ONLY, with no diastolic component, whereas coarctation shows prominent diastolic flow upstream of the obstruction. The increased velocity recorded 'from the distal arch' in IAA is ductal flow, not arch flow.",
+   "limitation": null
   },
   {
    "key": "vsd_size",
@@ -736,7 +768,8 @@
    ],
    "grade": "-",
    "model_readout": "Shunts.diameter_vsd",
-   "notes": "REFERENCE ONLY - no absolute VSD dimension is published in any accessible IAA source. A VSD is present in over 90 % (characteristically a posterior-malalignment conoventricular defect), and a SMALLER VSD is an independent risk factor for death (CHSS, n=183). Model it as non-restrictive."
+   "notes": "REFERENCE ONLY - no absolute VSD dimension is published in any accessible IAA source. A VSD is present in over 90 % (characteristically a posterior-malalignment conoventricular defect), and a SMALLER VSD is an independent risk factor for death (CHSS, n=183). Model it as non-restrictive.",
+   "limitation": null
   },
   {
    "key": "qp_qs",
@@ -756,7 +789,8 @@
    ],
    "grade": "-",
    "model_readout": "pulmonary venous return (LL_VEN_PV + RL_VEN_PV) / qs",
-   "notes": "REFERENCE ONLY - never measured in any IAA population at any age. Rudolph's text expects a left-to-right shunt despite a high PVR, because arch obstruction plus subvalvar stenosis loads the LV heavily."
+   "notes": "REFERENCE ONLY - never measured in any IAA population at any age. Rudolph's text expects a left-to-right shunt despite a high PVR, because arch obstruction plus subvalvar stenosis loads the LV heavily.",
+   "limitation": null
   },
   {
    "key": "pa_so2",
@@ -776,7 +810,8 @@
    ],
    "grade": "B",
    "model_readout": "PA.so2",
-   "notes": "No measured value exists in any IAA population. Rudolph's figure shows 85 %, raised above systemic venous by the left-to-right VSD shunt - which is exactly why the lower body can be better saturated than the upper."
+   "notes": "No measured value exists in any IAA population. Rudolph's figure shows 85 %, raised above systemic venous by the left-to-right VSD shunt - which is exactly why the lower body can be better saturated than the upper.",
+   "limitation": null
   },
   {
    "key": "limb_anatomy",
@@ -796,7 +831,8 @@
    ],
    "grade": "B",
    "model_readout": null,
-   "notes": "A MODELLING DECISION, not a measurement. In type B interruption the LEFT ARM is post-ductal as well as the legs; with an aberrant right subclavian (16 of 37 in Geva's cohort) ALL FOUR limbs are post-ductal and there is no arm-leg gradient at any duct size. This model has one upper-body compartment, so it represents the common case: right arm pre-ductal, everything else post-ductal."
+   "notes": "A MODELLING DECISION, not a measurement. In type B interruption the LEFT ARM is post-ductal as well as the legs; with an aberrant right subclavian (16 of 37 in Geva's cohort) ALL FOUR limbs are post-ductal and there is no arm-leg gradient at any duct size. This model has one upper-body compartment, so it represents the common case: right arm pre-ductal, everything else post-ductal.",
+   "limitation": null
   },
   {
    "key": "subclavian_steal",
@@ -814,7 +850,8 @@
    "sources": [],
    "grade": "C",
    "model_readout": null,
-   "notes": "REFERENCE ONLY, and not representable: the model has a single lumped upper-body bed with no separate subclavian. Clinically, retrograde left subclavian flow marks a RESTRICTING duct - a wide duct transmits PA pressure to the descending aorta and the subclavians, so the steal is silent until the duct narrows."
+   "notes": "REFERENCE ONLY, and not representable: the model has a single lumped upper-body bed with no separate subclavian. Clinically, retrograde left subclavian flow marks a RESTRICTING duct - a wide duct transmits PA pressure to the descending aorta and the subclavians, so the steal is silent until the duct narrows.",
+   "limitation": null
   }
  ]
 }

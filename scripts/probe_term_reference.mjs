@@ -17,12 +17,19 @@
 //                                              gradient, the saturation split and the isthmus Doppler)
 //
 // Usage:
-//   node scripts/probe_term_reference.mjs [scenario] [--ref path.json] [--settle S] [--window W] [--json out.json] [--file path.json] [--restricted F]
+//   node scripts/probe_term_reference.mjs [scenario] [--ref path.json] [--settle S] [--window W] [--json out.json] [--file path.json] [--restricted F] [--closed-settle S]
 // A reference set with *_closed rows (the ToF duct-closure test) makes the probe close the duct after the
 // main window, settle again and measure SpO2 and Qp:Qs a second time.
 // A set with *_restricted rows (the arch-obstruction sets) instead runs the full three-state pass: the
 // main window is the duct as the scenario ships it, then the duct is narrowed to --restricted x its own
 // diameter (default 0.3) and finally closed, re-measuring every state-dependent row at each point.
+// The closed state may need far longer to settle than the other two, because the consequences the
+// literature measures there are metabolic rather than haemodynamic: flow falls within a beat, but pH
+// and lactate take hours. A reference set states its own requirement as "closed_settle_s"; --closed-settle
+// overrides it, and without either the closed state settles for --settle like the rest.
+// A row may carry "limitation": a known, deliberate mismatch between the model and the reference. It is
+// flagged "lim" instead of LOW/HIGH and its text is printed under the table, so a documented shortfall is
+// never mistaken for an uninvestigated one.
 
 import fs from "node:fs";
 import { register } from "node:module";
@@ -349,8 +356,8 @@ const ref = JSON.parse(fs.readFileSync(REF ?? new URL("./reference/term_neonate_
 // rows are the duct wide open on PGE1, *_restricted a partly constricted duct (the state the published
 // PGE1 cohorts were actually in, their ducts having largely failed to reopen), *_closed the duct shut.
 // Re-measure everything state-dependent at each point rather than the two values the ToF test takes.
-function archState() {
-  send("POST", "calc", SETTLE);
+function archState(settle = SETTLE) {
+  send("POST", "calc", settle);
   const v = measureVitals(model, send, { window: WINDOW });
   const n = Math.round(WINDOW / dt);
   let aaSum = 0, adSum = 0, efSum = 0, isthSum = 0, ductSum = 0;
@@ -382,11 +389,13 @@ function archState() {
 }
 // how far the duct is narrowed for the _restricted state, as a fraction of the scenario's own diameter
 const RESTRICTED = Number(opt("--restricted", 0.3));
+// how long the closed state is given to settle: the set's own requirement unless overridden
+const CLOSED_SETTLE = Number(opt("--closed-settle", ref.closed_settle_s ?? SETTLE));
 if (ref.variables.some((r) => r.key.endsWith("_restricted")) && M.Pda) {
   const base = M.Pda.diameter_relative;
-  for (const [suffix, rel] of [["_restricted", RESTRICTED * base], ["_closed", 0]]) {
+  for (const [suffix, rel, settle] of [["_restricted", RESTRICTED * base, SETTLE], ["_closed", 0, CLOSED_SETTLE]]) {
     M.Pda.diameter_relative = rel;
-    for (const [k, v] of Object.entries(archState())) model_values[k + suffix] = v;
+    for (const [k, v] of Object.entries(archState(settle))) model_values[k + suffix] = v;
   }
   M.Pda.diameter_relative = base;
 } else if (ref.variables.some((r) => r.key.endsWith("_closed")) && M.Pda) {
@@ -418,12 +427,15 @@ const rows = ref.variables.map((r) => {
   // reference only: no model counterpart (the fetal set's urine), or a row kept for its evidence rather
   // than as a target (anatomy, strain, creatinine, a qualitative Doppler pattern)
   if (r.model_readout == null || r.model_readout.startsWith("none") || r.model_readout.includes("reference only")) flag = "ref";
-  return { key: r.key, group: r.group, label: r.label, unit: r.unit, model: v, mean: r.mean, sd: r.sd, low: r.low, high: r.high, z, flag, grade: r.grade };
+  // a known, documented mismatch: keep the target visible but do not report it as an open failure
+  if (r.limitation && flag !== "ok" && flag !== "ref") flag = "lim";
+  return { key: r.key, group: r.group, label: r.label, unit: r.unit, model: v, mean: r.mean, sd: r.sd, low: r.low, high: r.high, z, flag, grade: r.grade, limitation: r.limitation ?? null };
 });
 
 console.log = _log;
 const f = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(d));
-console.log(`reference probe (${ref.name}) — ${scenario}, ${W} kg, settle ${SETTLE} s, window ${WINDOW} s\n`);
+const closedTxt = CLOSED_SETTLE !== SETTLE ? `, closed-state settle ${CLOSED_SETTLE} s` : "";
+console.log(`reference probe (${ref.name}) — ${scenario}, ${W} kg, settle ${SETTLE} s, window ${WINDOW} s${closedTxt}\n`);
 let group = "";
 for (const r of rows) {
   if (r.group !== group) { group = r.group; console.log(`-- ${group}`); }
@@ -431,6 +443,11 @@ for (const r of rows) {
   const rangeTxt = (r.low != null || r.high != null ? `${f(r.low)}–${f(r.high)}` : "").padStart(12);
   console.log(`${r.label.padEnd(36)} ${f(r.model).padStart(8)}  ref ${refTxt} ${rangeTxt}  ${(r.z == null ? "" : (r.z >= 0 ? "+" : "") + r.z.toFixed(1) + " SD").padStart(8)}  ${r.flag.padEnd(4)} ${r.grade} ${r.unit}`);
 }
+const lims = rows.filter((r) => r.flag === "lim");
+if (lims.length) {
+  console.log("\n-- known limitations (flagged lim, not open failures)");
+  for (const r of lims) console.log(`${r.label}: ${r.limitation}`);
+}
 console.log("\n-- cross-checks");
 for (const [k, v] of Object.entries(extras)) console.log(`${k.padEnd(20)} ${typeof v === "number" ? f(v) : v}`);
-if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ scenario, settle: SETTLE, window: WINDOW, rows, extras }, null, 2));
+if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ scenario, settle: SETTLE, closed_settle: CLOSED_SETTLE, window: WINDOW, rows, extras }, null, 2));

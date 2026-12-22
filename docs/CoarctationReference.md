@@ -164,7 +164,9 @@ tell us:
 3. **A gradient that narrows rather than widens once the left ventricle decompensates.** This is
    Hysko's central finding — the gradient is bounded by what the ventricle can generate, not by the
    geometry. If the model's flow-dependent pressure drop produces this without being tuned for it,
-   that is real corroboration rather than a fitted result.
+   that is real corroboration rather than a fitted result. **It does not** — see "The ventricle that
+   does not fail" below. This is the one acceptance test on this list that the build fails, and it
+   fails for a stated reason.
 4. **Lactate rises before pH falls.** Documented in the only serial case (lactate 4 mmol/L with no
    significant acidosis *before* closure) and consistent with the cohorts separating more strongly
    on pH < 7.2 than on lactate.
@@ -174,6 +176,72 @@ tell us:
 7. **Gut and kidney before heart.** The mesenteric and renal beds hang off the descending aorta in
    this model, so ductal closure should show as falling SMA and renal flow and falling urine output
    before the global numbers move.
+
+## The three states are not reached on the same timescale
+
+The duct is one lever, but its consequences arrive at very different speeds, and the `_closed` rows
+are where that matters. Closing the duct redistributes **flow** within a single beat; urine output
+reaches zero within the first simulated minute; but pH and lactate take tens of minutes to hours.
+The closed-state literature measures the slow ones, because those babies present after a duct that
+shut at home — so reading `ph_closed` and `lactate_closed` a few seconds after closure measures
+nothing except the fact that blood takes time to turn acid.
+
+The reference set therefore declares its own requirement, `closed_settle_s: 1800`, which
+`probe_term_reference.mjs` honours before reading any `_closed` row (`--closed-settle` overrides it).
+Thirty simulated minutes is the shortest settle that reaches the published ranges:
+
+| simulated time after closure | pH | lactate | base excess | urine |
+|---|---|---|---|---|
+| 60 s | 7.38 | 1.56 | −2.5 | 0 |
+| 5 min | 7.37 | 2.00 | −3.0 | 0 |
+| 15 min | 7.35 | 2.50 | −3.7 | 0 |
+| **30 min** | **7.35** | **2.70** | **−4.2** | **0** |
+| 1 h | 7.33 | 2.78 | −5.0 | 0 |
+| 8 h | 7.20 | 3.02 | −11.5 | 0 |
+
+This costs real time to measure: the engine steps at 0.5 ms and the scenario has 71 models, so 30
+simulated minutes is roughly 255 million model-steps — around 40 % of the whole probe run on its
+own. The curve past 30 minutes is shallow, so a longer settle buys depth that no row tests. **Do not
+lengthen it without a measured reason.**
+
+## The ventricle that does not fail
+
+Two `_closed` rows do not pass, and they are **one** shortfall rather than two. The probe reports
+them as `lim` (a documented limitation) instead of `HIGH`, with the explanation carried on the row
+itself, so that they stay visible without being mistaken for an open calibration failure.
+
+| row | reference | model at 30 min | at 8 h |
+|---|---|---|---|
+| `grad_sys_closed` | 27.3 ± 12.8 (12–42) | 78.6 | 76 |
+| `lv_ef_closed` | 41.7 ± 7.0 (30–52) | 56.3 | 55 |
+
+The clinical reason these two belong together is Hysko's central finding, listed as acceptance test
+3 above: **the arm-leg gradient is bounded by what the left ventricle can drive across the shelf, not
+by the geometry of the shelf.** A ventricle that has failed cannot generate a large gradient, which
+is why the shocked arm measured the same gradient as the stable arm. Our ventricle keeps EF at 56 %,
+so it keeps driving ~79 mmHg across the isthmus. Fix the ejection fraction and the gradient follows;
+they cannot be addressed separately.
+
+What the model *does* reproduce on closure is the haemodynamic and metabolic collapse: lower-body
+flow falls from 90 to 39 mL/kg/min within a beat, urine output stops in the first minute, mesenteric
+and renal flow fall before any global number moves, and a progressive metabolic acidosis develops on
+the curve tabulated above. What it does not reproduce is the **contractile** collapse. Over 8
+simulated hours the afterload load factor only reaches 0.93 and `remodel_e` 0.95, with `remodel_tc`
+at 86 400 s — so this is not a settle-length problem that more simulated time would solve. The
+afterload-failure path in `HeartChamber` is simply slower than the clinical course, in which a
+ventricle decompensates over hours.
+
+This is deliberately not chased. The lever that would change it, `HeartFunction.stress_deadband`, is
+shared by every validated scenario in the repository; retuning it to make one lesson intervention
+hit its target would put roughly twenty calibrated patients back on the bench. The closed state is
+reached by a user narrowing the duct in a running model — it is a lesson intervention, not a shipped
+scenario — so the proportionate response is to document the boundary rather than move it.
+
+**What this means for teaching.** The model is sound for the *pre-failure* half of the deterioration
+— the half Awasthy's serial case documents, gradient 30 → 64 mmHg — and overstates the gradient in
+frank shock. A lesson can legitimately ask a learner to watch the gradient climb, the pulses
+disappear, the urine stop and the lactate rise. It should not ask them to recognise the *late*,
+paradoxically narrow gradient of a failing ventricle, because this model does not produce it.
 
 ## Two cautions for scenario design
 
