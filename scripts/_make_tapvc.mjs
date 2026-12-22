@@ -123,11 +123,13 @@ const TAPVC = {
       "into the left innominate vein and the superior vena cava. No connection reaches the left atrium, " +
       "so all pulmonary and systemic venous blood mixes completely in the right atrium and the left " +
       "heart is filled only by an obligatory right-to-left shunt across a non-restrictive atrial " +
-      "communication. The channel is UNOBSTRUCTED: pulmonary venous pressure is normal, pulmonary " +
-      "vascular resistance has fallen, and the large pulmonary-to-systemic flow ratio keeps arterial " +
-      "saturation in the mid-80s. A comfortable blue baby with pulmonary overcirculation - the form " +
-      "that is often not diagnosed for weeks. Narrow Tapvc.diameter_stenosis to walk this patient into " +
-      "the obstructed state.",
+      "communication. The channel is UNOBSTRUCTED: pulmonary venous pressure is normal and the lung is " +
+      "dry, so this is the comfortable blue baby - the form that often goes undiagnosed for weeks. At " +
+      "72 h the saturation sits near 79 %, not the mid-80s of the textbooks: with complete mixing the " +
+      "saturation is arithmetic on Qp:Qs, and pulmonary vascular resistance has not yet fallen far " +
+      "enough for the right ventricle to recirculate much more than the systemic output. Those babies " +
+      "are weeks old, which is when two-thirds of unobstructed cases present. Narrow " +
+      "Tapvc.diameter_stenosis to walk this patient into the obstructed state.",
   },
   tapvc_obstructed: {
     // The pinch, and the whole lever. 2.8 mm reproduces Rudolph Fig 13.4 - a wedge of 20 mmHg and an
@@ -144,7 +146,11 @@ const TAPVC = {
     // between the ventricles or between the aorta and pulmonary artery, pressure in the pulmonary
     // artery often exceeds that in the aorta"). Opening it is the teaching manoeuvre.
     duct_rel: Number(opt("--duct-rel", 0.0)),
-    pvr: Number(opt("--pvr", 1.0)), // reactive arteriolar constriction; see PVR_VESSELS above
+    // 1.0 = no arteriolar constriction applied. Measured, PVR is the wrong lever here: PVR x2 left the
+    // pulmonary artery pressure where it was (36.8 against 36.4 mmHg) and merely stole flow to the
+    // systemic side, because both circuits hang off a shared right atrium and a tighter bed makes the
+    // right ventricle do LESS work. The pressure comes from rv_emax instead; see PVR_VESSELS above.
+    pvr: Number(opt("--pvr", 1.0)),
     // The pressure-loaded right ventricle (section C3). 1.75 is the value at which pulmonary artery
     // pressure just crosses aortic - "often exceeds", as Rudolph puts it, not hugely exceeds - and at
     // which the gradient lands on his Fig 13.5 wedge of 28. Raising it further keeps lifting both the

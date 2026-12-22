@@ -122,6 +122,22 @@ own units back without disturbing the rest. `Respiration` polls the field on its
 applies the gas-side consequences (`_apply_atelectasis_gas`) and the blood-side ones
 (`apply_atelectasis_perfusion`, which is where hypoxic vasoconstriction and the shunt split live).
 
+> ⚠️ **The delta tracker must survive a reload, and it does not survive serialization.** Writing by
+> delta needs `previously_written_*`, which is a `_`-prefixed local (`_written_left` / `_written_right`)
+> and so is **not** serialized with the scenario — while `fraction_left` / `fraction_right` *are*, and
+> `Respiration.atelectasis_*` already contains them. So `init_model` adopts the definition's fractions
+> as **already written**:
+>
+> ```js
+> this._written_left = this.fraction_left;
+> this._written_right = this.fraction_right;
+> ```
+>
+> Starting the tracker at zero instead makes the first update post the whole fraction a second time,
+> doubling the oedema on every reload. This was a real bug, found by the probe: a scenario built at
+> SpO₂ 71 reloaded at 41. Any future `_`-prefixed state that mirrors a serialized output needs the
+> same treatment.
+
 > ⚠️ **Scenarios using this model must set `Respiration.atelectasis_recruitable: false`.** The
 > recruitment model (normally distributed opening and closing pressures, with hysteresis) acts on any
 > non-zero collapsed fraction and would fight a fraction written from here. That is not merely a
@@ -201,8 +217,18 @@ capillary pressure normal — carried there so the same patient can be walked in
 narrowing the channel on the live model.
 
 It is deliberately general rather than TAPVC-specific, and is the mechanism that was missing under
-`hlhs_restrictive`, whose severe hypoxaemia previously came only from reduced pulmonary flow and
-complete mixing.
+`hlhs_restrictive`, whose severe hypoxaemia comes only from reduced pulmonary flow and complete
+mixing — a left atrium at ≈ 21 mmHg makes that scenario the obvious second patient for this model,
+though it has not been added there yet.
+
+**The loop closes itself, measured.** Nothing guarantees that a model which floods the lung in
+response to a pressure, and thereby cuts the flow producing that pressure, will settle rather than
+ring. In `tapvc_obstructed` it settles: capillary pressure spiked to 39 mmHg, then came down to 24 as
+flooding and hypoxic vasoconstriction cut the flow feeding it, and target and fraction crossed without
+oscillation. The fallback design — a separate `flooded_*` fraction in `Respiration` composing with
+`atelectasis_*` instead of sharing it — was therefore not needed. At the shipped lumen the lung ends
+up 34.5 % flooded, which takes respiratory-system compliance from 3.41 to 1.97 mL/cmH₂O and the
+intrapulmonary shunt from 9 % to 33 %. See [TapvcReference](./TapvcReference.md).
 
 ## 11. References
 

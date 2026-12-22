@@ -193,17 +193,30 @@ before `build()` because `comp_to` is resolved into a reference during `init_mod
 ## 10. Usage in the scenarios
 
 Instantiated as `Tapvc` in `tapvc` and `tapvc_obstructed`, both built by `scripts/_make_tapvc.mjs` from
-the `term_neonate_72h` baseline. The lumen lever, computed against the geometry above:
+the `term_neonate_72h` baseline. The lumen is the lever, and the ladder below is **measured on the
+running model** (72 h, duct closed, ANS on, right-ventricular `el_max` ×1.0) rather than computed:
 
-| `diameter_stenosis` | gradient | jet | state |
-|---|---|---|---|
-| 8.0 mm (no stenosis) | ~6 mmHg at Qp 0.045 L/s | ~1.1 m/s | unobstructed: no pulmonary venous hypertension |
-| 3.0 mm | ~14–20 mmHg | ~1.8 m/s | moderately obstructed (Rudolph Fig. 13.4, wedge 20) |
-| 2.5 mm | ~30 mmHg | ~2.5 m/s | severely obstructed (Rudolph Fig. 13.5, wedge m28) |
+| `diameter_stenosis` | PV pressure | gradient | jet | SpO₂ | flooded |
+|---|---|---|---|---|---|
+| 8.0 mm (no stenosis) | 5.9 mmHg | 0.6 | 0.38 m/s | 78.8 % | 0 % |
+| 4.0 mm | 11.0 | 6.2 | 1.25 | 76.8 % | 2 % |
+| 3.2 mm | 16.6 | 12.5 | 1.71 | 73.1 % | 10 % |
+| **2.8 mm** *(shipped)* | **20.8** | **17.4** | **1.99** | **68.1 %** | 18 % |
+| 2.5 mm | 24.7 | 21.7 | 2.20 | 62.5 % | 22 % |
+| 2.2 mm | 28.9 | 26.5 | 2.39 | 54.2 % | 26 % |
 
-These are open-loop figures at an assumed flow; the built model finds its own equilibrium, so they are
-the starting bracket rather than the answer. The bedside rule — suspect obstruction above 0.5 m/s —
-sits well below the unobstructed value, and obstructed cases land in the measured 1.5–2.5 m/s band.
+2.8 mm reproduces Rudolph Fig. 13.4 (wedge 20, saturation 65–68 %) and 2.2 mm his Fig. 13.5 (wedge 28,
+saturation 50 %). Two cautions. First, the **closed loop makes the lumen tighter than an open-loop
+calculation suggests**: the oedema the obstruction causes diverts pulmonary flow, and the falling flow
+then relieves the gradient — the self-limiting balance Rudolph describes. An earlier estimate at an
+assumed Qp put the same gradients at 3.0 and 2.5 mm. Second, the shipped obstructed patient carries
+`el_max` ×1.75, which drives more flow through the same hole, so it reads higher than this table
+(confluence 31 mmHg, gradient 29, jet 2.6 m/s, SpO₂ 69.3 %).
+
+The thresholds this lever has to straddle are Zhu 2023's operative ones: pulmonary venous obstruction
+is a **non-phasic velocity above 1.8 m/s** with an SpO₂ below 90 %, and Jinghao 2014 counted
+1.1–1.42 m/s as unobstructed after repair. The two shipped scenarios read 0.35 and 2.6 m/s.
+Full evidence, grading and validation in [TapvcReference](./TapvcReference.md).
 
 ## 11. References
 
@@ -216,5 +229,12 @@ sits well below the unobstructed value, and obstructed cases land in the measure
   and obstruction rate per type (supracardiac 22/42, cardiac 0/13, infracardiac 7/8, mixed 1/7),
   obstruction defined on CTA as >50 % area narrowing of the draining vein or any portal-vein drainage,
   and the echo comparison of obstructed vs unobstructed.
+- Zhu Y, et al. *JTCVS Open* 2023;16:742–54, PMID 38204647. n = 241 neonates; the operative definition
+  of pulmonary venous obstruction (non-phasic pulmonary venous velocity > 1.8 m/s with SpO₂ < 90 %),
+  which is what the lumen lever is calibrated to straddle.
+- Jinghao Z, et al. *ScientificWorldJournal* 2014;2014:576569, PMID 25089291. n = 88 obstructed
+  neonates; the post-repair velocity band counted as unobstructed (1.1–1.42 m/s).
+- [TapvcReference](./TapvcReference.md) — the reference sets this model is validated against, the
+  measured ladder above, and the limitations of the two scenarios that use it.
 - [`Orifice`](./Orifice.md) for the Bernoulli coefficient and the jet velocity, and [`Pda`](./Pda.md)
   for the semi-implicit linearisation this model reuses.
