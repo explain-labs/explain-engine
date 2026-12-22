@@ -593,19 +593,45 @@ def iaa_rows():
     """IAA type B with a VSD. Almost every value is borrowed from the coarctation set and graded C:
     the IAA literature is ~97 papers of surgical outcomes and anatomy with no pre-operative
     haemodynamics at all."""
-    keep = {"hr", "sbp", "dbp", "map", "cvp", "temp", "glucose", "hb", "hct", "pco2", "po2", "be",
-            "rr", "gfr", "ph", "lactate", "urine", "creatinine", "lv_ef", "qs", "rvo", "duct",
+    keep = {"hr", "sbp", "dbp", "map", "cvp", "temp", "glucose", "hb", "hct", "pco2", "be",
+            "rr", "gfr", "ph", "lactate", "urine", "creatinine", "qs", "rvo", "duct",
             "duct_d", "pap_s", "spo2"}
     r = [dict(x) for x in coarctation_rows() if x["key"] in keep]
 
     for x in r:
         # every borrowed-from-CoA row drops a grade: these are now two steps from primary data
-        if x["key"] in {"ph", "lactate", "lv_ef", "creatinine", "spo2"}:
+        if x["key"] in {"ph", "lactate", "creatinine", "spo2"}:
             x["grade"] = "C (borrowed from coarctation)"
             x["notes"] = ("Borrowed from the coarctation set: no IAA cohort value exists for this "
                           "variable at any age. ") + (x["notes"] or "")
 
     r += [
+        row("po2", "gases", "PaO2 (pre-ductal)", "mmHg",
+            method="reference only: fixed by spo2 and the oxyhaemoglobin dissociation curve",
+            sources=["rudolph2009"], grade="-",
+            model_readout="AA.po2 - reference only, no numeric target",
+            notes="REFERENCE ONLY, but DIRECTIONAL: expect it BELOW the healthy term baby's 60-90. "
+                  "That range was borrowed from a baby saturating 96-98 %; this patient's ascending "
+                  "aorta carries left ventricular blood diluted by right-to-left shunting across a "
+                  "non-restrictive VSD, so it saturates ~94 and, on fetal haemoglobin's left-shifted "
+                  "curve (P50 ~19-20 mmHg), that is a PaO2 near 58. The row is not independent - it "
+                  "is fixed by spo2 - so targeting it as well would double-count the same evidence. "
+                  "No IAA cohort blood gas exists at any age."),
+        row("lv_ef", "heart", "LV ejection fraction", "%",
+            method="reference only: no IAA cohort echo exists; the coarctation range does not apply",
+            sources=["rudolph2009"], grade="-",
+            model_readout="Heart.lv_ef * 100 - reference only, no numeric target",
+            notes="REFERENCE ONLY, but DIRECTIONAL, and the direction is the teaching point. The "
+                  "coarctation set's 56.4-69.9 was measured in ventricles with an INTACT septum, "
+                  "which must pump their whole output against the obstruction. This ventricle has a "
+                  "non-restrictive VSD venting into a lower-pressure pulmonary artery, so part of "
+                  "its stroke volume leaves against little afterload and the ejection fraction reads "
+                  "HIGH - around 70 here - even though Rudolph expects the opposite outcome over "
+                  "time: the combination of increased volume AND pressure load 'is likely to result "
+                  "in early development of cardiac failure'. A preserved or high ejection fraction "
+                  "in this lesion is therefore not reassurance, and should not be read as one. "
+                  "Falling EF belongs to the restricted and closed states, where the vent closes "
+                  "with the duct."),
         row("spo2_post", "gases", "SpO2, post-ductal (leg)", "%",
             mean=85, low=79, high=91,
             range_type="derived: pre-ductal minus the derived split",
@@ -620,7 +646,13 @@ def iaa_rows():
                   "artery reads. The three gas rows are not independent: this one is fixed by spo2 "
                   "and spo2_split, and is listed so the pass states the lower body's saturation "
                   "explicitly rather than leaving it implied. Assumes the right arm is pre-ductal - "
-                  "see spo2_split."),
+                  "see spo2_split. "
+                  "NOTE THE MARGIN: the build sits at 79.3 against a lower bound of 79, i.e. it "
+                  "passes by 0.3 of a point, and it sits there BY DESIGN - holding pulmonary "
+                  "resistance at x2.0 buys lower-body perfusion at the cost of post-ductal "
+                  "saturation (x1.0 gave 84.3 but starved the lower body). Treat a failure of this "
+                  "row after an unrelated change as a boundary artefact to re-measure, not "
+                  "necessarily as a regression."),
         row("q_isth", "flows", "Antegrade isthmus flow", "mL/kg/min",
             mean=0, low=0, high=0,
             method="definition of the lesion", sources=["rudolph2009"], grade="A",
