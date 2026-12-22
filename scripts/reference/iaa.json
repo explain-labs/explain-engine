@@ -725,7 +725,7 @@
    ],
    "grade": "A",
    "model_readout": "Monitor.sao2_pre - Monitor.sao2_post",
-   "notes": "Larger than in coarctation but still modest, and THE SIGN CAN REVERSE. Rudolph Fig. 12.7 shows the lower body MORE saturated than the upper (85 vs 95) because the VSD streams LV blood into the pulmonary artery and thence through the duct. Granelli's four babies ran -2 to +6. No paired pre/post saturation on PGE1 is published anywhere. Do not hard-code a sign.",
+   "notes": "SOURCES CONFLICT HERE; read the range as weakly held. Granelli's four babies ran -2 to +6, the only direct paired measurement and the basis of this row (n=4, screening pulse oximetry). Rudolph's text implies a LARGER split for this lesion: a big ventricular left-to-right shunt raises PULMONARY ARTERIAL saturation to 85-88 %, and that is the blood the duct delivers to the lower body, so against a normal ascending aorta the split is ~8-12. He calls that 'often not large' by comparison with systemic venous blood, NOT by comparison with zero. THE SIGN CAN REVERSE, but not in this lesion: Rudolph attributes a descending aorta more saturated than the ascending to aortopulmonary transposition or Taussig-Bing with arch interruption, and to double-outlet right ventricle, where venous blood is directed into the ASCENDING aorta - not to interrupted arch with a plain VSD. (An earlier version of this note misattributed that reversal to this lesion, citing Fig. 12.7; corrected here.) No paired pre/post saturation on PGE1 is published anywhere. Do not hard-code a sign.",
    "limitation": null
   },
   {
