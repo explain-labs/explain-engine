@@ -69,7 +69,7 @@ import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 import { calibrateSourceResistance } from "./_source_resistance.mjs";
-import { SHUNT_STYLE, hideConnectors, simplifyDiagram } from "./_diagram.mjs";
+import { SHUNT_STYLE, SHUNT_TONE, pathCaption, hideConnectors, patchDiagram } from "./_diagram.mjs";
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
@@ -178,20 +178,37 @@ const dir = new URL("../model_definitions/", import.meta.url);
 // path renders as a curved chord across the diagram interior, drawn arc_flip so it bends over the
 // pulmonary side rather than down over the upper-body nodes (a straight one would lie on the FO chord).
 function tapvcDiagram(baseDiagram, cfg) {
-  return simplifyDiagram(baseDiagram, {
-    connectors: (dc) => {
-      hideConnectors(dc, "AAR_DA", "PDA");
-      const pv = dc.PV_LA;
-      if (pv) {
-        pv.dbcTo = DEST;
-        pv.to = DEST;
-        pv.label = "vertical vein";
-        pv.arc_flip = true;
-        pv.no_flow = false;
-      }
-    },
-    layout: { ...SHUNT_STYLE.layout },
-    labels: { ...SHUNT_STYLE.labels, PV_LA: "vertical vein", IVCI: "IVC" },
+  const dd = structuredClone(baseDiagram);
+  const dc = dd.components;
+
+  // The pulmonary veins never reach the left atrium. Re-point the PV_LA connector at the systemic vein
+  // the model now drains into, and caption it, so the animation shows the anomalous drainage and a left
+  // atrium fed only across the foramen ovale. PV keeps its ring position and the destination is off the
+  // ring, so the path renders as a chord across the interior rather than an arc along it.
+  //
+  // NOTE for anyone editing this: connector edits must be made HERE, directly on dd.components, and only
+  // then handed to patchDiagram/simplifyDiagram. Those take a spec of hide/lump/layout/labels/settings
+  // and silently ignore anything else - an earlier version of this function passed a `connectors`
+  // callback, which did nothing at all: the duct stayed drawn and the caption still read NORMAL NEONATE.
+  if (dc.PV_LA) {
+    dc.PV_LA.dbcTo = DEST;
+    dc.PV_LA.label = "VERTICAL VEIN";
+    dc.PV_LA.layout.path.type = "straight";
+    dc.PV_LA.layout.path.accent = SHUNT_TONE;
+    // 0.22 keeps the caption up near the pulmonary veins: the vertical vein and the foramen ovale
+    // cross in the middle of the ring, and at 0.45 the two captions sat on top of each other
+    dc.PV_LA.layout.label = pathCaption(0.22, 9);
+  }
+
+  // the duct is closed in both patients - TAPVC is foramen-ovale-dependent, not duct-dependent - so the
+  // connector drawn over it would animate a channel that carries nothing
+  if (cfg.duct_rel === 0) hideConnectors(dc, "DA");
+
+  if (dc.TITLE) dc.TITLE.label = cfg.title;
+
+  return patchDiagram(dd, {
+    layout: { FO: SHUNT_STYLE.layout.FO },
+    labels: { FO: "FORAMEN OVALE", IVCI: "IVC" },
     settings: { ...SHUNT_STYLE.settings, scaling: 1 },
   });
 }
