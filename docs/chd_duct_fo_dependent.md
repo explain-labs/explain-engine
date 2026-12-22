@@ -112,6 +112,15 @@ Here the left-heart outflow to the body is obstructed or absent, so systemic per
 
   **The saturation split is about which arm, not which blood.** This build reads 15 points pre-minus-post, and that is correct *for the anatomy it models*. Rudolph: "in type B interruption both arms will have higher oxygen saturations. However, if the right subclavian artery has an anomalous origin from the descending aorta, the saturation will be the same as in the legs." An aberrant right subclavian — common in type B, and unreported by the screening studies — makes the **right arm post-ductal too**, collapsing the measured split to near zero. `Monitor.sao2_pre` hangs off the ascending aorta, so this scenario is type B **without** an aberrant subclavian. A build with one would need a near-zero target. Note also the trade-off: holding PVR at ×2.0 buys lower-body perfusion at the cost of post-ductal saturation, which is why the split is at the wide end of its range.
 
+  **The animated heart follows Basel's "Interrupted aortic arch Type II with ventricular septal defect"**
+  (chd-diagrams.com id 86, `050_2`), which is the figure that matches this patient - type B with a VSD.
+  It breaks between the left common carotid and the left subclavian, so the **left subclavian hangs off
+  the duct-fed segment** and is drawn with descending-aortic blood rather than ascending. Note what that
+  implies clinically and what the model cannot say: with the arch interrupted at type B, the LEFT ARM is
+  post-ductal, so a left-arm saturation reads with the legs, not with the right arm. The model lumps the
+  upper body, so it has no separate left-arm value - the drawing shows the anatomy, the numbers do not
+  resolve it.
+
   22q11/DiGeorge association is clinical context only (not modelled).
 
 ### C. Duct- and FO-dependent mixing
