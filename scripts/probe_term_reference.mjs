@@ -13,10 +13,23 @@
 //   The probe also reads rows no current set uses ( svo2_ra, pda_v_rtl,
 //   spo2_post), for sets made later.
 //
+//   scripts/reference/coarctation.json, iaa.json   (docs/CoarctationReference.md; adds the arm-leg
+//                                              gradient, the saturation split and the isthmus Doppler)
+//
 // Usage:
-//   node scripts/probe_term_reference.mjs [scenario] [--ref path.json] [--settle S] [--window W] [--json out.json] [--file path.json]
+//   node scripts/probe_term_reference.mjs [scenario] [--ref path.json] [--settle S] [--window W] [--json out.json] [--file path.json] [--restricted F] [--closed-settle S]
 // A reference set with *_closed rows (the ToF duct-closure test) makes the probe close the duct after the
 // main window, settle again and measure SpO2 and Qp:Qs a second time.
+// A set with *_restricted rows (the arch-obstruction sets) instead runs the full three-state pass: the
+// main window is the duct as the scenario ships it, then the duct is narrowed to --restricted x its own
+// diameter (default 0.3) and finally closed, re-measuring every state-dependent row at each point.
+// The closed state may need far longer to settle than the other two, because the consequences the
+// literature measures there are metabolic rather than haemodynamic: flow falls within a beat, but pH
+// and lactate take hours. A reference set states its own requirement as "closed_settle_s"; --closed-settle
+// overrides it, and without either the closed state settles for --settle like the rest.
+// A row may carry "limitation": a known, deliberate mismatch between the model and the reference. It is
+// flagged "lim" instead of LOW/HIGH and its text is printed under the table, so a documented shortfall is
+// never mistaken for an uninvestigated one.
 
 import fs from "node:fs";
 import { register } from "node:module";
@@ -83,7 +96,10 @@ let raSo2 = 0, raN = 0;
 // so2: in tetralogy of Fallot the PA (the Monitor's SvO2 site) is not mixed venous blood
 let ivciSo2 = 0, svcSo2 = 0, paSo2 = 0;
 // per-beat peak pressures (RV, LV, PA), latched at each ventricular activation: VSD restrictiveness and RVOT gradient
-const beatPk = { rv: -Infinity, lv: -Infinity, pa: -Infinity, q: -Infinity, v: -Infinity, dg: -Infinity }, pkList = { rv: [], lv: [], pa: [], q: [], v: [], dg: [] };
+// aa/ad: the pre- and post-ductal aorta, for the arch-obstruction sets (the arm-leg gradient is the
+// difference of their per-beat peaks, as a cuff measures it; the mean gradient uses the window means)
+const beatPk = { rv: -Infinity, lv: -Infinity, pa: -Infinity, q: -Infinity, v: -Infinity, dg: -Infinity, aa: -Infinity, ad: -Infinity },
+  pkList = { rv: [], lv: [], pa: [], q: [], v: [], dg: [], aa: [], ad: [] };
 // ductal flow direction and Doppler per beat (open duct only): time right-to-left, peak systolic and end-diastolic velocity
 // fetal shunt direction by VOLUME (share of the shunt's volume that goes right-to-left): a step count is polluted by the
 // step-to-step sign chatter of a flap/orifice resistor near zero gradient, a volume share is not
@@ -113,7 +129,7 @@ for (let i = 0; i < steps; i++) {
   model.model_time_total += dt;
   for (const n of flowNames) add(n, M[n]?.flow);
   add("vsd", M.Shunts?.flow_vsd);
-  for (const [k, c] of [["rv", M.RV], ["lv", M.LV], ["pa", M.PA]]) if (c?.pres > beatPk[k]) beatPk[k] = c.pres;
+  for (const [k, c] of [["rv", M.RV], ["lv", M.LV], ["pa", M.PA], ["aa", M.AA], ["ad", M.AD]]) if (c?.pres > beatPk[k]) beatPk[k] = c.pres;
   if (M.RV_PA?.flow > beatPk.q) beatPk.q = M.RV_PA.flow;
   // RVOT jet: the peak velocity while the leaflets are more than half open. The closing transient is
   // excluded on purpose — a vanishing orifice still carries the last of the forward flow and reports a
@@ -183,7 +199,7 @@ for (let i = 0; i < steps; i++) {
   add("ds_vol", M.DS?.vol);
   add("gfr", M.Kidneys?.gfr); // pressure-following, so averaged rather than read at the end
   add("ips", (M.IPSL?.flow ?? 0) + (M.IPSR?.flow ?? 0)); add("alv_po2", ((M.ALL?.po2 ?? NaN) + (M.ALR?.po2 ?? NaN)) / 2); // intrapulmonary shunt, alveolar pO2
-  add("aa_pres", M.AA?.pres); add("la_pres", M.LA?.pres); add("icp", M.Brain?.icp); add("cpp", M.Brain?.cpp); // PVR (mean LA as the wedge) and the cerebral pressures
+  add("aa_pres", M.AA?.pres); add("ad_pres", M.AD?.pres); add("la_pres", M.LA?.pres); add("icp", M.Brain?.icp); add("cpp", M.Brain?.cpp); // PVR (mean LA as the wedge) and the cerebral pressures
   add("urine", M.Kidneys?.urine_flow);
   add("o2_uptake", -((M.GASEX_LL?.flux_o2 ?? 0) + (M.GASEX_RL?.flux_o2 ?? 0))); // mmol per step, +ve = blood takes up O2
   add("co2_out", (M.GASEX_LL?.flux_co2 ?? 0) + (M.GASEX_RL?.flux_co2 ?? 0));
@@ -234,6 +250,22 @@ const tof = {
   duct: perKgMin(acc.AAR_DA), override: (100 * acc.RV_AA) / (acc.RV_AA + acc.LV_AA), vsd_size: M.Shunts?.diameter_vsd,
 };
 
+// aortic-arch-obstruction read-outs (docs/CoarctationReference.md). AA is the pre-ductal aorta (upper body),
+// AD the post-ductal aorta (lower body, and the kidneys and gut); in these scenarios the duct is re-pointed
+// AD <-> PA, so Pda.flow stays positive aorta -> PA and runs NEGATIVE when the duct supplies the lower body.
+// grad_sys is the difference of the per-beat PEAKS, which is what an arm and a leg cuff compare; grad_map is
+// the difference of the true window means. The isthmus velocity comes from the Doppler probe's `dao` site,
+// whose insonated diameter the generator sets to the coarcted isthmus.
+const dopBeat = M.Doppler?.beat ?? {};
+const arch = {
+  grad_map: acc.aa_pres - acc.ad_pres,
+  grad_sys: pk("aa") - pk("ad"),
+  spo2_split: vit.spo2_pre - vit.spo2_post,
+  isthmus_v: dopBeat.dao_vmax,
+  q_isth: perKgMin(acc.AAR_AD),
+  duct_d: M.Pda?.diameter_pa,
+};
+
 const model_values = {
   hr: vit.hr, sbp: vit.sys, dbp: vit.dia, map: vit.map, pp: vit.sys - vit.dia, cvp: vit.cvp, pap_s: vit.pap_s, pap_d: vit.pap_d, pap_m: vit.pap_m,
   lv_edv: toKgMl(acc.lv_edv), lv_esv: toKgMl(acc.lv_esv), lv_sv: toKgMl(acc.lv_sv), lv_ef: acc.lv_ef * 100,
@@ -271,6 +303,7 @@ const model_values = {
   fio2: M.Gas?.fio2, p50: M.Blood?.P50_0, rq: Math.abs(acc.co2_out / acc.o2_uptake),
   incubator_temp: M.Thermoregulation?.env_temp, humidity: (M.Thermoregulation?.rel_humidity ?? NaN) * 100,
   ...tof,
+  ...arch,
 };
 if (FETAL) {
   // shares of combined ventricular output (CVO); duct and foramen flows are positive left-to-right in the
@@ -310,12 +343,63 @@ const extras = {
   ips_pct: (100 * acc.ips) / acc.RV_PA, aa_do2: acc.alv_po2 - vit.po2, // intrapulmonary shunt (% of RV output), alveolar-arterial pO2 difference (mmHg)
   fo_grad_mean: foGradSum / steps, fo_grad_peak: meanOf(foGradPks.slice(1)), // mmHg, LA - RA
   pda_no_flow: M.AAR_DA?.no_flow, fo_no_flow: M.LA_RAIVCI?.no_flow && M.LA_RASVC?.no_flow,
+  // isthmus Doppler waveform (arch-obstruction sets): end-diastolic velocity and the peak/end-diastolic
+  // ratio are the quantitative form of "diastolic run-off"; rl is the share of the beat running backwards
+  isthmus_ved: dopBeat.dao_ved, isthmus_ped: dopBeat.dao_ped, isthmus_ri: dopBeat.dao_ri, isthmus_rl: dopBeat.dao_rl,
+  ad_pres_mean: acc.ad_pres, // true mean of the post-ductal aorta, beside map_mean (the pre-ductal one)
 };
 
 const REF = opt("--ref", null);
 const ref = JSON.parse(fs.readFileSync(REF ?? new URL("./reference/term_neonate_72h.json", import.meta.url), "utf8"));
-// duct-closure test (ToF sets): close the duct, settle, measure SpO2 and Qp:Qs again
-if (ref.variables.some((r) => r.key.endsWith("_closed")) && M.Pda) {
+// --- arch-obstruction duct states (coarctation / IAA sets) ---------------------------------------
+// Those sets describe ONE patient at three points along a single lever, duct diameter: the unsuffixed
+// rows are the duct wide open on PGE1, *_restricted a partly constricted duct (the state the published
+// PGE1 cohorts were actually in, their ducts having largely failed to reopen), *_closed the duct shut.
+// Re-measure everything state-dependent at each point rather than the two values the ToF test takes.
+function archState(settle = SETTLE) {
+  send("POST", "calc", settle);
+  const v = measureVitals(model, send, { window: WINDOW });
+  const n = Math.round(WINDOW / dt);
+  let aaSum = 0, adSum = 0, efSum = 0, isthSum = 0, ductSum = 0;
+  const pkA = [], pkD = []; let bA = -Infinity, bD = -Infinity;
+  for (let i = 0; i < n; i++) {
+    for (const k in M) M[k].step_model();
+    model.model_time_total += dt;
+    aaSum += M.AA?.pres ?? 0; adSum += M.AD?.pres ?? 0; efSum += M.Heart?.lv_ef ?? 0;
+    isthSum += M.AAR_AD?.flow ?? 0; ductSum += M.AAR_DA?.flow ?? 0;
+    if ((M.AA?.pres ?? -Infinity) > bA) bA = M.AA.pres;
+    if ((M.AD?.pres ?? -Infinity) > bD) bD = M.AD.pres;
+    if (M.Heart?.ncc_ventricular === 1) {
+      if (Number.isFinite(bA)) pkA.push(bA);
+      if (Number.isFinite(bD)) pkD.push(bD);
+      bA = -Infinity; bD = -Infinity;
+    }
+  }
+  const d = M.Doppler?.beat ?? {};
+  return {
+    grad_map: aaSum / n - adSum / n,
+    grad_sys: meanOf(pkA.slice(1)) - meanOf(pkD.slice(1)),
+    spo2: v.spo2_pre, spo2_post: v.spo2_post, spo2_split: v.spo2_pre - v.spo2_post,
+    map: v.map, ph: v.ph, lactate: M.Lactate?.arterial_lactate, lv_ef: (efSum / n) * 100,
+    isthmus_v: d.dao_vmax, isthmus_ved: d.dao_ved,
+    q_isth: perKgMin(isthSum / n), duct: perKgMin(ductSum / n), duct_d: M.Pda?.diameter_pa,
+    urine: (M.Kidneys?.urine_flow ?? NaN) * 60 / W,
+    sma: perKgMin((M.AD_INT_ART?.flow ?? NaN)), renal: perKgMin((M.AD_KID_ART?.flow ?? NaN)),
+  };
+}
+// how far the duct is narrowed for the _restricted state, as a fraction of the scenario's own diameter
+const RESTRICTED = Number(opt("--restricted", 0.3));
+// how long the closed state is given to settle: the set's own requirement unless overridden
+const CLOSED_SETTLE = Number(opt("--closed-settle", ref.closed_settle_s ?? SETTLE));
+if (ref.variables.some((r) => r.key.endsWith("_restricted")) && M.Pda) {
+  const base = M.Pda.diameter_relative;
+  for (const [suffix, rel, settle] of [["_restricted", RESTRICTED * base, SETTLE], ["_closed", 0, CLOSED_SETTLE]]) {
+    M.Pda.diameter_relative = rel;
+    for (const [k, v] of Object.entries(archState(settle))) model_values[k + suffix] = v;
+  }
+  M.Pda.diameter_relative = base;
+} else if (ref.variables.some((r) => r.key.endsWith("_closed")) && M.Pda) {
+  // duct-closure test (ToF sets): close the duct, settle, measure SpO2 and Qp:Qs again
   M.Pda.diameter_relative = 0;
   send("POST", "calc", SETTLE);
   const vc = measureVitals(model, send, { window: WINDOW });
@@ -340,13 +424,18 @@ const rows = ref.variables.map((r) => {
     else if (r.high != null && v > r.high) flag = "HIGH";
     else if (z != null && Math.abs(z) > 2) flag = z < 0 ? "LOW" : "HIGH";
   } else flag = "n/a";
-  if (r.model_readout?.startsWith("none")) flag = "ref"; // reference only: no model counterpart (e.g. the fetal set's urine)
-  return { key: r.key, group: r.group, label: r.label, unit: r.unit, model: v, mean: r.mean, sd: r.sd, low: r.low, high: r.high, z, flag, grade: r.grade };
+  // reference only: no model counterpart (the fetal set's urine), or a row kept for its evidence rather
+  // than as a target (anatomy, strain, creatinine, a qualitative Doppler pattern)
+  if (r.model_readout == null || r.model_readout.startsWith("none") || r.model_readout.includes("reference only")) flag = "ref";
+  // a known, documented mismatch: keep the target visible but do not report it as an open failure
+  if (r.limitation && flag !== "ok" && flag !== "ref") flag = "lim";
+  return { key: r.key, group: r.group, label: r.label, unit: r.unit, model: v, mean: r.mean, sd: r.sd, low: r.low, high: r.high, z, flag, grade: r.grade, limitation: r.limitation ?? null };
 });
 
 console.log = _log;
 const f = (x, d = 2) => (x == null || !Number.isFinite(x) ? "—" : Math.abs(x) >= 100 ? x.toFixed(0) : Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(d));
-console.log(`reference probe (${ref.name}) — ${scenario}, ${W} kg, settle ${SETTLE} s, window ${WINDOW} s\n`);
+const closedTxt = CLOSED_SETTLE !== SETTLE ? `, closed-state settle ${CLOSED_SETTLE} s` : "";
+console.log(`reference probe (${ref.name}) — ${scenario}, ${W} kg, settle ${SETTLE} s, window ${WINDOW} s${closedTxt}\n`);
 let group = "";
 for (const r of rows) {
   if (r.group !== group) { group = r.group; console.log(`-- ${group}`); }
@@ -354,6 +443,11 @@ for (const r of rows) {
   const rangeTxt = (r.low != null || r.high != null ? `${f(r.low)}–${f(r.high)}` : "").padStart(12);
   console.log(`${r.label.padEnd(36)} ${f(r.model).padStart(8)}  ref ${refTxt} ${rangeTxt}  ${(r.z == null ? "" : (r.z >= 0 ? "+" : "") + r.z.toFixed(1) + " SD").padStart(8)}  ${r.flag.padEnd(4)} ${r.grade} ${r.unit}`);
 }
+const lims = rows.filter((r) => r.flag === "lim");
+if (lims.length) {
+  console.log("\n-- known limitations (flagged lim, not open failures)");
+  for (const r of lims) console.log(`${r.label}: ${r.limitation}`);
+}
 console.log("\n-- cross-checks");
 for (const [k, v] of Object.entries(extras)) console.log(`${k.padEnd(20)} ${typeof v === "number" ? f(v) : v}`);
-if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ scenario, settle: SETTLE, window: WINDOW, rows, extras }, null, 2));
+if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify({ scenario, settle: SETTLE, closed_settle: CLOSED_SETTLE, window: WINDOW, rows, extras }, null, 2));

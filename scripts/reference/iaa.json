@@ -1,0 +1,856 @@
+{
+ "name": "iaa",
+ "title": "Interrupted aortic arch (type B) with VSD, duct wide open on PGE1",
+ "description": "Term neonate 3.545 kg at 72 h with an interrupted aortic arch: the arch is discontinuous, so the descending aorta and the entire lower body are perfused exclusively right-to-left through a ductus arteriosus held open on prostaglandin E1, with a non-restrictive ventricular septal defect. Read this set as a list of what does not exist: the IAA literature is almost entirely surgical outcomes and anatomy, with no pre-operative haemodynamics, so most rows are borrowed from the coarctation set and graded C.",
+ "state": "calm, incubator, on prostaglandin E1",
+ "compiled": "2026-12-21",
+ "doc": "docs/CoarctationReference.md",
+ "base": "term_neonate_72h",
+ "grades": "A = primary data from neonates with this lesion; B = infant/mixed-age data with the lesion, or a textbook catheter diagram; C = derived, interpolated, or borrowed (from term_neonate_72h, or for IAA from the coarctation set); '-' = reference only, no numeric target exists.",
+ "sources": {
+  "fesseha2005": {
+   "cite": "Fesseha AK et al. Neonates with aortic coarctation and cardiogenic shock. Ann Thorac Surg 2005;79(5):1650-5 (n=13 CoA in cardiogenic shock, 9 +/- 1.1 d). Creatinine and Tei values extracted from the paywalled full text, NOT read directly.",
+   "doi": "10.1016/j.athoracsur.2004.11.023",
+   "pmid": "15854946"
+  },
+  "geva1993": {
+   "cite": "Geva T et al. Echocardiographic predictors of LVOT obstruction after repair of interrupted aortic arch. J Am Coll Cardiol 1993;22(7):1953-60 (n=37 infants, median 5 d; LVOT area 0.64 +/- 0.25 cm2/m2 when LVOTO developed vs 1.70 +/- 1.01; aberrant right subclavian in 16/37). Abstract only - full text 403.",
+   "doi": "10.1016/0735-1097(93)90785-y",
+   "pmid": "8245355"
+  },
+  "granelli2009": {
+   "cite": "de-Wahl Granelli A et al. Impact of pulse oximetry screening on detection of duct dependent congenital heart disease: Swedish study in 39,821 newborns. BMJ 2009;338:a3037 (per-baby pre/post-ductal saturation table, median 38 h; includes 4 IAA and several CoA, room air, not on PGE1).",
+   "doi": "10.1136/bmj.a3037",
+   "pmid": "19131383"
+  },
+  "hysko2023": {
+   "cite": "Hysko K et al. Recovery of biventricular function after catheter intervention or surgery for neonatal coarctation of the aorta. JACC Adv 2023;2(3):100326 (n=26 consecutive neonates, ISOLATED critical CoA, all on PGE1; surgical arm n=16 clinically stable, interventional arm n=10 in/near cardiogenic shock; age 11.4 +/- 4.4 and 14.6 +/- 9.7 d, 3.26-3.31 kg). Errors in the paper are SEM.",
+   "doi": "10.1016/j.jacadv.2023.100326",
+   "pmid": "38939588"
+  },
+  "jonas1994": {
+   "cite": "Jonas RA et al. Outcomes in patients with interrupted aortic arch and VSD: a multiinstitutional study (CHSS). J Thorac Cardiovasc Surg 1994;107(4):1099-113 (n=183 neonates IAA+VSD; smaller VSD is an independent risk factor for death).",
+   "doi": null,
+   "pmid": "8159033"
+  },
+  "lee2010": {
+   "cite": "Lee JY. Clinical presentations of critical cardiac defects in the newborn. Korean J Pediatr 2010;53(6):669-79, case 6 (n=1 term, 9 d, IAA type A + VSD, shock and anuria: arm 70/45 vs leg 50/30, SpO2 95/85, pH 7.30, pCO2 27, HCO3 15, creatinine 110 umol/L, AST 746, HR 160, anuric for the first 2 h). The richest single-patient IAA dataset found.",
+   "doi": "10.3345/kjp.2010.53.6.669",
+   "pmid": "21189937"
+  },
+  "norwood1981": {
+   "cite": "Norwood WI, Stellin GJ. Aortic atresia with interrupted aortic arch: reparative operation. J Thorac Cardiovasc Surg 1981;81(2):239-44 (n=1 neonate, day 3, type C IAA: MPA-to-right-radial systolic gradient 20 mmHg before PGE1, ABOLISHED to 0 with the duct wide open). UNVERIFIED AT SOURCE - numbers from indexed PDF snippets.",
+   "doi": null,
+   "pmid": "7453234"
+  },
+  "rudolph2009": {
+   "cite": "Rudolph AM. Congenital Diseases of the Heart: Clinical-Physiological Considerations, 3rd ed, 2009, ch. 12 'Aortic arch obstruction', Figs 12.4-12.8 (catheter pressures and saturations). Book kept out of the repository.",
+   "doi": null,
+   "pmid": null
+  },
+  "sreeram1993": {
+   "cite": "Sreeram N, Walsh K, Jackson M. Spectral Doppler flow profiles in neonates with obstructive lesions of the aortic arch. Int J Cardiol 1993;40(2):101-10 (n=31 neonates with proven arch obstruction: 19 pre/juxtaductal CoA, 5 postductal, 4 IAA, 3 arch atresia). Abstract read; full text not obtained.",
+   "doi": "10.1016/0167-5273(93)90271-h",
+   "pmid": "8349371"
+  },
+  "term72h": {
+   "cite": "scripts/reference/term_neonate_72h.json - the healthy term 3.545 kg neonate at 72 h this patient is built from (docs/TermNeonateReference.md). Rows marked 'C (borrowed: A)' carry that set's value and its original grade in brackets.",
+   "doi": null,
+   "pmid": null
+  },
+  "yergatti2022": {
+   "cite": "Yergatti MZ et al. Anesthetic management of a neonate with coarctation of the aorta and duct-dependent circulation. Anesth Essays Res 2022;16:283-7 (n=1, day 2, 35+0 wk, 1.70 kg, alprostadil, duct 1.5 mm: SpO2 94 pre / 90 post at FiO2 0.30). The only verified paired pre/post SpO2 on PGE1 in a duct-dependent systemic lesion.",
+   "doi": "10.4103/aer.aer_108_22",
+   "pmid": "36447911"
+  },
+  "zou2021": {
+   "cite": "Zou R et al. Screening coarctation of aorta with clinical and echocardiographic profiles in infants. Congenit Heart Dis 2021;16(2) (n=133 echo-confirmed CoA, median 9 d, GA 38.5 +/- 1.7 wk, BW 2975 +/- 712 g; 72 % with a patent duct, 1 on PGE1; four-limb pulse oximetry). NOT PubMed-indexed - publisher PDF verified.",
+   "doi": "10.32604/CHD.2021.015050",
+   "pmid": null
+  }
+ },
+ "variables": [
+  {
+   "key": "hr",
+   "group": "hemodynamics",
+   "label": "Heart rate",
+   "unit": "bpm",
+   "mean": 118,
+   "sd": 16.6,
+   "low": 91,
+   "high": 145,
+   "range_type": "P5-P95",
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.heart_rate",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No cohort heart rate exists for either lesion; one shocked IAA case ran at 160.",
+   "limitation": null
+  },
+  {
+   "key": "sbp",
+   "group": "hemodynamics",
+   "label": "Systolic BP (pre-ductal)",
+   "unit": "mmHg",
+   "mean": 74,
+   "sd": null,
+   "low": 60,
+   "high": 89,
+   "range_type": "P2.3-P97.7",
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_max",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "dbp",
+   "group": "hemodynamics",
+   "label": "Diastolic BP (pre-ductal)",
+   "unit": "mmHg",
+   "mean": 46,
+   "sd": null,
+   "low": 31,
+   "high": 61,
+   "range_type": "P2.3-P97.7",
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_min",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "map",
+   "group": "hemodynamics",
+   "label": "Mean arterial pressure (pre-ductal)",
+   "unit": "mmHg",
+   "mean": 58,
+   "sd": null,
+   "low": 45,
+   "high": 72,
+   "range_type": "P2.3-P97.7",
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_mean",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "cvp",
+   "group": "hemodynamics",
+   "label": "Central venous pressure",
+   "unit": "mmHg",
+   "mean": null,
+   "sd": null,
+   "low": 2,
+   "high": 8,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: C)",
+   "model_readout": "Monitor.minmax.cvp_pres_mean",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Rudolph Fig. 12.4 gives RA a5 v3 m3 with the duct open, rising to a6 v4 m4 (CoA) / a8 v10 m9 (IAA) as the heart fails.",
+   "limitation": null
+  },
+  {
+   "key": "temp",
+   "group": "metabolism",
+   "label": "Core temperature",
+   "unit": "degC",
+   "mean": 37,
+   "sd": null,
+   "low": 36.5,
+   "high": 37.5,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: C)",
+   "model_readout": "Monitor.temp",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "glucose",
+   "group": "metabolism",
+   "label": "Plasma glucose",
+   "unit": "mmol/L",
+   "mean": 4,
+   "sd": 0.7,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.solutes.glucose",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "hb",
+   "group": "blood",
+   "label": "Hemoglobin",
+   "unit": "g/dL",
+   "mean": 17,
+   "sd": null,
+   "low": 12.8,
+   "high": 21.2,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: B)",
+   "model_readout": "AA.solutes.hemoglobin (mmol/L x 1.611)",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No lesion-specific haemoglobin was found in any CoA or IAA series.",
+   "limitation": null
+  },
+  {
+   "key": "hct",
+   "group": "blood",
+   "label": "Hematocrit",
+   "unit": "%",
+   "mean": 49.5,
+   "sd": null,
+   "low": 37,
+   "high": 62.5,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: B)",
+   "model_readout": "Hb / MCHC",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "pco2",
+   "group": "gases",
+   "label": "pCO2",
+   "unit": "mmHg",
+   "mean": 38.7,
+   "sd": 5.1,
+   "low": 28.5,
+   "high": 48.7,
+   "range_type": "P5-P95",
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.pco2",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. No paired pre/post-ductal blood gases exist in either lesion.",
+   "limitation": null
+  },
+  {
+   "key": "be",
+   "group": "gases",
+   "label": "Base excess",
+   "unit": "mmol/L",
+   "mean": null,
+   "sd": null,
+   "low": -4,
+   "high": 2,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: C)",
+   "model_readout": "AA.be",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. DERIVE BE from the modelled lactate and pH rather than targeting it: the only cohort figure (Hysko -1.8 +/- 1.8 alongside lactate 5.78 and pH 7.24) is internally inconsistent and must not be used.",
+   "limitation": null
+  },
+  {
+   "key": "rr",
+   "group": "breathing",
+   "label": "Respiratory rate",
+   "unit": "/min",
+   "mean": null,
+   "sd": null,
+   "low": 30,
+   "high": 60,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: C)",
+   "model_readout": "Monitor.resp_rate",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "gfr",
+   "group": "kidneys",
+   "label": "GFR",
+   "unit": "mL/min/1.73m2",
+   "mean": 30,
+   "sd": null,
+   "low": 20,
+   "high": 40,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: A/B)",
+   "model_readout": "Kidneys.gfr x 1.73 / BSA",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "spo2",
+   "group": "gases",
+   "label": "SpO2, pre-ductal (right arm)",
+   "unit": "%",
+   "mean": 95.2,
+   "sd": 5.8,
+   "low": 90,
+   "high": 100,
+   "range_type": "mean +/- SD",
+   "method": "four-limb pulse oximetry, quiet",
+   "age": "median 9 d",
+   "n": 133,
+   "sources": [
+    "zou2021",
+    "yergatti2022"
+   ],
+   "grade": "C (borrowed from coarctation)",
+   "model_readout": "Monitor.sao2_pre",
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Zou's 133 echo-confirmed coarctations, 72 % with a patent duct.",
+   "limitation": null
+  },
+  {
+   "key": "ph",
+   "group": "gases",
+   "label": "pH (arterial)",
+   "unit": "-",
+   "mean": 7.395,
+   "sd": 0.037,
+   "low": 7.312,
+   "high": 7.473,
+   "range_type": "P5-P95",
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed from coarctation)",
+   "model_readout": "AA.ph",
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "lactate",
+   "group": "metabolism",
+   "label": "Lactate",
+   "unit": "mmol/L",
+   "mean": 1.4,
+   "sd": null,
+   "low": 0.8,
+   "high": 3.3,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed from coarctation)",
+   "model_readout": "Lactate.arterial_lactate",
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target.",
+   "limitation": null
+  },
+  {
+   "key": "urine",
+   "group": "kidneys",
+   "label": "Urine output",
+   "unit": "mL/kg/h",
+   "mean": null,
+   "sd": null,
+   "low": 1,
+   "high": 3,
+   "range_type": null,
+   "method": "see term_neonate_72h",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "C (borrowed: C)",
+   "model_readout": "Kidneys.urine_flow x 60 / weight",
+   "notes": "Borrowed from term_neonate_72h: no CoA/IAA-specific neonatal value exists. With the duct wide open the systemic circulation is close to normal (Rudolph Fig. 12.4), so the healthy term value is the baseline target. Urine output is the usable renal read-out here: creatinine is a lagging, insensitive marker in a 3.5 kg neonate (only 6.6 % 'renal dysfunction' against a 23 % shock rate), and the engine has no creatinine. A shocked IAA case was anuric for its first 2 h.",
+   "limitation": null
+  },
+  {
+   "key": "creatinine",
+   "group": "kidneys",
+   "label": "Serum creatinine",
+   "unit": "umol/L",
+   "mean": 48,
+   "sd": 14,
+   "low": 19,
+   "high": 85,
+   "range_type": "mean +/- SD",
+   "method": "serum, immediately pre-operative",
+   "age": "day 3 (72 h)",
+   "n": 13,
+   "sources": [
+    "fesseha2005",
+    "lee2010"
+   ],
+   "grade": "C (borrowed from coarctation)",
+   "model_readout": null,
+   "notes": "Borrowed from the coarctation set: no IAA cohort value exists for this variable at any age. No creatinine in the engine - reference only. 48 +/- 14 before repair, 58 +/- 13 at diagnosis, 110 in one frank-shock IAA case.",
+   "limitation": null
+  },
+  {
+   "key": "qs",
+   "group": "flows",
+   "label": "Systemic output",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "term72h"
+   ],
+   "grade": "-",
+   "model_readout": "(LV_AA flow) - ductal Ao->PA flow, per kg",
+   "notes": "REFERENCE ONLY - no cardiac output, LV output or RV output has ever been published for either lesion at any age. Healthy term LVO is 196 (108-284) for orientation only.",
+   "limitation": null
+  },
+  {
+   "key": "rvo",
+   "group": "flows",
+   "label": "Right ventricular output",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "Monitor.flows.rvo / weight",
+   "notes": "REFERENCE ONLY, but DIRECTIONAL: the RV supplies the lower body through the duct as well as the lungs, so RVO must exceed the healthy 199 mL/kg/min and exceed LVO. No published value.",
+   "limitation": null
+  },
+  {
+   "key": "duct",
+   "group": "shunts",
+   "label": "Ductal flow (Ao->PA positive)",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "sreeram1993"
+   ],
+   "grade": "-",
+   "model_readout": "Pda.flow / weight",
+   "notes": "REFERENCE ONLY - no duct flow or flow fraction is published for either lesion. DIRECTION is known: predominantly right-to-left (PA -> descending aorta) and BIDIRECTIONAL in most pre/juxtaductal coarctations (Sreeram, n=31).",
+   "limitation": null
+  },
+  {
+   "key": "duct_d",
+   "group": "shunts",
+   "label": "Ductal diameter at the pulmonary end",
+   "unit": "mm",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "hysko2023"
+   ],
+   "grade": "-",
+   "model_readout": "Pda.diameter_pa",
+   "notes": "REFERENCE ONLY - no measurement exists for a term neonate on PGE1 in either lesion. Hysko plotted duct diameter against PGE1 dose but published no numbers. This is the LEVER that moves the patient between the three states.",
+   "limitation": null
+  },
+  {
+   "key": "pap_s",
+   "group": "hemodynamics",
+   "label": "PA systolic pressure",
+   "unit": "mmHg",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "C (derived)",
+   "model_readout": "Monitor.minmax.pap_pres_max",
+   "notes": "REFERENCE ONLY, but constrained: a wide duct transmits systemic pressure to the pulmonary artery, so PA systolic should approach aortic systolic (Rudolph Fig. 12.7 for IAA: PA 80/8 against an ascending aorta of 80/45). No neonatal pre-operative PA pressure is published for either lesion. The 62 +/- 8 mmHg figure from late-presenting IAA is 1-15-year-olds with established pulmonary vascular disease and MUST NOT be used.",
+   "limitation": null
+  },
+  {
+   "key": "po2",
+   "group": "gases",
+   "label": "PaO2 (pre-ductal)",
+   "unit": "mmHg",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "reference only: fixed by spo2 and the oxyhaemoglobin dissociation curve",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "AA.po2 - reference only, no numeric target",
+   "notes": "REFERENCE ONLY, but DIRECTIONAL: expect it BELOW the healthy term baby's 60-90. That range was borrowed from a baby saturating 96-98 %; this patient's ascending aorta carries left ventricular blood diluted by right-to-left shunting across a non-restrictive VSD, so it saturates ~94 and, on fetal haemoglobin's left-shifted curve (P50 ~19-20 mmHg), that is a PaO2 near 58. The row is not independent - it is fixed by spo2 - so targeting it as well would double-count the same evidence. No IAA cohort blood gas exists at any age.",
+   "limitation": null
+  },
+  {
+   "key": "lv_ef",
+   "group": "heart",
+   "label": "LV ejection fraction",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "reference only: no IAA cohort echo exists; the coarctation range does not apply",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "Heart.lv_ef * 100 - reference only, no numeric target",
+   "notes": "REFERENCE ONLY, but DIRECTIONAL, and the direction is the teaching point. The coarctation set's 56.4-69.9 was measured in ventricles with an INTACT septum, which must pump their whole output against the obstruction. This ventricle has a non-restrictive VSD venting into a lower-pressure pulmonary artery, so part of its stroke volume leaves against little afterload and the ejection fraction reads HIGH - around 70 here - even though Rudolph expects the opposite outcome over time: the combination of increased volume AND pressure load 'is likely to result in early development of cardiac failure'. A preserved or high ejection fraction in this lesion is therefore not reassurance, and should not be read as one. Falling EF belongs to the restricted and closed states, where the vent closes with the duct.",
+   "limitation": null
+  },
+  {
+   "key": "spo2_post",
+   "group": "gases",
+   "label": "SpO2, post-ductal (leg)",
+   "unit": "%",
+   "mean": 85,
+   "sd": null,
+   "low": 79,
+   "high": 91,
+   "range_type": "derived: pre-ductal minus the derived split",
+   "method": "derived: the legs are perfused by PULMONARY ARTERIAL blood through the duct, so post-ductal saturation is pulmonary arterial saturation (Rudolph: 85-88 %)",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B (derived)",
+   "model_readout": "Monitor.sao2_post",
+   "notes": "NOT BORROWED FROM THE COARCTATION SET, unlike almost every other row here, and this is the one variable where borrowing would be wrong rather than merely weak. In coarctation the legs are fed by the aorta and read ~94.5; in an interrupted arch they are fed by the pulmonary artery, so they read whatever the pulmonary artery reads. The three gas rows are not independent: this one is fixed by spo2 and spo2_split, and is listed so the pass states the lower body's saturation explicitly rather than leaving it implied. Assumes the right arm is pre-ductal - see spo2_split. NOTE THE MARGIN: the build sits at 79.3 against a lower bound of 79, i.e. it passes by 0.3 of a point, and it sits there BY DESIGN - holding pulmonary resistance at x2.0 buys lower-body perfusion at the cost of post-ductal saturation (x1.0 gave 84.3 but starved the lower body). Treat a failure of this row after an unrelated change as a boundary artefact to re-measure, not necessarily as a regression.",
+   "limitation": null
+  },
+  {
+   "key": "q_isth",
+   "group": "flows",
+   "label": "Antegrade isthmus flow",
+   "unit": "mL/kg/min",
+   "mean": 0,
+   "sd": null,
+   "low": 0,
+   "high": 0,
+   "range_type": null,
+   "method": "definition of the lesion",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "A",
+   "model_readout": "AAR_AD.flow / weight",
+   "notes": "ZERO by definition - the arch is discontinuous. The entire lower body is perfused right-to-left through the duct. This is the one IAA row that is not a borrowing.",
+   "limitation": null
+  },
+  {
+   "key": "grad_sys",
+   "group": "coarc",
+   "label": "Pre-post-ductal SYSTOLIC gradient, duct wide",
+   "unit": "mmHg",
+   "mean": 0,
+   "sd": null,
+   "low": 0,
+   "high": 8,
+   "range_type": null,
+   "method": "catheter, MPA vs right radial",
+   "age": "day 3 (72 h)",
+   "n": 1,
+   "sources": [
+    "norwood1981",
+    "rudolph2009"
+   ],
+   "grade": "A (n=1), UNVERIFIED",
+   "model_readout": "per-beat max AA.pres - per-beat max AD.pres",
+   "notes": "THE MOST DIRECT EVIDENCE for the whole design, and the weakest: Norwood's single day-3 neonate had a 20 mmHg systolic gradient before PGE1 that was ABOLISHED to 0 with the duct wide open, with no significant fall in systolic pressure, and no detectable PA-to-descending-aorta gradient. The numbers come from indexed PDF snippets and could NOT be verified at source - obtain the paper before relying on them. Rudolph Fig. 12.7 is consistent: ascending m56 against descending m50.",
+   "limitation": null
+  },
+  {
+   "key": "grad_sys_restricted",
+   "group": "coarc",
+   "label": "Arm-leg SYSTOLIC gradient, duct constricted",
+   "unit": "mmHg",
+   "mean": 20,
+   "sd": null,
+   "low": 10,
+   "high": 30,
+   "range_type": null,
+   "method": "cuff, arm 70/45 vs leg 50/30",
+   "age": "9 d",
+   "n": 1,
+   "sources": [
+    "lee2010",
+    "rudolph2009"
+   ],
+   "grade": "A (n=1)",
+   "model_readout": "per-beat max AA.pres - per-beat max AD.pres (restricted-duct state)",
+   "notes": "A single shocked IAA case; Rudolph Fig. 12.8 is the textbook equivalent. This row is _restricted rather than _closed deliberately: in an interrupted arch the duct IS the aorta, so a fully closed duct is not a teaching state but an arrest. The probe still measures the closed state and reports it without a verdict.",
+   "limitation": null
+  },
+  {
+   "key": "spo2_split_restricted",
+   "group": "coarc",
+   "label": "Pre- minus post-ductal SpO2, duct constricted",
+   "unit": "%",
+   "mean": 10,
+   "sd": null,
+   "low": 4,
+   "high": 16,
+   "range_type": null,
+   "method": "pulse oximetry, 95 pre / 85 post",
+   "age": "9 d",
+   "n": 1,
+   "sources": [
+    "lee2010"
+   ],
+   "grade": "A (n=1)",
+   "model_readout": "Monitor.sao2_pre - Monitor.sao2_post (restricted-duct state)",
+   "notes": "The split widens as the duct narrows, because the lower body loses flow faster than it loses saturation.",
+   "limitation": null
+  },
+  {
+   "key": "spo2_split",
+   "group": "coarc",
+   "label": "Pre- minus post-ductal SpO2 (right arm PRE-ductal)",
+   "unit": "%",
+   "mean": 10,
+   "sd": null,
+   "low": 4,
+   "high": 16,
+   "range_type": "derived from Rudolph's PA saturation of 85-88 %",
+   "method": "derived: duct-delivered blood is pulmonary arterial blood, so the split is ascending-aortic saturation minus PA saturation",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009",
+    "granelli2009",
+    "lee2010"
+   ],
+   "grade": "B (derived)",
+   "model_readout": "Monitor.sao2_pre - Monitor.sao2_post",
+   "notes": "WHICH ARM, NOT WHICH BLOOD. This row assumes the right arm is PRE-ductal, which is how the model is wired (Monitor.sao2_pre hangs off the ascending aorta). For that anatomy Rudolph is explicit: 'in type B interruption both arms will have higher oxygen saturations' - a visible split is correct. The target is derived from his mechanism: a large ventricular left-to-right shunt raises PULMONARY ARTERIAL saturation to 85-88 %, and that is exactly the blood the duct delivers to the lower body, so against a normal ascending aorta the split is ~8-12. His 'often not large' is a comparison with systemic venous blood, not with zero. WHY THE PUBLISHED FIGURE IS SMALLER: Granelli's four screened babies ran -2 to +6, and the likeliest reason is anatomical, not haemodynamic - 'if the right subclavian artery has an anomalous origin from the descending aorta, the saturation will be the same as in the legs', i.e. the right arm is post-ductal too. That is common in type B and the screening studies do not report arch anatomy. A build with an aberrant right subclavian would need a near-zero target; this one does not. See the 'Which limbs are post-ductal' row. THE SIGN CAN REVERSE, but not in this lesion: Rudolph attributes a descending aorta more saturated than the ascending to aortopulmonary transposition or Taussig-Bing with arch interruption, and to double-outlet right ventricle, where venous blood reaches the ASCENDING aorta. (An earlier version of this note asserted the reversal for this lesion on the strength of Fig. 12.7. Rudolph's TEXT is what is checked here and it says otherwise; the figure's circled saturations could not be read - p. 303 was not obtained - so no claim is made about the figure either way.) No paired pre/post saturation on PGE1 is published anywhere.",
+   "limitation": null
+  },
+  {
+   "key": "arch_pattern",
+   "group": "coarc",
+   "label": "Proximal-arch Doppler profile",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "PW/CW Doppler",
+   "age": "day 3 (72 h)",
+   "n": 4,
+   "sources": [
+    "sreeram1993"
+   ],
+   "grade": "A/B",
+   "model_readout": "Doppler site 'dao' waveform - qualitative, reference only",
+   "notes": "THE CLEANEST IAA-vs-COARCTATION DISCRIMINATOR: in IAA the proximal arch shows a SYSTOLIC SIGNAL ONLY, with no diastolic component, whereas coarctation shows prominent diastolic flow upstream of the obstruction. The increased velocity recorded 'from the distal arch' in IAA is ductal flow, not arch flow.",
+   "limitation": null
+  },
+  {
+   "key": "vsd_size",
+   "group": "shunts",
+   "label": "Ventricular septal defect",
+   "unit": "mm",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "jonas1994",
+    "geva1993"
+   ],
+   "grade": "-",
+   "model_readout": "Shunts.diameter_vsd",
+   "notes": "REFERENCE ONLY - no absolute VSD dimension is published in any accessible IAA source. A VSD is present in over 90 % (characteristically a posterior-malalignment conoventricular defect), and a SMALLER VSD is an independent risk factor for death (CHSS, n=183). Model it as non-restrictive.",
+   "limitation": null
+  },
+  {
+   "key": "qp_qs",
+   "group": "shunts",
+   "label": "Qp:Qs",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "pulmonary venous return (LL_VEN_PV + RL_VEN_PV) / qs",
+   "notes": "REFERENCE ONLY - never measured in any IAA population at any age. Rudolph's text expects a left-to-right shunt despite a high PVR, because arch obstruction plus subvalvar stenosis loads the LV heavily.",
+   "limitation": null
+  },
+  {
+   "key": "pa_so2",
+   "group": "gases",
+   "label": "PA oxygen saturation",
+   "unit": "%",
+   "mean": 85,
+   "sd": null,
+   "low": 75,
+   "high": 95,
+   "range_type": null,
+   "method": "catheter (Rudolph Fig. 12.7)",
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B",
+   "model_readout": "PA.so2",
+   "notes": "No measured value exists in any IAA population. Rudolph's figure shows 85 %, raised above systemic venous by the left-to-right VSD shunt - which is exactly why the lower body can be better saturated than the upper.",
+   "limitation": null
+  },
+  {
+   "key": "limb_anatomy",
+   "group": "coarc",
+   "label": "Which limbs are post-ductal",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [
+    "geva1993"
+   ],
+   "grade": "B",
+   "model_readout": null,
+   "notes": "A MODELLING DECISION, not a measurement. In type B interruption the LEFT ARM is post-ductal as well as the legs; with an aberrant right subclavian (16 of 37 in Geva's cohort) ALL FOUR limbs are post-ductal and there is no arm-leg gradient at any duct size. This model has one upper-body compartment, so it represents the common case: right arm pre-ductal, everything else post-ductal.",
+   "limitation": null
+  },
+  {
+   "key": "subclavian_steal",
+   "group": "coarc",
+   "label": "Retrograde left subclavian flow",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": null,
+   "age": "day 3 (72 h)",
+   "n": null,
+   "sources": [],
+   "grade": "C",
+   "model_readout": null,
+   "notes": "REFERENCE ONLY, and not representable: the model has a single lumped upper-body bed with no separate subclavian. Clinically, retrograde left subclavian flow marks a RESTRICTING duct - a wide duct transmits PA pressure to the descending aorta and the subclavians, so the steal is silent until the duct narrows.",
+   "limitation": null
+  }
+ ]
+}
