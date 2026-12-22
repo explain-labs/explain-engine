@@ -15,9 +15,13 @@
 //
 //   scripts/reference/coarctation.json, iaa.json   (docs/CoarctationReference.md; adds the arm-leg
 //                                              gradient, the saturation split and the isthmus Doppler)
+//   scripts/reference/tapvc.json, tapvc_obstructed.json  (docs/TapvcReference.md; adds the anomalous
+//                                              channel's pressure, gradient, jet and flow, the pulmonary
+//                                              capillary pressure and flooded fraction, the obligatory
+//                                              atrial shunt and the PA/systemic pressure ratio)
 //
 // Usage:
-//   node scripts/probe_term_reference.mjs [scenario] [--ref path.json] [--settle S] [--window W] [--json out.json] [--file path.json] [--restricted F] [--closed-settle S]
+//   node scripts/probe_term_reference.mjs [scenario] [--ref path.json] [--settle S] [--window W] [--json out.json] [--file path.json] [--restricted F] [--closed-settle S] [--duct-open R]
 // A reference set with *_closed rows (the ToF duct-closure test) makes the probe close the duct after the
 // main window, settle again and measure SpO2 and Qp:Qs a second time.
 // A set with *_restricted rows (the arch-obstruction sets) instead runs the full three-state pass: the
@@ -27,6 +31,10 @@
 // literature measures there are metabolic rather than haemodynamic: flow falls within a beat, but pH
 // and lactate take hours. A reference set states its own requirement as "closed_settle_s"; --closed-settle
 // overrides it, and without either the closed state settles for --settle like the rest.
+// A set with *_duct_open rows (the TAPVC sets) runs the manoeuvre the other way round: the obstructed TAPVC
+// patient ships with a closed duct, so the probe OPENS it to --duct-open x the full relative diameter (the set's
+// own "duct_open_rel"), settles and re-measures. Opening it should LOWER SpO2 and lower the pulmonary venous
+// pressure and oedema at the same time - the arc that makes PGE1 the wrong drug in this lesion.
 // A row may carry "limitation": a known, deliberate mismatch between the model and the reference. It is
 // flagged "lim" instead of LOW/HIGH and its text is printed under the table, so a documented shortfall is
 // never mistaken for an uninvestigated one.
@@ -88,6 +96,11 @@ const steps = Math.round(WINDOW / dt);
 // fetal scenarios (placenta running, cord patent): flow shares, umbilical and
 // site gases, and the umbilical Fick uptake, the way the fetal reference values were measured
 const FETAL = M.Placenta?.placenta_running === true && M.Placenta?.umb_clamped === false;
+// the anomalous pulmonary venous channel and the oedema model, by model_type rather than by name: the TAPVC
+// scenarios call the channel "Tapvc", but nothing in the engine requires that name.
+const byType = (t) => Object.values(M).find((m) => m?.model_type === t && m?.is_enabled);
+const PVC = byType("PulmonaryVenousConnection");
+const EDEMA = byType("PulmonaryEdema");
 const fetalFlows = ["PL_UMB_VEN_IVCI", "PAAL_LL_ART", "PAAR_RL_ART"];
 const gasSites = { uv: "PL_UMB_VEN", ua: "PL_UMB_ART", aa: "AA", dao: "AD", ivc: "IVCI", svc: "SVC" };
 const gasAcc = {}; let gasN = 0;
@@ -200,6 +213,15 @@ for (let i = 0; i < steps; i++) {
   add("gfr", M.Kidneys?.gfr); // pressure-following, so averaged rather than read at the end
   add("ips", (M.IPSL?.flow ?? 0) + (M.IPSR?.flow ?? 0)); add("alv_po2", ((M.ALL?.po2 ?? NaN) + (M.ALR?.po2 ?? NaN)) / 2); // intrapulmonary shunt, alveolar pO2
   add("aa_pres", M.AA?.pres); add("ad_pres", M.AD?.pres); add("la_pres", M.LA?.pres); add("icp", M.Brain?.icp); add("cpp", M.Brain?.cpp); // PVR (mean LA as the wedge) and the cerebral pressures
+  // anomalous pulmonary venous connection (TAPVC sets): the confluence pressure is the wedge-equivalent — the
+  // pressure the lung drains AGAINST, which in this lesion is upstream of the left atrium and therefore has no
+  // relation to it. Gradient and flow come from the channel model, not from the resistor, because the resistor
+  // carries the linearised Bernoulli term and its own pressures are the raw ones.
+  if (PVC) {
+    add("pv_pres", M.PV?.pres); add("pvc_grad", PVC.pres_gradient); add("pvc_flow", PVC.flow);
+    add("pc_cap", (M.LL_CAP?.pres + M.RL_CAP?.pres) / 2);
+    add("flooded", 50 * ((EDEMA?.fraction_left ?? 0) + (EDEMA?.fraction_right ?? 0))); // mean of the two lungs, in %
+  }
   add("urine", M.Kidneys?.urine_flow);
   add("o2_uptake", -((M.GASEX_LL?.flux_o2 ?? 0) + (M.GASEX_RL?.flux_o2 ?? 0))); // mmol per step, +ve = blood takes up O2
   add("co2_out", (M.GASEX_LL?.flux_co2 ?? 0) + (M.GASEX_RL?.flux_co2 ?? 0));
@@ -266,6 +288,26 @@ const arch = {
   duct_d: M.Pda?.diameter_pa,
 };
 
+// total anomalous pulmonary venous connection read-outs (docs/TapvcReference.md). The whole pulmonary venous
+// return leaves through ONE channel (the vertical vein), so its flow is the pulmonary venous return and its
+// gradient is the pulmonary venous hypertension. The left atrium is downstream of the atrial communication,
+// not of the lungs, so pawp (mean LA) is NOT the wedge pressure here — pv_pres is. The atrial shunt is
+// obligatory and right-to-left, so it is reported POSITIVE in the right-to-left direction, unlike the fo row.
+// rd_ld is a surrogate: the model has no chamber dimensions, so the ratio of the cube roots of the
+// end-diastolic volumes stands in for the echo RV/LV inner-diameter ratio (see the row's note).
+const tapvc = !PVC ? {} : {
+  pv_pres: acc.pv_pres, pawp_pv_grad: acc.pv_pres - acc.la_pres,
+  pvc_grad: acc.pvc_grad, pvc_grad_max: PVC.pres_gradient_max,
+  pvc_v: dopBeat.pvc_vmax, pvc_vmean: dopBeat.pvc_vmean,
+  pvc_flow: perKgMin(acc.pvc_flow), pvc_d: PVC.diameter_stenosis_eff,
+  pc_cap: acc.pc_cap, flooded: acc.flooded,
+  asd_size: M.Shunts?.diameter_fo, asd_flow: -perKgMin(acc.LA_RAIVCI + acc.LA_RASVC),
+  pap_map: vit.pap_m / vit.map,
+  pa_v: dopBeat.pv_vmax, aa_v: dopBeat.av_vmax, mv_e: dopBeat.mv_e,
+  lv_sv_ml: acc.lv_sv * 1000,
+  rd_ld: Math.cbrt(acc.rv_edv / acc.lv_edv),
+};
+
 const model_values = {
   hr: vit.hr, sbp: vit.sys, dbp: vit.dia, map: vit.map, pp: vit.sys - vit.dia, cvp: vit.cvp, pap_s: vit.pap_s, pap_d: vit.pap_d, pap_m: vit.pap_m,
   lv_edv: toKgMl(acc.lv_edv), lv_esv: toKgMl(acc.lv_esv), lv_sv: toKgMl(acc.lv_sv), lv_ef: acc.lv_ef * 100,
@@ -304,6 +346,7 @@ const model_values = {
   incubator_temp: M.Thermoregulation?.env_temp, humidity: (M.Thermoregulation?.rel_humidity ?? NaN) * 100,
   ...tof,
   ...arch,
+  ...tapvc,
 };
 if (FETAL) {
   // shares of combined ventricular output (CVO); duct and foramen flows are positive left-to-right in the
@@ -347,6 +390,12 @@ const extras = {
   // ratio are the quantitative form of "diastolic run-off"; rl is the share of the beat running backwards
   isthmus_ved: dopBeat.dao_ved, isthmus_ped: dopBeat.dao_ped, isthmus_ri: dopBeat.dao_ri, isthmus_rl: dopBeat.dao_rl,
   ad_pres_mean: acc.ad_pres, // true mean of the post-ductal aorta, beside map_mean (the pre-ductal one)
+  // anomalous pulmonary venous channel cross-checks: the Doppler probe's own 4v2 gradient beside the model's
+  // true pressure difference, the oedema loop's target and threshold, and the channel's own resistance terms
+  pvc_pg_max: dopBeat.pvc_pg_max, pvc_pg_mean: dopBeat.pvc_pg_mean, pvc_rl: dopBeat.pvc_rl,
+  edema_target: EDEMA ? 50 * (EDEMA.target_left + EDEMA.target_right) : undefined,
+  edema_threshold: EDEMA?.pres_threshold, edema_oncotic: EDEMA?.oncotic_plasma,
+  pvc_res: PVC?.res, pvc_b: PVC?.bernoulli_b, pvc_d_channel: PVC?.diameter_eff,
 };
 
 const REF = opt("--ref", null);
@@ -412,6 +461,39 @@ if (ref.variables.some((r) => r.key.endsWith("_restricted")) && M.Pda) {
     qsc += (M.LV_AA?.flow ?? 0) + (M.RV_AA?.flow ?? 0) - (M.AAR_DA?.flow ?? 0);
   }
   Object.assign(model_values, { spo2_closed: vc.spo2_pre, qp_qs_closed: qpc / qsc, map_closed: vc.map, ph_closed: vc.ph });
+}
+
+// --- the TAPVC duct manoeuvre (*_duct_open rows) -------------------------------------------------
+// The obstructed TAPVC patient ships with a CLOSED duct, so its lever runs the other way from the arch
+// sets': the manoeuvre is to OPEN the duct. Rudolph's teaching point is that a wide duct caps pulmonary
+// artery pressure at systemic and shunts right-to-left, which lowers pulmonary flow and pulmonary venous
+// pressure — LESS oedema, WORSE hypoxaemia — so PGE1 is the wrong drug. The set declares how wide with
+// "duct_open_rel" (relative diameter, as Pda.diameter_relative takes it); --duct-open overrides it.
+const DUCT_OPEN_REL = Number(opt("--duct-open", ref.duct_open_rel ?? 1.0));
+if (ref.variables.some((r) => r.key.endsWith("_duct_open")) && M.Pda && PVC) {
+  const base = M.Pda.diameter_relative;
+  M.Pda.diameter_relative = DUCT_OPEN_REL;
+  send("POST", "calc", SETTLE);
+  const vd = measureVitals(model, send, { window: WINDOW });
+  const n = Math.round(WINDOW / dt);
+  let pvSum = 0, floodSum = 0, gradSum = 0, qpSum = 0, qsSum = 0, ductSum = 0, pcSum = 0;
+  for (let i = 0; i < n; i++) {
+    for (const k in M) M[k].step_model();
+    model.model_time_total += dt;
+    pvSum += M.PV?.pres ?? 0; gradSum += PVC.pres_gradient ?? 0;
+    floodSum += 50 * ((EDEMA?.fraction_left ?? 0) + (EDEMA?.fraction_right ?? 0));
+    pcSum += ((M.LL_CAP?.pres ?? 0) + (M.RL_CAP?.pres ?? 0)) / 2;
+    qpSum += (M.LL_VEN_PV?.flow ?? 0) + (M.RL_VEN_PV?.flow ?? 0);
+    qsSum += (M.LV_AA?.flow ?? 0) + (M.RV_AA?.flow ?? 0) - (M.AAR_DA?.flow ?? 0);
+    ductSum += M.AAR_DA?.flow ?? 0;
+  }
+  Object.assign(model_values, {
+    spo2_duct_open: vd.spo2_pre, pv_pres_duct_open: pvSum / n, pvc_grad_duct_open: gradSum / n,
+    flooded_duct_open: floodSum / n, pc_cap_duct_open: pcSum / n, qp_qs_duct_open: qpSum / qsSum,
+    pda_duct_open: perKgMin(ductSum / n), map_duct_open: vd.map,
+    pap_map_duct_open: vd.pap_m / vd.map,
+  });
+  M.Pda.diameter_relative = base;
 }
 
 const rows = ref.variables.map((r) => {
