@@ -113,6 +113,8 @@ const TAPVC = {
     fo: Number(opt("--fo", 8.0)),
     duct_rel: Number(opt("--duct-rel", 0.0)), // closed; Xiang found a duct in only 25 % of unobstructed
     pvr: Number(opt("--pvr", 1.0)), // no reactive constriction: the channel is wide, the veins are not hypertensive
+    rv_emax: Number(opt("--rv-emax", 1.0)), // the unobstructed RV is volume-loaded, not pressure-loaded
+    rv_wall: flag("--rv-wall"),
     title: "TAPVC, SUPRACARDIAC, UNOBSTRUCTED",
     label: "TAPVC, supracardiac, unobstructed",
     desc:
@@ -128,10 +130,14 @@ const TAPVC = {
       "the obstructed state.",
   },
   tapvc_obstructed: {
-    // the pinch. Tighter than the open-loop table suggests, because the oedema it causes diverts
-    // pulmonary flow (hypoxic vasoconstriction), and the falling flow relieves the gradient - the
-    // self-limiting balance Rudolph describes. Calibrated against docs/TapvcReference.md.
-    stenosis: Number(opt("--stenosis", 2.2)),
+    // The pinch, and the whole lever. 2.8 mm reproduces Rudolph Fig 13.4 - a wedge of 20 mmHg and an
+    // aortic saturation of 65-68 - which is the state a baby actually PRESENTS in: severe but
+    // survivable, with a jet of about 2 m/s. Narrowing further walks the same patient to Fig 13.5
+    // (2.2 mm: wedge 29, saturation 54, his most severe figure), widening it back relieves the
+    // obstruction. Note the lumen is tighter than an open-loop calculation suggests, because the
+    // oedema it causes diverts pulmonary flow and the falling flow then relieves the gradient - the
+    // self-limiting balance Rudolph describes. Ladder in docs/TapvcReference.md.
+    stenosis: Number(opt("--stenosis", 2.8)),
     // Xiang 2022: obstructed ASD 7.21 +/- 1.91 mm, significantly smaller than unobstructed (P = .002)
     fo: Number(opt("--fo", 7.0)),
     // closed, so pulmonary artery pressure can exceed aortic (Rudolph: "if there is no communication
@@ -139,6 +145,13 @@ const TAPVC = {
     // artery often exceeds that in the aorta"). Opening it is the teaching manoeuvre.
     duct_rel: Number(opt("--duct-rel", 0.0)),
     pvr: Number(opt("--pvr", 1.0)), // reactive arteriolar constriction; see PVR_VESSELS above
+    // The pressure-loaded right ventricle (section C3). 1.75 is the value at which pulmonary artery
+    // pressure just crosses aortic - "often exceeds", as Rudolph puts it, not hugely exceeds - and at
+    // which the gradient lands on his Fig 13.5 wedge of 28. Raising it further keeps lifting both the
+    // pressure and, counter-intuitively, the saturation: a stronger ventricle drives MORE flow through
+    // the obstruction, so Qp:Qs rises with the gradient.
+    rv_emax: Number(opt("--rv-emax", 1.75)),
+    rv_wall: flag("--rv-wall"),
     title: "TAPVC, SUPRACARDIAC, OBSTRUCTED",
     label: "TAPVC, supracardiac, obstructed",
     desc:
@@ -286,6 +299,24 @@ for (const key of keys) {
   if (cfg.pvr && cfg.pvr !== 1) {
     for (const n of PVR_VESSELS) { M[n].r_for *= cfg.pvr; M[n].r_back *= cfg.pvr; }
     log.push(`C2 PVR: x${cfg.pvr} (reactive arteriolar constriction induced by pulmonary venous hypertension)`);
+  }
+
+  // ---- C3. the pressure-loaded right ventricle -------------------------------------------------------
+  // Rudolph says pulmonary artery pressure in obstructed anomalous drainage "often exceeds that in the
+  // aorta", and the engine will not produce that from resistance alone: both circuits hang in parallel
+  // off a SHARED right atrium, so raising pulmonary arteriolar resistance makes the right ventricle do
+  // less work rather than generate more pressure (measured: PVR x2 left PAP at 36.8 instead of 36.4,
+  // and stole flow to the systemic side). Suprasystemic pressure needs a ventricle that can drive it.
+  // That is justified rather than convenient: in these infants "pulmonary vascular smooth muscle was
+  // markedly increased in pulmonary arterioles" from fetal life (Rudolph ch 13, citing the obstructed
+  // series), so the right ventricle arrives at birth already pressure-loaded. Same lever as hlhs.
+  if (cfg.rv_emax && cfg.rv_emax !== 1) {
+    M.RV.el_max *= cfg.rv_emax;
+    log.push(`C3 RV: el_max x${cfg.rv_emax} (pressure-loaded since fetal life, so it can drive a suprasystemic PA)`);
+  }
+  if (cfg.rv_wall) {
+    M.HeartFunction.wall_frac_rv = M.HeartFunction.wall_frac_lv;
+    log.push("C3 RV: wall_frac_rv = wall_frac_lv (a thick wall, so HeartFunction does not read the load as mismatch)");
   }
 
   // ---- D. the small left heart (optional) ---------------------------------------------------------------

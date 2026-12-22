@@ -140,6 +140,15 @@ export class PulmonaryEdema extends BaseModelClass {
     this._bed_left = models[this.bed_left] || null;
     this._bed_right = models[this.bed_right] || null;
     this._resp = models[this.respiration] || null;
+
+    // Adopt whatever fraction the definition carries as ALREADY WRITTEN. A scenario serialized while
+    // flooded saves both this model's fraction_* and Respiration's atelectasis_*, which already
+    // includes it - but _written_* is a local and does not survive. Starting it at zero makes the first
+    // update post the whole fraction a second time, doubling the oedema on every reload. (Found by the
+    // probe: a scenario built at SpO2 71 reloaded at 41.)
+    this._written_left = this.fraction_left;
+    this._written_right = this.fraction_right;
+
     this._is_initialized = true;
   }
 

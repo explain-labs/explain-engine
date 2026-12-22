@@ -17,5 +17,7 @@
   "fetus_30wk",
   "fetus_36wk",
   "coarctation",
-  "iaa"
+  "iaa",
+  "tapvc",
+  "tapvc_obstructed"
 ]
