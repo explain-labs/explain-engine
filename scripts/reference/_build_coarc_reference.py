@@ -595,17 +595,32 @@ def iaa_rows():
     haemodynamics at all."""
     keep = {"hr", "sbp", "dbp", "map", "cvp", "temp", "glucose", "hb", "hct", "pco2", "po2", "be",
             "rr", "gfr", "ph", "lactate", "urine", "creatinine", "lv_ef", "qs", "rvo", "duct",
-            "duct_d", "pap_s", "spo2", "spo2_post"}
+            "duct_d", "pap_s", "spo2"}
     r = [dict(x) for x in coarctation_rows() if x["key"] in keep]
 
     for x in r:
         # every borrowed-from-CoA row drops a grade: these are now two steps from primary data
-        if x["key"] in {"ph", "lactate", "lv_ef", "creatinine", "spo2", "spo2_post"}:
+        if x["key"] in {"ph", "lactate", "lv_ef", "creatinine", "spo2"}:
             x["grade"] = "C (borrowed from coarctation)"
             x["notes"] = ("Borrowed from the coarctation set: no IAA cohort value exists for this "
                           "variable at any age. ") + (x["notes"] or "")
 
     r += [
+        row("spo2_post", "gases", "SpO2, post-ductal (leg)", "%",
+            mean=85, low=79, high=91,
+            range_type="derived: pre-ductal minus the derived split",
+            method="derived: the legs are perfused by PULMONARY ARTERIAL blood through the duct, so "
+                   "post-ductal saturation is pulmonary arterial saturation (Rudolph: 85-88 %)",
+            n=None, sources=["rudolph2009"], grade="B (derived)",
+            model_readout="Monitor.sao2_post",
+            notes="NOT BORROWED FROM THE COARCTATION SET, unlike almost every other row here, and "
+                  "this is the one variable where borrowing would be wrong rather than merely weak. "
+                  "In coarctation the legs are fed by the aorta and read ~94.5; in an interrupted "
+                  "arch they are fed by the pulmonary artery, so they read whatever the pulmonary "
+                  "artery reads. The three gas rows are not independent: this one is fixed by spo2 "
+                  "and spo2_split, and is listed so the pass states the lower body's saturation "
+                  "explicitly rather than leaving it implied. Assumes the right arm is pre-ductal - "
+                  "see spo2_split."),
         row("q_isth", "flows", "Antegrade isthmus flow", "mL/kg/min",
             mean=0, low=0, high=0,
             method="definition of the lesion", sources=["rudolph2009"], grade="A",
@@ -641,25 +656,38 @@ def iaa_rows():
             model_readout="Monitor.sao2_pre - Monitor.sao2_post (restricted-duct state)",
             notes="The split widens as the duct narrows, because the lower body loses flow faster than "
                   "it loses saturation."),
-        row("spo2_split", "coarc", "Pre- minus post-ductal SpO2", "%",
-            mean=2, low=-2, high=6, range_type="per-baby spread across 4 cases",
-            method="right hand + foot pulse oximetry, median 38 h", n=4,
-            sources=["granelli2009", "lee2010", "rudolph2009"], grade="A",
+        row("spo2_split", "coarc",
+            "Pre- minus post-ductal SpO2 (right arm PRE-ductal)", "%",
+            mean=10, low=4, high=16, range_type="derived from Rudolph's PA saturation of 85-88 %",
+            method="derived: duct-delivered blood is pulmonary arterial blood, so the split is "
+                   "ascending-aortic saturation minus PA saturation",
+            n=None,
+            sources=["rudolph2009", "granelli2009", "lee2010"], grade="B (derived)",
             model_readout="Monitor.sao2_pre - Monitor.sao2_post",
-            notes="SOURCES CONFLICT HERE; read the range as weakly held. Granelli's four babies "
-                  "ran -2 to +6, the only direct paired measurement and the basis of this row (n=4, "
-                  "screening pulse oximetry). Rudolph's text implies a LARGER split for this lesion: "
-                  "a big ventricular left-to-right shunt raises PULMONARY ARTERIAL saturation to "
-                  "85-88 %, and that is the blood the duct delivers to the lower body, so against a "
-                  "normal ascending aorta the split is ~8-12. He calls that 'often not large' by "
-                  "comparison with systemic venous blood, NOT by comparison with zero. THE SIGN CAN "
-                  "REVERSE, but not in this lesion: Rudolph attributes a descending aorta more "
-                  "saturated than the ascending to aortopulmonary transposition or Taussig-Bing with "
-                  "arch interruption, and to double-outlet right ventricle, where venous blood is "
-                  "directed into the ASCENDING aorta - not to interrupted arch with a plain VSD. (An "
-                  "earlier version of this note misattributed that reversal to this lesion, citing "
-                  "Fig. 12.7; corrected here.) No paired pre/post saturation on PGE1 is published "
-                  "anywhere. Do not hard-code a sign."),
+            notes="WHICH ARM, NOT WHICH BLOOD. This row assumes the right arm is PRE-ductal, which "
+                  "is how the model is wired (Monitor.sao2_pre hangs off the ascending aorta). For "
+                  "that anatomy Rudolph is explicit: 'in type B interruption both arms will have "
+                  "higher oxygen saturations' - a visible split is correct. The target is derived "
+                  "from his mechanism: a large ventricular left-to-right shunt raises PULMONARY "
+                  "ARTERIAL saturation to 85-88 %, and that is exactly the blood the duct delivers "
+                  "to the lower body, so against a normal ascending aorta the split is ~8-12. His "
+                  "'often not large' is a comparison with systemic venous blood, not with zero. "
+                  "WHY THE PUBLISHED FIGURE IS SMALLER: Granelli's four screened babies ran -2 to "
+                  "+6, and the likeliest reason is anatomical, not haemodynamic - 'if the right "
+                  "subclavian artery has an anomalous origin from the descending aorta, the "
+                  "saturation will be the same as in the legs', i.e. the right arm is post-ductal "
+                  "too. That is common in type B and the screening studies do not report arch "
+                  "anatomy. A build with an aberrant right subclavian would need a near-zero target; "
+                  "this one does not. See the 'Which limbs are post-ductal' row. "
+                  "THE SIGN CAN REVERSE, but not in this lesion: Rudolph attributes a descending "
+                  "aorta more saturated than the ascending to aortopulmonary transposition or "
+                  "Taussig-Bing with arch interruption, and to double-outlet right ventricle, where "
+                  "venous blood reaches the ASCENDING aorta. (An earlier version of this note "
+                  "asserted the reversal for this lesion on the strength of Fig. 12.7. Rudolph's "
+                  "TEXT is what is checked here and it says otherwise; the figure's circled "
+                  "saturations could not be read - p. 303 was not obtained - so no claim is made "
+                  "about the figure either way.) "
+                  "No paired pre/post saturation on PGE1 is published anywhere."),
         row("arch_pattern", "coarc", "Proximal-arch Doppler profile", "-",
             method="PW/CW Doppler", n=4,
             sources=["sreeram1993"], grade="A/B",

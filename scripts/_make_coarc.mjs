@@ -99,16 +99,39 @@ const COARC = {
     interrupted: true, // AD.no_flow: no antegrade flow at all
     vsd: Number(opt("--vsd", 6)), // non-restrictive; present in over 90 % of interrupted arches
     // In an interrupted arch the duct IS the descending aorta - every drop the lower body gets passes
-    // through it - so it is far wider than the duct of a coarctation, and the pulmonary resistance is
-    // left at the term baby's (the big VSD, not a raised PVR, is what lifts pulmonary artery pressure
-    // to systemic here).
+    // through it - so it is far wider than the duct of a coarctation. Measured: it drops only 0.7 mmHg
+    // at this flow, and widening it to 8 or 10 mm changes nothing, so the duct is not what limits lower-
+    // body perfusion. PULMONARY ARTERY PRESSURE is. Because the arch is interrupted, the upper and lower
+    // body are two separate circulations: the lower body is perfused at whatever pressure the RIGHT
+    // ventricle sustains, and that is set by how much of its output runs off into the lungs in diastole.
+    // At the term baby's PVR the lungs took 315 mL/kg/min and the lower body only 71 (against 110 in the
+    // healthy term baby), with a descending aortic mean of 44 against an ascending 56 - contradicting
+    // Rudolph, who says that while the duct is widely patent "pulses in the lower extremities are
+    // palpable and no blood pressure difference is noted between the arms and legs". x2.0 restores lower-
+    // body flow to 84 and the descending mean to 49. This is Rudolph's own mechanism (a large systemic-
+    // to-pulmonary communication impedes the normal decline of pulmonary vascular resistance), and it is
+    // why the first build's x1.0 was wrong: this patient has a 6 mm VSD AND a wide duct, so it should
+    // hold PVR up MORE than the coarctation patient (x1.5), not less.
+    // The cost, measured: the saturation split widens (12.3 -> 15.2) because less pulmonary flow returns
+    // less oxygenated blood. That is accepted - see the spo2_split row in scripts/reference/iaa.json for
+    // why the split's target is the weakly held number and the lower-body pressure is not.
     duct_mm: Number(opt("--duct", 6.0)),
-    pvr: Number(opt("--pvr", 1.0)),
+    pvr: Number(opt("--pvr", 2.0)),
     isthmus_d: null,
     // Subvalvar left ventricular outflow obstruction, characteristic of type B: the posterior-malalignment
     // VSD pushes the outlet septum into the LV outflow tract. It is not decoration - it is what sends left
-    // ventricular blood through the defect into the pulmonary artery and thence the duct, which is why the
-    // LOWER body can be better saturated than the upper (Rudolph Fig. 12.7: ascending 85 %, descending 95 %).
+    // ventricular blood through the defect into the pulmonary artery and thence the duct, which is what
+    // keeps the lower body's saturation up at all.
+    // CORRECTION: an earlier version of this comment claimed the lower body can be BETTER saturated than
+    // the upper, citing Rudolph Fig. 12.7. That is the wrong lesion. Rudolph attributes a descending aorta
+    // more saturated than the ascending to aortopulmonary transposition or Taussig-Bing with arch
+    // interruption, and to double-outlet right ventricle - where venous blood reaches the ASCENDING aorta.
+    // For plain type B he says the opposite: "in type B interruption both arms will have higher oxygen
+    // saturations". The one way the split vanishes in this lesion is anatomical rather than haemodynamic -
+    // "if the right subclavian artery has an anomalous origin from the descending aorta, the saturation
+    // will be the same as in the legs" - i.e. the right arm is post-ductal too. This model wires sao2_pre
+    // to the ascending aorta, so it represents type B WITHOUT an aberrant right subclavian, and a visible
+    // split is the correct answer for that anatomy.
     // Geva 1993 measured an LVOT area of 0.64 +/- 0.25 cm2/m2 where obstruction developed against
     // 1.70 +/- 1.01 normal; an area ratio of 0.38 is a diameter ratio of about 0.6.
     lvoto: Number(opt("--lvoto", 0.6)), // multiplier on the aortic valve diameter
@@ -117,8 +140,9 @@ const COARC = {
       "Term neonate (3.5 kg, 72 h) with an interrupted aortic arch: the arch is discontinuous, so the " +
       "descending aorta and the entire lower body are perfused exclusively right-to-left through the " +
       "ductus arteriosus, held open on prostaglandin E1, with a non-restrictive ventricular septal " +
-      "defect. Because the defect streams left-ventricular blood into the pulmonary artery and thence " +
-      "the duct, the lower body may be BETTER saturated than the upper. A duct-dependent systemic " +
+      "defect. The defect streams left-ventricular blood into the pulmonary artery and thence the duct, " +
+      "which is what keeps the lower body's saturation up, but the legs still read lower than the right " +
+      "arm: this build is type B without an aberrant right subclavian. A duct-dependent systemic " +
       "lesion, strongly associated with 22q11 deletion, that collapses into shock as the duct closes.",
   },
 };
