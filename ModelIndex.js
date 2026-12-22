@@ -20,6 +20,7 @@ export { MaternalPlacenta } from "./component_models/MaternalPlacenta";
 export { Shunts } from "./component_models/Shunts";
 export { Pda } from "./component_models/Pda";
 export { Coarctation } from "./component_models/Coarctation";
+export { PulmonaryVenousConnection } from "./component_models/PulmonaryVenousConnection";
 
 export { Heart } from "./component_models/Heart";
 export { Mob } from "./component_models/Mob";
@@ -33,6 +34,7 @@ export { Breathing } from "./component_models/Breathing";
 export { Apnea } from "./component_models/Apnea";
 export { Respiration } from "./component_models/Respiration";
 export { Surfactant } from "./component_models/Surfactant";
+export { PulmonaryEdema } from "./component_models/PulmonaryEdema";
 
 export { Ans } from "./component_models/Ans";
 export { AnsAfferent } from "./component_models/AnsAfferent";
