@@ -192,9 +192,29 @@ before `build()` because `comp_to` is resolved into a reference during `init_mod
 
 ## 10. Usage in the scenarios
 
-Instantiated as `Tapvc` in `tapvc` and `tapvc_obstructed`, both built by `scripts/_make_tapvc.mjs` from
-the `term_neonate_72h` baseline. The lumen is the lever, and the ladder below is **measured on the
-running model** (72 h, duct closed, ANS on, right-ventricular `el_max` ×1.0) rather than computed:
+Instantiated as `Tapvc` in `tapvc`, `tapvc_obstructed` and `tapvc_cardiac`, all built by
+`scripts/_make_tapvc.mjs` from the `term_neonate_72h` baseline.
+
+**`outlet` is what makes one Darling type rather than another**, and it is why the model declares it
+instead of reading the resistor's resolved `comp_to`: an object reference cannot tell anything
+downstream where the channel goes, and the heart view needs to know.
+
+| scenario | `outlet` | `length` | `diameter_stenosis` | type |
+|---|---|---|---|---|
+| `tapvc` | `VUB` (upper-body pool → SVC) | 40 mm | 8 mm | supracardiac, unobstructed |
+| `tapvc_obstructed` | `VUB` | 40 mm | **2.8 mm** | supracardiac, obstructed |
+| `tapvc_cardiac` | `RAIVCI` (the right atrium) | **12 mm** | 8 mm | cardiac, via the coronary sinus |
+
+**Length, not lumen, is what makes the cardiac type benign.** Poiseuille resistance scales with
+length, so the same 8 mm channel over 12 mm instead of 40 costs about a third of the gradient — and
+that is the whole quantitative content of Xiang's obstruction rates, which run 7/8 infracardiac,
+22/42 supracardiac and **0/13 cardiac**, in the order of how far the blood has to travel. There is no
+coronary sinus compartment in the engine and none is needed: a sinus that empties into the right
+atrium *is* a right-atrial connection as far as the circulation is concerned, and what the sinus adds
+is anatomy, which the drawings carry.
+
+The lumen is the lever for the supracardiac pair, and the ladder below is **measured on the running
+model** (72 h, duct closed, ANS on, right-ventricular `el_max` ×1.0) rather than computed:
 
 | `diameter_stenosis` | PV pressure | gradient | jet | SpO₂ | flooded |
 |---|---|---|---|---|---|

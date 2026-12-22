@@ -109,6 +109,13 @@ export class PulmonaryVenousConnection extends BaseModelClass {
     // the compartment the channel starts at, used for viscosity and the pressure gradient. Empty =
     // take it from the resistor's own resolved inlet.
     this.inlet = "PV";
+    // The compartment it empties INTO, which is what makes this lesion one Darling type rather than
+    // another: a systemic vein for the supracardiac and infracardiac types, the right atrium itself
+    // for the cardiac type. The model only needs it for the outlet pressure, and would manage without
+    // it by reading the resistor's resolved comp_to - but naming it here is what lets anything else
+    // know the route, which a resolved object reference does not survive serialization to tell. Empty
+    // = fall back on the resistor.
+    this.outlet = "";
 
     // Defaults describe an UNOBSTRUCTED wide channel, so a bare instance is harmless and the
     // scenario only has to narrow it. See the calibration table in docs/PulmonaryVenousConnection.md:
@@ -154,6 +161,7 @@ export class PulmonaryVenousConnection extends BaseModelClass {
     // -----------------------------------------------
     this._res = null;    // the Resistor this model drives
     this._inlet = null;  // the confluence compartment (viscosity and inlet pressure)
+    this._outlet = null; // the compartment it empties into (outlet pressure)
     this._heart = null;  // Heart, for the beat boundary of the per-beat envelope
     this._beat_jmax = -Infinity;
     this._beat_jmin = Infinity;
@@ -166,6 +174,7 @@ export class PulmonaryVenousConnection extends BaseModelClass {
     super.init_model(args);
     this._res = this._model_engine.models[this.resistor] || null;
     this._inlet = (this.inlet && this._model_engine.models[this.inlet]) || null;
+    this._outlet = (this.outlet && this._model_engine.models[this.outlet]) || null;
     this._heart = this._model_engine.models["Heart"] || null;
     this._is_initialized = true;
   }
@@ -223,7 +232,7 @@ export class PulmonaryVenousConnection extends BaseModelClass {
     // ----- pressures and flow (read before the resistor is rewritten) -----
     this.flow = res_model.flow;
     this.pres_in = inlet?.pres ?? 0.0;
-    this.pres_out = res_model._comp_to?.pres ?? 0.0;
+    this.pres_out = (this._outlet ?? res_model._comp_to)?.pres ?? 0.0;
     this.pres_gradient = this.pres_in - this.pres_out;
 
     // ----- atretic channel: seal it -----

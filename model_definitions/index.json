@@ -19,5 +19,6 @@
   "coarctation",
   "iaa",
   "tapvc",
-  "tapvc_obstructed"
+  "tapvc_obstructed",
+  "tapvc_cardiac"
 ]

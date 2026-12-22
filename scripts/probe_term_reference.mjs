@@ -299,7 +299,7 @@ const tapvc = !PVC ? {} : {
   pv_pres: acc.pv_pres, pawp_pv_grad: acc.pv_pres - acc.la_pres,
   pvc_grad: acc.pvc_grad, pvc_grad_max: PVC.pres_gradient_max,
   pvc_v: dopBeat.pvc_vmax, pvc_vmean: dopBeat.pvc_vmean,
-  pvc_flow: perKgMin(acc.pvc_flow), pvc_d: PVC.diameter_stenosis_eff,
+  pvc_flow: perKgMin(acc.pvc_flow), pvc_d: PVC.diameter_stenosis_eff, pvc_route: PVC.length,
   pc_cap: acc.pc_cap, flooded: acc.flooded,
   asd_size: M.Shunts?.diameter_fo, asd_flow: -perKgMin(acc.LA_RAIVCI + acc.LA_RASVC),
   pap_map: vit.pap_m / vit.map,

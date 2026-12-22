@@ -81,9 +81,12 @@ const OUT = opt("--out", null);
 const DIAGRAM_ONLY = flag("--diagram-only");
 const SECONDS = Number(opt("--seconds", 120));
 // where the vertical vein lands. VUB (the upper-body venous pool, wired VUB -> SVC) is the faithful
-// target for a connection via the INNOMINATE vein, which collects the head and arm return before
-// emptying into the cava; SVC is the alternative, and what an earlier build on the old engine used.
-const DEST = opt("--dest", "VUB");
+// Overrides the variant's own destination. Each one carries its own in the lever table, because what
+// the pulmonary veins drain INTO is the Darling type: VUB (the upper-body pool the innominate vein
+// empties into) for the supracardiac patients, RAIVCI (the right atrium, which the coronary sinus
+// opens into) for the cardiac one. SVC is the alternative supracardiac target, and what an earlier
+// build on the old engine used.
+const DEST = opt("--dest", null);
 const SMALL_LEFT_HEART = flag("--small-left-heart");
 
 // The pulmonary arterioles. Rudolph names THREE mechanisms of pulmonary arterial hypertension in
@@ -98,8 +101,7 @@ const PVR_VESSELS = ["PAAL", "PAAR", "LL_ART", "RL_ART", "LL_CAP", "RL_CAP"];
 // ---- shared settings -------------------------------------------------------------------------------
 const CFG = {
   age_days: 3,          // 72 h, as the baseline
-  channel_mm: Number(opt("--channel", 8.0)),  // the unpinched vertical/innominate vein
-  length_mm: 40.0,      // confluence -> cava
+  channel_mm: Number(opt("--channel", 8.0)),  // the unpinched anomalous channel
   stenosis_length: 8.0, // the pinch where the vein crosses the left PA and bronchus
   discharge_coeff: 0.8,
 };
@@ -109,6 +111,11 @@ const TAPVC = {
   tapvc: {
     // no stenosis: the narrowed segment is as wide as the channel, so the two behave as one tube
     stenosis: Number(opt("--stenosis", CFG.channel_mm)),
+    dest: DEST ?? "VUB", // the innominate vein, which empties into the superior cava
+    length: 40.0,        // confluence -> vertical vein -> innominate vein -> cava
+    route: "confluence -> vertical vein -> innominate vein -> cava",
+    connector: "VERTICAL VEIN",
+    channel_desc: "anomalous pulmonary venous channel (confluence -> vertical vein -> innominate vein -> cava)",
     // Xiang 2022: unobstructed ASD 9.98 +/- 4.37 mm, "rarely restrictive"
     fo: Number(opt("--fo", 8.0)),
     duct_rel: Number(opt("--duct-rel", 0.0)), // closed; Xiang found a duct in only 25 % of unobstructed
@@ -140,6 +147,11 @@ const TAPVC = {
     // oedema it causes diverts pulmonary flow and the falling flow then relieves the gradient - the
     // self-limiting balance Rudolph describes. Ladder in docs/TapvcReference.md.
     stenosis: Number(opt("--stenosis", 2.8)),
+    dest: DEST ?? "VUB",
+    length: 40.0,
+    route: "confluence -> OBSTRUCTED vertical vein -> innominate vein -> cava",
+    connector: "VERTICAL VEIN",
+    channel_desc: "anomalous pulmonary venous channel (confluence -> vertical vein -> innominate vein -> cava)",
     // Xiang 2022: obstructed ASD 7.21 +/- 1.91 mm, significantly smaller than unobstructed (P = .002)
     fo: Number(opt("--fo", 7.0)),
     // closed, so pulmonary artery pressure can exceed aortic (Rudolph: "if there is no communication
@@ -171,6 +183,50 @@ const TAPVC = {
       "foramen-ovale-dependent, not duct-dependent. Opening the duct lowers pulmonary venous pressure " +
       "and the oedema but makes the hypoxaemia WORSE, which is the teaching point.",
   },
+  // Darling type II. The benign end of the spectrum, and the reason the set is worth having: Xiang
+  // found pulmonary venous obstruction in 22/42 supracardiac, 7/8 infracardiac and 0/13 CARDIAC cases,
+  // because the drainage vein of this type is the shortest there is. Its whole clinical story is the
+  // contrast with tapvc_obstructed - the same complete mixing, the same obligate atrial shunt, and
+  // none of the dam.
+  tapvc_cardiac: {
+    stenosis: Number(opt("--stenosis", CFG.channel_mm)), // no narrowing: this type does not obstruct
+    // The coronary sinus opens into the right atrium beside the tricuspid valve, so the engine's
+    // IVC-side atrium is the right target. There is no coronary sinus compartment to drain into - and
+    // there need not be, because a sinus that empties into the right atrium IS a right-atrial
+    // connection as far as the circulation is concerned. What the sinus adds is anatomy, not
+    // physiology: the drawings carry it, the model does not.
+    dest: DEST ?? "RAIVCI",
+    // The point of the type. 12 mm against 40: the confluence sits immediately behind the left atrium
+    // and the sinus runs along the atrioventricular groove into the right atrium, a few centimetres
+    // where the supracardiac route climbs the mediastinum. Resistance scales with length, so at the
+    // same lumen this channel drops about a third of the gradient the supracardiac one does, and that
+    // is the whole of why it does not obstruct.
+    length: 12.0,
+    route: "confluence -> coronary sinus -> right atrium",
+    connector: "CORONARY SINUS",
+    channel_desc: "anomalous pulmonary venous channel (confluence -> coronary sinus -> right atrium)",
+    // Xiang's unobstructed mean, 9.98 +/- 4.37 mm: every cardiac-type case in his series was in the
+    // unobstructed group, so the unobstructed ASD is the one that belongs here.
+    fo: Number(opt("--fo", 9.0)),
+    duct_rel: Number(opt("--duct-rel", 0.0)), // closed, as in 75 % of unobstructed cases
+    pvr: Number(opt("--pvr", 1.0)),
+    rv_emax: Number(opt("--rv-emax", 1.0)), // volume-loaded, not pressure-loaded
+    rv_wall: flag("--rv-wall"),
+    title: "TAPVC, CARDIAC, VIA CORONARY SINUS",
+    label: "TAPVC, cardiac, via coronary sinus",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with total anomalous pulmonary venous connection, cardiac type: the " +
+      "four pulmonary veins meet in a confluence behind the left atrium and empty through a dilated " +
+      "CORONARY SINUS into the right atrium. No connection reaches the left atrium, so mixing is " +
+      "complete in the right atrium and the left heart is filled only by an obligatory right-to-left " +
+      "shunt across the atrial septum - the same physiology as the supracardiac patients. What differs " +
+      "is the drainage route: it is the shortest of the four Darling types, a few centimetres along " +
+      "the atrioventricular groove rather than a climb up the mediastinum, and it is the type that " +
+      "essentially never obstructs (0 of 13 in Xiang 2022). So there is no pulmonary venous " +
+      "hypertension, no oedema, no suprasystemic pulmonary artery pressure and no emergency - a " +
+      "comfortable blue baby whose only lesion is where the blood goes. Read it beside " +
+      "tapvc_obstructed: same mixing, opposite outlook.",
+  },
 };
 
 const keys = flag("--all") ? Object.keys(TAPVC) : argv.filter((a) => !a.startsWith("-") && TAPVC[a]);
@@ -197,8 +253,8 @@ function tapvcDiagram(baseDiagram, cfg) {
   // and silently ignore anything else - an earlier version of this function passed a `connectors`
   // callback, which did nothing at all: the duct stayed drawn and the caption still read NORMAL NEONATE.
   if (dc.PV_LA) {
-    dc.PV_LA.dbcTo = DEST;
-    dc.PV_LA.label = "VERTICAL VEIN";
+    dc.PV_LA.dbcTo = cfg.dest;
+    dc.PV_LA.label = cfg.connector;
     dc.PV_LA.layout.path.type = "straight";
     dc.PV_LA.layout.path.accent = SHUNT_TONE;
     // 0.22 keeps the caption up near the pulmonary veins: the vertical vein and the foramen ovale
@@ -246,20 +302,21 @@ for (const key of keys) {
   // model. The destination's `inputs` list is deliberately NOT touched: a BloodVessel adopts only
   // resistors named "<input>_<itself>", so PV_LA stays free-standing and the model below keeps control
   // of its resistance.
-  D.Circulation.components.PV_LA.comp_to = DEST;
+  D.Circulation.components.PV_LA.comp_to = cfg.dest;
 
   // ---- A2. the anomalous channel ---------------------------------------------------------------------
   D.Tapvc = {
     name: "Tapvc",
-    description: "anomalous pulmonary venous channel (confluence -> vertical vein -> innominate vein -> SVC)",
+    description: cfg.channel_desc ?? "anomalous pulmonary venous channel",
     model_type: "PulmonaryVenousConnection",
     is_enabled: true,
     components: {},
     resistor: "PV_LA",
     inlet: "PV",
+    outlet: cfg.dest,
     diameter: CFG.channel_mm,
     diameter_stenosis: cfg.stenosis,
-    length: CFG.length_mm,
+    length: cfg.length,
     stenosis_length: CFG.stenosis_length,
     discharge_coeff: CFG.discharge_coeff,
   };
@@ -298,8 +355,8 @@ for (const key of keys) {
   if (!model?.models) { say(`${key}: build failed for the term_neonate_72h baseline`); process.exit(1); }
   const M = model.models;
   const log = [];
-  log.push(`A reroute: PV_LA.comp_to = "${DEST}" (confluence -> vertical vein -> innominate -> cava)`);
-  log.push(`A2 channel: ${CFG.channel_mm} mm over ${CFG.length_mm} mm, narrowed to ${cfg.stenosis} mm over ${CFG.stenosis_length} mm`);
+  log.push(`A reroute: PV_LA.comp_to = "${cfg.dest}" (${cfg.route})`);
+  log.push(`A2 channel: ${CFG.channel_mm} mm over ${cfg.length} mm, narrowed to ${cfg.stenosis} mm over ${CFG.stenosis_length} mm`);
 
   // ---- B. the obligatory atrial shunt ------------------------------------------------------------------
   // This carries the ENTIRE filling of the left heart, right-to-left. fo_lr_factor is left at the term

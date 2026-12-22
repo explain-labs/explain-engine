@@ -1,19 +1,36 @@
-# Supracardiac TAPVC at 72 h: literature reference values
+# TAPVC at 72 h: literature reference values
 
-Reference values for validating two scenarios built from `term_neonate_72h`: a term neonate of
+Reference values for validating three scenarios built from `term_neonate_72h`: a term neonate of
 3.545 kg at 72 h postnatal age, in an incubator, in room air, breathing spontaneously, on no
 prostaglandin.
 
-| Scenario | Lesion | Vertical vein | Duct | Atrial communication | Reference set |
-|---|---|---|---|---|---|
-| `tapvc` | TAPVC, supracardiac via the innominate vein | wide (8 mm) | closed | 8.0 mm | [`tapvc.json`](../scripts/reference/tapvc.json) |
-| `tapvc_obstructed` | the same, obstructed where the vein crosses the left bronchus | **2.8 mm** | closed | 7.0 mm | [`tapvc_obstructed.json`](../scripts/reference/tapvc_obstructed.json) |
+| Scenario | Darling type | Channel | Route | Duct | ASD | Reference set |
+|---|---|---|---|---|---|---|
+| `tapvc` | I, supracardiac | wide (8 mm) | 40 mm, to the innominate vein | closed | 8.0 mm | [`tapvc.json`](../scripts/reference/tapvc.json) |
+| `tapvc_obstructed` | I, supracardiac | **2.8 mm** | 40 mm, pinched at the left bronchus | closed | 7.0 mm | [`tapvc_obstructed.json`](../scripts/reference/tapvc_obstructed.json) |
+| `tapvc_cardiac` | II, cardiac | wide (8 mm) | **12 mm**, to the coronary sinus | closed | 9.0 mm | [`tapvc_cardiac.json`](../scripts/reference/tapvc_cardiac.json) |
 
-The two patients differ in **one number**: the narrowest lumen of the vertical vein, plus the
-consequences the generator attaches to it (a slightly smaller atrial communication, after Xiang, and
-a pressure-loaded right ventricle). Everything else — anatomy, weight, age, blood, lungs — is
-identical, so the pair is a controlled comparison and most of what either set says is said by
-contrast with the other.
+All three are **the same patient**, differing only in where the pulmonary veins go and how far they
+have to travel to get there. Everything else — weight, age, blood, lungs, heart — is identical, so
+the set is a controlled comparison and most of what any one of them says is said by contrast with the
+others.
+
+| | `tapvc` | `tapvc_obstructed` | `tapvc_cardiac` |
+|---|---|---|---|
+| confluence pressure | 5.9 mmHg | **31.1** | **3.3** |
+| gradient / jet | 0.6 mmHg / 0.35 m/s | **29 / 2.6** | 0.7 / 1.27 |
+| SpO₂ | 78.8 % | **71.3 %** | **82.0 %** |
+| **SVC saturation** | **81 %** | **81 %** | **65 %** |
+| SVC flow | ~295 mL/kg/min | ~293 | **83** |
+| mean PA / mean systemic | 0.47 | **1.05** | 0.38 |
+| flooded lung | 0 % | **34.5 %** | 0 % |
+
+Two of those rows are the bedside discriminators. **The caval saturation and flow separate the types**:
+a supracardiac connection pours the whole pulmonary venous return into the superior cava, which runs
+oxygenated at three to four times normal flow — the dilated cava that gives the snowman heart on the
+chest film — while a cardiac connection empties into the atrium and leaves the cava entirely normal,
+65 % and 83 mL/kg/min. **The gradient separates obstructed from not**, and only the supracardiac
+patient has one.
 
 Each JSON has one entry per variable, in the same format as
 [`term_neonate_72h.json`](../scripts/reference/term_neonate_72h.json) (value, range, method, age,
@@ -338,6 +355,45 @@ finding: the healthy term 72 h baby reads the same 1.68 m/s aortic peak (against
 neonatal 1.0–1.3) and the same 0.59 m/s mitral E with an E/A of 0.86 (against Jain's 1.1).
 `probe_doppler.mjs term_neonate_72h` prints both comparisons itself. Part of the gap is also Xiang's
 denominator — his cohort spans 1 day to 5 years and both velocities rise with age.
+
+## Length, not lumen: why the cardiac type cannot obstruct
+
+Xiang's obstruction rates fall in one order, and it is not the order of lumen size:
+
+| Darling type | obstructed | draining channel |
+|---|---|---|
+| III infracardiac | 7/8 (88 %) | longest — through the diaphragm into the portal vein |
+| I supracardiac | 22/42 (52 %) | long — up the mediastinum, across the left pulmonary artery |
+| IV mixed | 1/7 (14 %) | — |
+| **II cardiac** | **0/13 (0 %)** | **shortest — along the atrioventricular groove** |
+
+Xiang states the rule outright: *the longer the draining vein connecting to the right atrium, the
+higher the incidence of obstruction; the infracardiac and cardiac types have the longest and shortest
+drainage vein respectively.* Poiseuille resistance is proportional to length, so the model reproduces
+this without being told to — `tapvc_cardiac` carries the **same 8 mm lumen** as `tapvc` over **12 mm
+instead of 40**, and that alone takes the confluence pressure from 5.9 to 3.3 mmHg. The engine has no
+mechanism by which the cardiac type *could* obstruct at a normal lumen, which is the right answer.
+
+This is why the set ships no obstructed cardiac patient. A restrictive coronary sinus ostium is
+described, but it is rare, and a scenario shipped for it would misrepresent a type whose defining
+epidemiological fact is that none of thirteen consecutive cases obstructed.
+
+**A second effect of the route, found by measurement rather than looked for.** Holding everything else
+identical and changing only the destination:
+
+| `outlet` | SpO₂ | Qp:Qs | foramen flow |
+|---|---|---|---|
+| `RAIVCI` (the atrium) | **82.3 %** | 1.13 | **293 mL/kg/min** |
+| `SVC` | 80.9 % | 1.08 | 175 |
+| `VUB` (upper-body pool) | 80.6 % | 1.08 | 160 |
+
+Draining into the atrium puts the pulmonary venous return *at* the foramen, with no compliant
+compartment between: the obligatory shunt is nearly twice as efficient, more of it reaches the left
+ventricle, and the saturation is better for it. Draining into a systemic vein puts one or two
+compartments of resistance in the way first. So the cardiac type is the mildest form twice over —
+once because its channel is short, and again because its mouth is where the shunt needs it. Both
+effects are the same quantity, distance from lung to foramen, which is the physiological content of
+the Darling classification.
 
 ## Why the drainage goes to `VUB`, not `SVC`
 

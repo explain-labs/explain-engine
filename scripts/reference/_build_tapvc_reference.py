@@ -3,7 +3,7 @@
 
     python3 scripts/reference/_build_tapvc_reference.py
 
-Writes scripts/reference/tapvc.json and scripts/reference/tapvc_obstructed.json, in the same row
+Writes scripts/reference/tapvc.json, tapvc_obstructed.json and tapvc_cardiac.json, in the same row
 format as term_neonate_72h.json (see docs/TapvcReference.md for the prose and the evidence).
 
 WHAT MAKES THIS LESION'S REFERENCE SET DIFFERENT
@@ -992,6 +992,110 @@ def tapvc_obstructed_rows():
 
 
 # ==================================================================================================
+# the cardiac patient
+# ==================================================================================================
+# The cardiac type shares the unobstructed patient's one shortfall - a 72-hour-old cannot have the Qp
+# of an infant weeks old - but reaches a slightly HIGHER saturation than the supracardiac patient on
+# the same lever settings, and for a reason worth keeping.
+CARDIAC_LIM = UNOBSTRUCTED_LIM.replace(
+    "The model reads SpO2 ~79 % and Qp:Qs ~1.1",
+    "The model reads SpO2 ~82 % and Qp:Qs ~1.1",
+)
+
+
+def tapvc_cardiac_rows():
+    """The cardiac patient: the unobstructed rows, with the type's own anatomy and evidence."""
+    drop = ("pvc_d", "pvc_v", "pvc_grad", "asd_size", "pda", "svc", "pap_s", "pap_d", "pap_m")
+    r = [v for v in tapvc_rows() if v["key"] not in drop]
+    # Rudolph's 30-40/15-20 is quoted for unobstructed TAPVC as a whole. This type sits at the BOTTOM
+    # of it, and below: its pulmonary venous pressure is the lowest of the four (3 mmHg against the
+    # supracardiac patient's 6), so there is no venous back-pressure to lift the pulmonary artery at
+    # all. The lower bounds therefore come from the healthy term baby's own distribution
+    # (pap_s 36 +/- 6.48, pap_d 13.25 +/- 6.18, pap_m 25.25 +/- 8.29 in term_neonate_72h), on the same
+    # reasoning as the supracardiac set's pap_s: a pressure inside the distribution of a baby with no
+    # lesion cannot be scored abnormal because a textbook wrote a round number.
+    PAP_NOTE = ("Rudolph gives 30-40/15-20 mmHg for the unobstructed neonate. The cardiac type belongs "
+                "at the bottom of that range and below it: with the shortest draining channel of the "
+                "four Darling types there is no pulmonary venous hypertension to transmit, so the "
+                "bounds here are widened downwards to the healthy term baby's own range rather than "
+                "held to a figure quoted for the lesion as a class. The claim that still has content "
+                "is pap_map - this patient's pulmonary artery pressure must stay well below systemic.")
+    r += [
+        row("pap_s", "hemodynamics", "Pulmonary artery pressure, systolic", "mmHg",
+            mean=35, low=23, high=47, range_type="Rudolph 30-40, widened to the term P5-P95",
+            method="catheter", age="newborn-infant", n=None, sources=["rudolph2009", "term72h"],
+            grade="B", model_readout="Monitor.minmax.pap_pres_max", notes=PAP_NOTE),
+        row("pap_d", "hemodynamics", "Pulmonary artery pressure, diastolic", "mmHg",
+            mean=17.5, low=1, high=26, range_type="Rudolph 15-20, widened to the term P5-P95",
+            method="catheter", age="newborn-infant", n=None, sources=["rudolph2009", "term72h"],
+            grade="B", model_readout="Monitor.minmax.pap_pres_min", notes=PAP_NOTE),
+        row("pap_m", "hemodynamics", "Pulmonary artery pressure, mean", "mmHg",
+            mean=23, low=9, high=42, range_type="derived, widened to the term P5-P95",
+            method="catheter", age="newborn-infant", n=None, sources=["rudolph2009", "term72h"],
+            grade="B/C", model_readout="Monitor.minmax.pap_pres_mean", notes=PAP_NOTE),
+    ]
+    r += [
+        row("pvc_d", "pulmonary venous connection", "Draining channel narrowest lumen", "mm",
+            mean=None, method="CTA", age="neonate", n=70, sources=["xiang2022"], grade="-",
+            model_readout="PulmonaryVenousConnection.diameter_stenosis_eff (reference only)",
+            notes="REFERENCE ONLY: no absolute diameters are published. What matters in this type is "
+                  "not the lumen but the LENGTH - Xiang: 'the longer of the drainage vein connecting to "
+                  "right atrium, the higher incidence of PVO. The infracardiac and cardiac types have "
+                  "the longest and shortest drainage vein respectively.' The scenario carries the same "
+                  "8 mm lumen as the supracardiac patients over 12 mm instead of 40, and that length "
+                  "alone is why it does not obstruct."),
+        row("pvc_v", "pulmonary venous connection", "Draining channel velocity (Vmax)", "m/s",
+            mean=None, low=None, high=1.8, range_type="operative threshold",
+            method="pulsed Doppler", age="median 14 d", n=241, sources=["zhu2023", "jinghao2014"],
+            grade="A", model_readout="Doppler.beat.pvc_vmax",
+            notes="Zhu's operative definition of obstruction is a non-phasic velocity above 1.8 m/s. "
+                  "This type must sit below it - Xiang found 0 of 13 cardiac-type cases obstructed, the "
+                  "only one of the four Darling types with none at all."),
+        row("pvc_grad", "pulmonary venous connection", "Gradient across the channel (mean)", "mmHg",
+            mean=None, low=None, high=4, range_type="derived",
+            method="derived", age="neonate", n=None, sources=["xiang2022"], grade="C",
+            model_readout="PulmonaryVenousConnection.pres_gradient (window mean)",
+            notes="Tighter than the supracardiac patient's bound of 5, because the channel is a third "
+                  "the length at the same lumen and Poiseuille resistance scales with length. This is "
+                  "the whole quantitative content of 'the cardiac type does not obstruct'."),
+        row("asd_size", "shunts", "Atrial communication diameter", "mm",
+            mean=9.98, sd=4.37, low=None, high=None, range_type=None,
+            method="echo", age="median 23 d", n=40, sources=["xiang2022"], grade="A",
+            model_readout="Shunts.diameter_fo",
+            notes="Xiang's UNOBSTRUCTED mean, which is the right one here: every cardiac-type case in "
+                  "his series fell in the unobstructed group (0/13 obstructed), so the two categories "
+                  "coincide for this type."),
+        row("pda", "shunts", "Ductus arteriosus patency", "% patent",
+            mean=25, low=None, high=None, range_type="incidence",
+            method="echo", age="median 23 d", n=40, sources=["xiang2022", "zhu2023"], grade="A",
+            model_readout="AAR_DA.no_flow / flow (reference only - an incidence, not a target)",
+            notes="REFERENCE ONLY: Xiang's unobstructed figure, 10/40. A patent duct is a marker of "
+                  "obstruction in this lesion, and this type has none, so the duct ships closed."),
+        row("svc", "flows", "SVC flow", "mL/kg/min",
+            mean=None, method="echo", age="neonate", n=None, sources=["term72h"], grade="-",
+            model_readout="SVC_RASVC.flow / weight (reference only)",
+            notes="REFERENCE ONLY, and the sign that separates this type from the supracardiac one at "
+                  "the bedside: a cardiac connection drains into the right atrium, so the caval veins "
+                  "carry only their own return and SVC flow is NORMAL - about 80-90 mL/kg/min against "
+                  "the ~295 of the supracardiac patients. No dilated, oxygenated superior cava, and no "
+                  "snowman on the chest film."),
+        row("pvc_route", "pulmonary venous connection", "Length of the draining channel", "mm",
+            mean=None, method="anatomy", age="neonate", n=70, sources=["xiang2022"], grade="-",
+            model_readout="PulmonaryVenousConnection.length (reference only)",
+            notes="REFERENCE ONLY, and the single number that makes this type what it is. The "
+                  "confluence sits immediately behind the left atrium and the coronary sinus runs along "
+                  "the atrioventricular groove into the right atrium: 12 mm in the scenario, against "
+                  "40 for the supracardiac climb up the mediastinum. Xiang states the rule directly - "
+                  "the longer the draining vein, the higher the incidence of obstruction."),
+    ]
+    # the shortfall is the same one, restated for this patient's numbers
+    for v in r:
+        if v.get("limitation") == UNOBSTRUCTED_LIM:
+            v["limitation"] = CARDIAC_LIM
+    return r
+
+
+# ==================================================================================================
 GRADES = ("A = primary data from neonates with this lesion (Xiang 2022, Zhu 2023, Jinghao 2014); "
           "B = Rudolph ch. 13's catheter figures, or mixed-age data with the lesion; "
           "C = derived, interpolated, or borrowed from term_neonate_72h; "
@@ -1040,6 +1144,23 @@ SETS = {
         # favourable case for Rudolph's decompression argument, so there is no reason to open it less.
         "duct_open_rel": 1.0,
         "rows": tapvc_obstructed_rows,
+    },
+    "tapvc_cardiac": {
+        "title": "TAPVC, cardiac type via the coronary sinus",
+        "description":
+            "The same patient and the same complete right-atrial mixing, connected the OTHER way: the "
+            "four pulmonary veins meet in a confluence behind the left atrium and empty through a "
+            "dilated coronary sinus into the right atrium. Darling type II, and the benign end of the "
+            "spectrum - Xiang found pulmonary venous obstruction in 22/42 supracardiac and 7/8 "
+            "infracardiac cases but 0 of 13 cardiac ones, because this type's draining channel is the "
+            "shortest there is: a few centimetres along the atrioventricular groove where the "
+            "supracardiac route climbs the mediastinum. So there is no pulmonary venous hypertension, "
+            "no oedema, no suprasystemic pulmonary artery pressure and no emergency. Read it as the "
+            "control for tapvc_obstructed: identical mixing, opposite outlook. The engine has no "
+            "coronary sinus compartment and needs none - a sinus that empties into the right atrium IS "
+            "a right-atrial connection as far as the circulation is concerned; what the sinus adds is "
+            "anatomy, which the drawings carry.",
+        "rows": tapvc_cardiac_rows,
     },
 }
 

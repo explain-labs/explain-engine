@@ -6101,8 +6101,8 @@
             "components": {},
             "u_vol": 0.000733,
             "el_min": 0,
-            "el_max": 30312.875613292505,
-            "el_k": 152028.66824498106,
+            "el_max": 30471.701122856422,
+            "el_k": 152885.58077983322,
             "pres_ext": -10.290126923797628,
             "act_factor": 0.5567437589800366,
             "u_vol_factor": 1,
@@ -6180,8 +6180,8 @@
             "components": {},
             "u_vol": 0.00120212,
             "el_min": 0,
-            "el_max": 17063.02398137461,
-            "el_k": 90440.15757927958,
+            "el_max": 17033.61082339493,
+            "el_k": 90084.77510455142,
             "pres_ext": -10.290126923797628,
             "act_factor": 0.5431906208223009,
             "u_vol_factor": 1,
@@ -6263,12 +6263,12 @@
             "u_vol": 0,
             "fw_factors": {
               "lv": {
-                "max": 1.0016788602641835,
-                "k": 0.967032086128861
+                "max": 1.0069271962330448,
+                "k": 0.9724827812232413
               },
               "rv": {
-                "max": 0.9994050071268942,
-                "k": 1.0151564994246691
+                "max": 0.9976822376229427,
+                "k": 1.0111674658066585
               }
             }
           },
@@ -15416,12 +15416,13 @@
       },
       "Tapvc": {
         "name": "Tapvc",
-        "description": "anomalous pulmonary venous channel (confluence -> vertical vein -> innominate vein -> SVC)",
+        "description": "anomalous pulmonary venous channel (confluence -> vertical vein -> innominate vein -> cava)",
         "is_enabled": true,
         "model_type": "PulmonaryVenousConnection",
         "components": {},
         "resistor": "PV_LA",
         "inlet": "PV",
+        "outlet": "VUB",
         "diameter": 8,
         "diameter_stenosis": 2.8,
         "length": 40,
