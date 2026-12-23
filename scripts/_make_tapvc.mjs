@@ -309,9 +309,10 @@ const TAPVC = {
       "(infradiaphragmatic) type, after the DUCTUS VENOSUS HAS CLOSED. The descending vein still empties " +
       "into the portal vein, but now the whole pulmonary venous return - about three times the normal " +
       "portal flow - has to cross the hepatic sinusoids to reach the inferior vena cava. The liver is the " +
-      "obstruction: portal and pulmonary venous pressure rise to about 19 mmHg, the lungs develop " +
-      "pulmonary venous hypertension and alveolar oedema, pulmonary artery pressure rises towards " +
-      "systemic, and saturation falls to about 70 %. The same anatomy as tapvc_infracardiac; only the " +
+      "obstruction: portal and pulmonary venous pressure rise to about 24 mmHg, the lungs develop " +
+      "pulmonary venous hypertension and alveolar oedema (about 30 % of the alveoli flooded), the " +
+      "pressure-loaded right ventricle drives pulmonary artery pressure close to systemic, and " +
+      "saturation falls to about 74 %. The same anatomy as tapvc_infracardiac; only the " +
       "duct has changed. This is the commonest presentation of the type (obstructed in 7 of 8) and a " +
       "neonatal surgical emergency. Prostaglandin does not help - the lesion is foramen-ovale-dependent - " +
       "and reopening the ductus venosus (DuctusVenosus.diameter), the target of catheter stenting as a " +
