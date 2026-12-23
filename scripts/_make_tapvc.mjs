@@ -473,8 +473,11 @@ for (const key of keys) {
       resistor: "PORTAL_IVCI_DV",
       inlet: "PORTAL",
       outlet: "IVCI",
+      // A uniform tube with no pinched segment, so `diameter` is its one control: the model narrows to
+      // the smaller of the two lumens, and `diameter_stenosis` sits at the 8 mm 'no narrowing' value so
+      // that raising `diameter` reopens a closed duct (with both at 0 it stayed sealed).
       diameter: cfg.dv,
-      diameter_stenosis: cfg.dv,
+      diameter_stenosis: 8.0,
       length: CFG.dv_length,
       stenosis_length: 0.0,
       discharge_coeff: CFG.discharge_coeff,
@@ -516,7 +519,7 @@ for (const key of keys) {
       name: "dv",
       kind: "jet",
       sources: ["DuctusVenosus.velocity_doppler"],
-      open_if: "DuctusVenosus.diameter_stenosis",
+      open_if: "DuctusVenosus.diameter_eff",
       profile: 0,
     });
   }
