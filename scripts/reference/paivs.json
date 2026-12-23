@@ -1,0 +1,768 @@
+{
+ "name": "paivs",
+ "title": "Pulmonary atresia with intact ventricular septum, tripartite RV, on PGE1",
+ "description": "Term neonate 3.545 kg at 72 h with PA-IVS, a tripartite right ventricle and severe tricuspid regurgitation: the blind RV is suprasystemic and empties only backwards into the RA; all systemic venous return crosses the foramen right-to-left; the duct (3.5 mm, PGE1) is the sole pulmonary supply.",
+ "state": "calm, mixed sleep/awake",
+ "compiled": "2026-12-23",
+ "doc": "docs/PaivsReference.md",
+ "base": "term_neonate_72h",
+ "grades": "A = neonatal PA-IVS primary data/definition; B = PA-IVS catheter/echo series or textbook figure; C = derived, rule or borrowed from term_neonate_72h",
+ "sources": {
+  "agata1994": {
+   "cite": "Agata Y et al. Pediatr Res 1994;36:805-10 (n=23 term, 2862 g, GA 38 wk; Fig 2 read at 96 h)",
+   "doi": "10.1203/00006450-199412000-00022",
+   "pmid": "7898989"
+  },
+  "akagi1993": {
+   "cite": "Akagi T et al. Am J Cardiol 1993;72:586-90: RV/LV systolic ratio with vs without coronary abnormalities (21 patients >= 6 mo)",
+   "doi": "10.1016/0002-9149(93)90356-h",
+   "pmid": "8362775"
+  },
+  "cousineau2005": {
+   "cite": "Cousineau J et al. Clin Biochem 2005;38:905-7",
+   "doi": "10.1016/j.clinbiochem.2005.07.006",
+   "pmid": "16109393"
+  },
+  "gentles1993": {
+   "cite": "Gentles TL et al. Circulation 1993;88(5 Pt 2):II183-8: LV EDV and EF in PA-IVS (24 patients, 2 d - 33 mo)",
+   "doi": null,
+   "pmid": "8222152"
+  },
+  "giordano2022": {
+   "cite": "Giordano M et al. Echocardiography 2022;39:724-31 (PMC9322398): 55 neonates with PA-IVS or critical PS before RV decompression",
+   "doi": "10.1111/echo.15358",
+   "pmid": "35466466"
+  },
+  "glow2020": {
+   "cite": "Harris DL et al. J Pediatr 2020;223:34-41 (GLOW)",
+   "doi": "10.1016/j.jpeds.2020.02.079",
+   "pmid": "32381469"
+  },
+  "glow2021": {
+   "cite": "Harris DL et al. J Pediatr 2021;231:81-86 (GLOW)",
+   "doi": "10.1016/j.jpeds.2020.12.063",
+   "pmid": "33373670"
+  },
+  "groves2011": {
+   "cite": "Groves AM et al. Arch Dis Child Fetal Neonatal Ed 2011;96:F86-91",
+   "doi": "10.1136/adc.2010.189142",
+   "pmid": null
+  },
+  "hannover2018": {
+   "cite": "Healthy term neonates during quiet sleep, Hannover. Acta Paediatr 2019;108:231-8",
+   "doi": "10.1111/apa.14470",
+   "pmid": "29926973"
+  },
+  "he2011": {
+   "cite": "He SR et al. Chin Med J 2011;124:2284-9",
+   "doi": null,
+   "pmid": "21933558"
+  },
+  "jopling2009": {
+   "cite": "Jopling J et al. Pediatrics 2009;123:e333-7",
+   "doi": "10.1542/peds.2008-2654",
+   "pmid": "19171584"
+  },
+  "lee2009": {
+   "cite": "Lee ML et al. Yonsei Med J 2009;50:245-51 (PMC2678700): 6 neonates, tripartite RV, severe TR, catheter before valvulotomy",
+   "doi": "10.3349/ymj.2009.50.2.245",
+   "pmid": "19430558"
+  },
+  "manhem2025": {
+   "cite": "Manhem S et al. Pediatr Cardiol 2025;46:1523-36 (PMC12296880): all Swedish PA-IVS neonates 2007-2019, Tables 1-2",
+   "doi": "10.1007/s00246-024-03566-x",
+   "pmid": "38967792"
+  },
+  "matter2013": {
+   "cite": "Matter M et al. Pediatr Cardiol 2013;34:1100-6: narrowest duct before stenting in duct-dependent pulmonary flow (33 infants, 4 PA-IVS)",
+   "doi": "10.1007/s00246-012-0608-x",
+   "pmid": "23239311"
+  },
+  "norway2021": {
+   "cite": "Heart rate during the first 24 hours in term-born infants. Arch Dis Child Fetal Neonatal Ed 2021;106:489-93",
+   "doi": "10.1136/archdischild-2020-320761",
+   "pmid": "33452220"
+  },
+  "rudolph2009": {
+   "cite": "Rudolph AM. Congenital Diseases of the Heart: Clinical-Physiological Considerations, 3rd ed. Wiley-Blackwell 2009; ch 15 (Fig 15.4, newborn with pulmonary atresia; 'Circulatory adjustments after birth')",
+   "doi": null,
+   "pmid": null
+  },
+  "satoh2016": {
+   "cite": "Satoh M et al. J Hypertens 2016;34:1578-85",
+   "doi": "10.1097/HJH.0000000000000976",
+   "pmid": "27228430"
+  },
+  "satou2000": {
+   "cite": "Satou GM et al. Am J Cardiol 2000;85:1319-24: TV z-score predicts RV-dependent coronaries (30 infants, median 1 d)",
+   "doi": "10.1016/s0002-9149(00)00763-3",
+   "pmid": "10831947"
+  },
+  "textbook": {
+   "cite": "General neonatal textbook range; no healthy-term primary source found",
+   "doi": null,
+   "pmid": null
+  },
+  "vanzadelhoff2023": {
+   "cite": "van Zadelhoff AC et al. Br J Anaesth 2023;130:585-94",
+   "doi": "10.1016/j.bja.2023.01.024",
+   "pmid": null
+  }
+ },
+ "variables": [
+  {
+   "key": "hr",
+   "group": "hemodynamics",
+   "label": "Heart rate",
+   "unit": "bpm",
+   "mean": 118,
+   "sd": 16.6,
+   "low": 91,
+   "high": 145,
+   "range_type": "P5-P95",
+   "method": "oscillometric monitor pulse; mixed sleep/awake (state chosen: calm, mixed)",
+   "age": "day 3",
+   "n": 2628,
+   "sources": [
+    "satoh2016",
+    "hannover2018",
+    "norway2021",
+    "he2011"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.heart_rate",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Quiet sleep 112 (87-133, Hannover); resting day 1 120-122 (Norway); USCOM 126 to 120 from day 1 to 3 (He). Mean set between Satoh 117 and He 120. Agata 1994 (echo, n=23): 121 +/- 12 at 24 h, ~120 at 96 h."
+  },
+  {
+   "key": "sbp",
+   "group": "hemodynamics",
+   "label": "Systolic BP",
+   "unit": "mmHg",
+   "mean": 74,
+   "sd": null,
+   "low": 60,
+   "high": 89,
+   "range_type": "P2.3-P97.7",
+   "method": "oscillometric NIBP",
+   "age": "GA 40, day 3",
+   "n": 607,
+   "sources": [
+    "vanzadelhoff2023",
+    "satoh2016"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_max",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Read off Fig 4a (GA 39/41 curves interpolated, +/-2 mmHg). Satoh day 3: 70.5 +/- 7.4 (P5-P95 58-83)."
+  },
+  {
+   "key": "dbp",
+   "group": "hemodynamics",
+   "label": "Diastolic BP",
+   "unit": "mmHg",
+   "mean": 46,
+   "sd": null,
+   "low": 31,
+   "high": 61,
+   "range_type": "P2.3-P97.7",
+   "method": "oscillometric NIBP",
+   "age": "GA 40, day 3",
+   "n": 607,
+   "sources": [
+    "vanzadelhoff2023",
+    "satoh2016"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_min",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Fig 4c. Satoh day 3: 44.3 +/- 6.7 (P5-P95 35-57)."
+  },
+  {
+   "key": "map",
+   "group": "hemodynamics",
+   "label": "Mean arterial pressure",
+   "unit": "mmHg",
+   "mean": 58,
+   "sd": null,
+   "low": 45,
+   "high": 72,
+   "range_type": "P2.3-P97.7",
+   "method": "oscillometric NIBP",
+   "age": "GA 40, day 3",
+   "n": 607,
+   "sources": [
+    "vanzadelhoff2023"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_mean",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Fig 4b. BP still rises steeply between day 2 and 4 at term; exact values via bloodpressure-neonate.com.",
+   "limitation": "Duct runoff: the 3.5 mm PGE1 duct drains the aorta in diastole (diastolic ~31 mmHg), as in tof_pa (MAP 46.7). The 45 mmHg floor is borrowed from the healthy term baby; no measured PA-IVS neonatal pressure was found, so systemic resistance is not raised to meet it."
+  },
+  {
+   "key": "ph",
+   "group": "gases",
+   "label": "pH",
+   "unit": "-",
+   "mean": 7.395,
+   "sd": 0.037,
+   "low": 7.312,
+   "high": 7.473,
+   "range_type": "P2.5-P97.5",
+   "method": "capillary (warmed heel)",
+   "age": "48 +/- 12 h",
+   "n": 119,
+   "sources": [
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.ph",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Capillary pH ~ arterial pH."
+  },
+  {
+   "key": "pco2",
+   "group": "gases",
+   "label": "pCO2",
+   "unit": "mmHg",
+   "mean": 38.7,
+   "sd": 5.1,
+   "low": 28.5,
+   "high": 48.7,
+   "range_type": "P2.5-P97.5",
+   "method": "capillary",
+   "age": "48 +/- 12 h",
+   "n": 119,
+   "sources": [
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.pco2",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Cyanotic infants run a normal or low PCO2 (Rudolph)."
+  },
+  {
+   "key": "glucose",
+   "group": "metabolism",
+   "label": "Plasma glucose",
+   "unit": "mmol/L",
+   "mean": 4,
+   "sd": 0.7,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "heel-prick plasma (glucose oxidase)",
+   "age": "72 h (between 48 h plateau 3.3 +/- 0.6 and day 4 plateau 4.6 +/- 0.7)",
+   "n": 67,
+   "sources": [
+    "glow2020",
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.solutes.glucose",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Cousineau 48 h whole blood: 3.8 +/- 0.8 (2.1-5.3)."
+  },
+  {
+   "key": "lactate",
+   "group": "metabolism",
+   "label": "Lactate",
+   "unit": "mmol/L",
+   "mean": 1.4,
+   "sd": null,
+   "low": 0.8,
+   "high": 3.3,
+   "range_type": "median (range)",
+   "method": "plasma (heel prick)",
+   "age": "> 48 h",
+   "n": 67,
+   "sources": [
+    "glow2021",
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Lactate.arterial_lactate",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Cousineau capillary whole blood 48 h: 2.6 +/- 0.7 (1.4-4.1). A target of ~1.5-2.0 covers both methods."
+  },
+  {
+   "key": "hb",
+   "group": "blood",
+   "label": "Hemoglobin",
+   "unit": "g/dL",
+   "mean": 17,
+   "sd": null,
+   "low": 12.8,
+   "high": 21.2,
+   "range_type": "P5-P95",
+   "method": "clinical analyser (reference set, not volunteers)",
+   "age": "day 3, 35-42 wk",
+   "n": 39559,
+   "sources": [
+    "jopling2009",
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: B)",
+   "model_readout": "AA.solutes.hemoglobin (mmol/L x 1.611)",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Read off Fig 3B; Utah altitude 800-1520 m. Cousineau capillary 20.4 (14.5-23.9)."
+  },
+  {
+   "key": "hct",
+   "group": "blood",
+   "label": "Hematocrit",
+   "unit": "%",
+   "mean": 49.5,
+   "sd": null,
+   "low": 37,
+   "high": 62.5,
+   "range_type": "P5-P95",
+   "method": "clinical analyser",
+   "age": "day 3, 35-42 wk",
+   "n": 41957,
+   "sources": [
+    "jopling2009"
+   ],
+   "grade": "C (borrowed: B)",
+   "model_readout": "Hb / MCHC",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). Fig 3A."
+  },
+  {
+   "key": "temp",
+   "group": "metabolism",
+   "label": "Core temperature",
+   "unit": "degC",
+   "mean": 37,
+   "sd": null,
+   "low": 36.5,
+   "high": 37.5,
+   "range_type": "range",
+   "method": "-",
+   "age": "-",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C (borrowed: C)",
+   "model_readout": "Monitor.temp",
+   "notes": "Borrowed from term_neonate_72h (no PA-IVS-specific neonatal data; compensated neonate on PGE1, as the ToF and TAPVC sets). "
+  },
+  {
+   "key": "spo2",
+   "group": "gases",
+   "label": "SpO2 (pre-ductal)",
+   "unit": "%",
+   "mean": 80,
+   "sd": null,
+   "low": 70,
+   "high": 90,
+   "range_type": "target range",
+   "method": "pulse oximetry / catheter",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009",
+    "giordano2022"
+   ],
+   "grade": "B",
+   "model_readout": "Monitor.sao2_pre",
+   "notes": "Complete mixing in the left atrium: SaO2 is set by Qp:Qs (Rudolph). Fig 15.4: aortic ~80 %. Giordano 2022 at admission: 89.3 +/- 6.3 % overall, 85.4 +/- 6.8 % in those who stayed duct-dependent (mixed PA-IVS + critical PS, so an upper bound for atresia)."
+  },
+  {
+   "key": "po2",
+   "group": "gases",
+   "label": "PaO2",
+   "unit": "mmHg",
+   "mean": 37.5,
+   "sd": null,
+   "low": 35,
+   "high": 40,
+   "range_type": "target range",
+   "method": "arterial blood gas",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B",
+   "model_readout": "arterial po2 (AA)",
+   "notes": "Rudolph: infants with pulmonary atresia who survive days to weeks on a patent duct usually have an arterial PO2 of 35-40 mmHg.",
+   "limitation": "Rudolph's two figures do not fit one curve: SaO2 ~80 % and PaO2 35-40 mmHg belong together only on an adult dissociation curve. At 72 h, with mostly fetal haemoglobin, the model's SpO2 of 77-79 % (inside Rudolph's ~80) corresponds to a PaO2 of ~30 mmHg. The saturation is matched; the PaO2 follows from it."
+  },
+  {
+   "key": "svo2_ven",
+   "group": "gases",
+   "label": "Systemic venous O2 saturation",
+   "unit": "%",
+   "mean": 50,
+   "sd": null,
+   "low": 45,
+   "high": 60,
+   "range_type": "target range",
+   "method": "catheter, textbook figure",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B/C",
+   "model_readout": "so2 of RAIVCI/RASVC weighted by their right-to-left foramen flows (the whole systemic venous return); Monitor.svo2 reads the PA, which carries aortic blood here",
+   "notes": "Rudolph Fig 15.4 (newborn with pulmonary atresia, duct patent): RV 120/12, aorta 80/50 m62, RA a12 v9 m7, LA a4 v6 m5; saturations systemic venous ~50, pulmonary venous 98, aortic ~80."
+  },
+  {
+   "key": "pa_so2",
+   "group": "gases",
+   "label": "PA O2 saturation",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "catheter",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "PA.so2",
+   "notes": "Reported: = aortic saturation (the duct is the only inflow)."
+  },
+  {
+   "key": "qp_qs",
+   "group": "flows",
+   "label": "Qp:Qs",
+   "unit": "-",
+   "mean": 1.7,
+   "sd": null,
+   "low": 1.2,
+   "high": 2.2,
+   "range_type": "target range",
+   "method": "Fick from figure saturations",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "C (derived)",
+   "model_readout": "pulmonary venous return (LL_VEN_PV + RL_VEN_PV) / qs",
+   "notes": "Complete-mixing relation from Fig 15.4: (Ao 80 - venous 50) / (PV 98 - Ao 80) = 1.67."
+  },
+  {
+   "key": "qs",
+   "group": "flows",
+   "label": "Systemic output (Qs)",
+   "unit": "mL/kg/min",
+   "mean": 196,
+   "sd": null,
+   "low": 108,
+   "high": 284,
+   "range_type": "target range",
+   "method": "",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "agata1994",
+    "groves2011"
+   ],
+   "grade": "C",
+   "model_readout": "LV_AA flow - ductal Ao->PA flow, per kg",
+   "notes": "Range borrowed from the term LVO row: the LV carries Qp + Qs, so Qs is its output less the duct."
+  },
+  {
+   "key": "lvo",
+   "group": "flows",
+   "label": "LV output (= Qp + Qs)",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "LV_AA flow per kg",
+   "notes": "Reported: the only ventricle that ejects; carries the pulmonary AND systemic flow (Rudolph)."
+  },
+  {
+   "key": "lv_ef",
+   "group": "function",
+   "label": "LV ejection fraction",
+   "unit": "%",
+   "mean": 60,
+   "sd": 9,
+   "low": 51,
+   "high": 69,
+   "range_type": "mean +/- SD",
+   "method": "2D echo",
+   "age": "72 h (by assumption)",
+   "n": 24,
+   "sources": [
+    "gentles1993"
+   ],
+   "grade": "B",
+   "model_readout": "Heart.lv_ef",
+   "notes": "Gentles 1993: LVEF 60 +/- 9 % before RV decompression, the same with and without coronary abnormalities (2 d - 33 mo).",
+   "limitation": "The LV is the only ventricle that ejects and carries Qp + Qs (~320 mL/kg/min, ~1.6 x the term output), so the volume-loaded LV ejects a larger fraction. Gentles 1993 is 2 d - 33 mo, mostly beyond the duct-dependent neonatal state; no 72 h value on PGE1 was found."
+  },
+  {
+   "key": "cvp",
+   "group": "hemodynamics",
+   "label": "Right atrial mean pressure",
+   "unit": "mmHg",
+   "mean": 7,
+   "sd": null,
+   "low": 4,
+   "high": 10,
+   "range_type": "target range",
+   "method": "catheter, textbook figure",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B",
+   "model_readout": "Monitor.minmax.cvp_pres_mean",
+   "notes": "Rudolph Fig 15.4 (newborn with pulmonary atresia, duct patent): RV 120/12, aorta 80/50 m62, RA a12 v9 m7, LA a4 v6 m5; saturations systemic venous ~50, pulmonary venous 98, aortic ~80. RA above LA: the gradient that drives the obligate right-to-left shunt."
+  },
+  {
+   "key": "la_m",
+   "group": "hemodynamics",
+   "label": "Left atrial mean pressure",
+   "unit": "mmHg",
+   "mean": 5,
+   "sd": null,
+   "low": 3,
+   "high": 8,
+   "range_type": "target range",
+   "method": "catheter, textbook figure",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B",
+   "model_readout": "LA.pres (window mean)",
+   "notes": "Rudolph Fig 15.4 (newborn with pulmonary atresia, duct patent): RV 120/12, aorta 80/50 m62, RA a12 v9 m7, LA a4 v6 m5; saturations systemic venous ~50, pulmonary venous 98, aortic ~80."
+  },
+  {
+   "key": "asd_flow",
+   "group": "shunts",
+   "label": "Atrial shunt, right-to-left positive",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": 0,
+   "high": null,
+   "range_type": "target range",
+   "method": "direction rule",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B (rule)",
+   "model_readout": "-(LA_RAIVCI + LA_RASVC flow) per kg",
+   "notes": "Obligate: 'eventually all systemic venous blood crosses the atrial septum' (Rudolph), so it equals Qs. Direction rule only."
+  },
+  {
+   "key": "asd_size",
+   "group": "shunts",
+   "label": "Atrial communication",
+   "unit": "mm",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "Shunts.diameter_fo",
+   "notes": "Structural, 6 mm (non-restrictive). Rudolph: the foramen is unlikely to be restrictive in the neonatal period. No PA-IVS-specific neonatal diameter found."
+  },
+  {
+   "key": "rvpa",
+   "group": "shunts",
+   "label": "Antegrade pulmonary-valve flow",
+   "unit": "mL/kg/min",
+   "mean": 0,
+   "sd": null,
+   "low": 0,
+   "high": 0,
+   "range_type": "target range",
+   "method": "definition",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "A (definition)",
+   "model_readout": "RV_PA.flow per kg",
+   "notes": "Atresia: no antegrade flow."
+  },
+  {
+   "key": "duct",
+   "group": "shunts",
+   "label": "Ductal flow (Ao->PA positive)",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": 0,
+   "high": null,
+   "range_type": "target range",
+   "method": "structural / direction",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009",
+    "matter2013"
+   ],
+   "grade": "B/C",
+   "model_readout": "Pda flow per kg (Ao->PA positive)",
+   "notes": "The sole pulmonary supply (= Qp), aorta -> PA. Structural: 3.5 mm on PGE1 (user decision 2026-12-23, SpO2 sweep). Matter 2013: narrowest 1.9 +/- 0.6 mm before stenting in duct-dependent infants 3-56 d (only 4 PA-IVS), i.e. ducts that were failing."
+  },
+  {
+   "key": "spo2_closed",
+   "group": "test",
+   "label": "SpO2 after duct closure",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": 40,
+   "range_type": "target range",
+   "method": "rule",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "C",
+   "model_readout": "probe duct-closure pass: Monitor.sao2_pre",
+   "notes": "Sole pulmonary supply: 'the establishment of adequate pulmonary blood flow postnatally depends almost entirely on the diameter of the ductus' (Rudolph). Expect collapse."
+  },
+  {
+   "key": "rv_peak",
+   "group": "paivs",
+   "label": "RV peak systolic pressure",
+   "unit": "mmHg",
+   "mean": 100,
+   "sd": null,
+   "low": 77,
+   "high": 140,
+   "range_type": "target range",
+   "method": "catheter",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "giordano2022",
+    "lee2009"
+   ],
+   "grade": "B",
+   "model_readout": "per-beat max RV.pres",
+   "notes": "Target from the agreed RV/LV band x the model's LV peak (~70). Giordano 2022: 77.7 +/- 18.1 (45-140) mmHg before decompression (mixed with critical PS); Lee 2009: RV-PA gradient 76-136 mmHg in tripartite RVs with severe TR."
+  },
+  {
+   "key": "rv_lv_ratio",
+   "group": "paivs",
+   "label": "RV / LV peak systolic pressure",
+   "unit": "-",
+   "mean": 1.4,
+   "sd": null,
+   "low": 1.3,
+   "high": 1.5,
+   "range_type": "target range",
+   "method": "catheter",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "lee2009",
+    "giordano2022",
+    "akagi1993"
+   ],
+   "grade": "B/C",
+   "model_readout": "per-beat max RV.pres / per-beat max LV.pres",
+   "notes": "User decision 2026-12-23: suprasystemic, ~1.3-1.5. Lee 2009: 1.43-2.33 with a tripartite RV, severe TR and TV z -0.1 to -1.7; Giordano 2022 RV/aorta 1.6 +/- 0.4. Rudolph's 'RV does not usually exceed systemic' with a large RV and severe TR describes the dilated, Ebstein-like variant (rejected for this patient). Akagi 1993 (>= 6 mo): 0.72 +/- 0.50 without coronary abnormalities."
+  },
+  {
+   "key": "tr_flow",
+   "group": "paivs",
+   "label": "Tricuspid regurgitant volume",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": 150,
+   "high": null,
+   "range_type": "target range",
+   "method": "direction / size rule",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "C (rule)",
+   "model_readout": "backward RAIVCI_RV + RASVC_RV flow, window mean, per kg",
+   "notes": "Rule: a large regurgitant volume. Rudolph: when the tricuspid orifice is large there is free regurgitation and, in view of the greater volume entering it, the RV cavity is considerably larger; RA enlarged with a prominent v wave. No neonatal volume measured; the 150 mL/kg/min floor (about the systemic output) is a C-grade choice."
+  },
+  {
+   "key": "tr_v",
+   "group": "paivs",
+   "label": "TR peak jet velocity",
+   "unit": "m/s",
+   "mean": 4.6,
+   "sd": null,
+   "low": 3.9,
+   "high": 5.3,
+   "range_type": "target range",
+   "method": "modified Bernoulli from the RV - RA pressure",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "giordano2022"
+   ],
+   "grade": "C (derived)",
+   "model_readout": "per-beat max of backward tricuspid flow / open area of each half (the valve's velocity read-out is blank while the leaflets are shut)",
+   "notes": "From Giordano 2022's echo RVSP by TR Doppler, 93.2 +/- 26.3 mmHg, less an RA of ~7: v = sqrt((RVSP - RA)/4) = 4.6 (3.9-5.3 at +/- 1 SD)."
+  },
+  {
+   "key": "tv_mv",
+   "group": "paivs",
+   "label": "Tricuspid / mitral annulus ratio",
+   "unit": "-",
+   "mean": 0.95,
+   "sd": null,
+   "low": 0.78,
+   "high": 1.09,
+   "range_type": "median (IQR)",
+   "method": "echo",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "manhem2025",
+    "satou2000"
+   ],
+   "grade": "A",
+   "model_readout": "sqrt(2) x RAIVCI_RV.diameter / LA_LV.diameter (the tricuspid is split over the two RA halves)",
+   "notes": "Manhem 2025 Table 2 (RV decompressed, bi/tripartite, membranous atresia): TV/MV 0.93 (0.85-1.09) and 0.95 (0.78-1.04); TV 11.5-12.0 mm, z -0.04 / 0.52. Structural lever (TV 11.6 mm in the model)."
+  },
+  {
+   "key": "ecc_es",
+   "group": "paivs",
+   "label": "LV eccentricity index, end-systole",
+   "unit": "-",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "reported",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "IVS.ecc_index_es",
+   "notes": "Reported: the septum stays about flat (the RV's pressure is offloaded by the TR)."
+  }
+ ]
+}
