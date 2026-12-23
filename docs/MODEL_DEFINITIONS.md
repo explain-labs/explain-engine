@@ -15,6 +15,7 @@ A scenario file is a single JSON document that describes one complete patient/ex
 > | `term_neonate_1h`, `_12h`, `_24h` | the transition: 1, 12 and 24 h after birth | `_make_term_transition.mjs --age` | [TermTransitionReference](./TermTransitionReference.md) |
 > | `tof_pink`, `tof`, `tof_severe`, `tof_pa` | tetralogy of Fallot at 72 h, four grades | `_make_tof.mjs` | [TofReference](./TofReference.md) |
 > | `hlhs` | hypoplastic left heart syndrome, 48 h, on PGE1 | `_make_hlhs.mjs` | [HlhsReference](./HlhsReference.md) |
+> | `paivs`, `paivs_small_rv` | pulmonary atresia, intact ventricular septum, 72 h, on PGE1: tripartite RV / small RV | `_make_paivs.mjs` | [PaivsReference](./PaivsReference.md) |
 > | `adult_female` | healthy woman, 26 y, 60 kg, 1.65 m | `_make_adult_female.mjs` | [AdultFemaleReference](./AdultFemaleReference.md) |
 > | `adult_male` | healthy man, 26 y, 78 kg, 1.80 m | `_make_adult_female.mjs --subject male` | [AdultMaleReference](./AdultMaleReference.md) |
 > | `adult_female_pregnant_24wk`, `_30wk`, `_36wk` | `adult_female` pregnant at 24, 30 and 36 weeks | `_make_adult_female_pregnant.mjs --ga` | [PregnancyReference](./PregnancyReference.md) |
