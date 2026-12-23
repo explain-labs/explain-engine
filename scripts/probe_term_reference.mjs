@@ -15,6 +15,9 @@
 //
 //   scripts/reference/coarctation.json, iaa.json   (docs/CoarctationReference.md; adds the arm-leg
 //                                              gradient, the saturation split and the isthmus Doppler)
+//   scripts/reference/tapvc_infracardiac.json, tapvc_infracardiac_obstructed.json  (the same, plus the
+//                                              portal vein's pressure, the liver / ductus venosus split
+//                                              and the duct's own jet)
 //   scripts/reference/tapvc.json, tapvc_obstructed.json  (docs/TapvcReference.md; adds the anomalous
 //                                              channel's pressure, gradient, jet and flow, the pulmonary
 //                                              capillary pressure and flooded fraction, the obligatory
@@ -99,7 +102,11 @@ const FETAL = M.Placenta?.placenta_running === true && M.Placenta?.umb_clamped =
 // the anomalous pulmonary venous channel and the oedema model, by model_type rather than by name: the TAPVC
 // scenarios call the channel "Tapvc", but nothing in the engine requires that name.
 const byType = (t) => Object.values(M).find((m) => m?.model_type === t && m?.is_enabled);
-const PVC = byType("PulmonaryVenousConnection");
+// The anomalous channel is the model named Tapvc. Look it up by NAME first: the infracardiac patients carry a
+// second PulmonaryVenousConnection (DuctusVenosus, the portal vein's bypass to the IVC), and a by-type lookup
+// would return whichever one happens to come first.
+const PVC = (M.Tapvc?.is_enabled ? M.Tapvc : null) ?? byType("PulmonaryVenousConnection");
+const DV = M.DuctusVenosus ?? null; // infracardiac type only
 const EDEMA = byType("PulmonaryEdema");
 const fetalFlows = ["PL_UMB_VEN_IVCI", "PAAL_LL_ART", "PAAR_RL_ART"];
 const gasSites = { uv: "PL_UMB_VEN", ua: "PL_UMB_ART", aa: "AA", dao: "AD", ivc: "IVCI", svc: "SVC" };
@@ -222,6 +229,12 @@ for (let i = 0; i < steps; i++) {
     add("pc_cap", (M.LL_CAP?.pres + M.RL_CAP?.pres) / 2);
     add("flooded", 50 * ((EDEMA?.fraction_left ?? 0) + (EDEMA?.fraction_right ?? 0))); // mean of the two lungs, in %
   }
+  // infracardiac TAPVC: the portal vein and its two ways out to the IVC (the liver, the ductus venosus)
+  if (M.PORTAL) {
+    add("portal_pres", M.PORTAL.pres); add("portal_ivc_grad", M.PORTAL.pres - M.IVCI.pres);
+    add("q_liver", M.PORTAL_IVCI_HEP?.flow); add("q_dv", M.PORTAL_IVCI_DV?.flow);
+    add("so2_aa_pa", M.AA.so2 - M.PA.so2);
+  }
   add("urine", M.Kidneys?.urine_flow);
   add("o2_uptake", -((M.GASEX_LL?.flux_o2 ?? 0) + (M.GASEX_RL?.flux_o2 ?? 0))); // mmol per step, +ve = blood takes up O2
   add("co2_out", (M.GASEX_LL?.flux_co2 ?? 0) + (M.GASEX_RL?.flux_co2 ?? 0));
@@ -301,6 +314,12 @@ const tapvc = !PVC ? {} : {
   pvc_v: dopBeat.pvc_vmax, pvc_vmean: dopBeat.pvc_vmean,
   pvc_flow: perKgMin(acc.pvc_flow), pvc_d: PVC.diameter_stenosis_eff, pvc_route: PVC.length,
   pc_cap: acc.pc_cap, flooded: acc.flooded,
+  ...(!M.PORTAL ? {} : {
+    portal_pres: acc.portal_pres, portal_ivc_grad: acc.portal_ivc_grad,
+    liver_flow: perKgMin(acc.q_liver), dv_flow: perKgMin(acc.q_dv),
+    dv_share: (100 * acc.q_dv) / ((acc.q_dv ?? 0) + (acc.q_liver ?? 0)),
+    dv_d: DV?.diameter_stenosis_eff, dv_v: dopBeat.dv_vmax, so2_aa_pa: acc.so2_aa_pa,
+  }),
   asd_size: M.Shunts?.diameter_fo, asd_flow: -perKgMin(acc.LA_RAIVCI + acc.LA_RASVC),
   pap_map: vit.pap_m / vit.map,
   pa_v: dopBeat.pv_vmax, aa_v: dopBeat.av_vmax, mv_e: dopBeat.mv_e,
