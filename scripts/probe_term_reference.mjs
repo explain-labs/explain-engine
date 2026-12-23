@@ -18,6 +18,10 @@
 //   scripts/reference/tapvc_infracardiac.json, tapvc_infracardiac_obstructed.json  (the same, plus the
 //                                              portal vein's pressure, the liver / ductus venosus split
 //                                              and the duct's own jet)
+//   scripts/reference/paivs.json, paivs_small_rv.json  (docs/PaivsReference.md; adds the blind right ventricle's
+//                                              peak pressure and RV/LV ratio, the tricuspid regurgitant volume
+//                                              and jet, and the systemic venous saturation of the blood that
+//                                              crosses the foramen; uses the ToF duct-closure test)
 //   scripts/reference/tapvc.json, tapvc_obstructed.json  (docs/TapvcReference.md; adds the anomalous
 //                                              channel's pressure, gradient, jet and flow, the pulmonary
 //                                              capillary pressure and flooded fraction, the obligatory
@@ -107,6 +111,10 @@ const byType = (t) => Object.values(M).find((m) => m?.model_type === t && m?.is_
 // would return whichever one happens to come first.
 const PVC = (M.Tapvc?.is_enabled ? M.Tapvc : null) ?? byType("PulmonaryVenousConnection");
 const DV = M.DuctusVenosus ?? null; // infracardiac type only
+// pulmonary atresia with an intact ventricular septum: no RV outflow at all (pulmonary valve atretic, no VSD, no
+// overriding aorta), so the RV's only outlet is tricuspid regurgitation
+const PAIVS = (M.RV_PA?.no_flow || M.RV_PA?.is_enabled === false) && !M.RV_AA?.is_enabled && !(M.Shunts?.diameter_vsd > 0);
+let svSo2W = 0, svW = 0; // PA-IVS: systemic venous so2, weighted by the right-to-left foramen flow out of each RA half
 const EDEMA = byType("PulmonaryEdema");
 const fetalFlows = ["PL_UMB_VEN_IVCI", "PAAL_LL_ART", "PAAR_RL_ART"];
 const gasSites = { uv: "PL_UMB_VEN", ua: "PL_UMB_ART", aa: "AA", dao: "AD", ivc: "IVCI", svc: "SVC" };
@@ -118,8 +126,8 @@ let ivciSo2 = 0, svcSo2 = 0, paSo2 = 0;
 // per-beat peak pressures (RV, LV, PA), latched at each ventricular activation: VSD restrictiveness and RVOT gradient
 // aa/ad: the pre- and post-ductal aorta, for the arch-obstruction sets (the arm-leg gradient is the
 // difference of their per-beat peaks, as a cuff measures it; the mean gradient uses the window means)
-const beatPk = { rv: -Infinity, lv: -Infinity, pa: -Infinity, q: -Infinity, v: -Infinity, dg: -Infinity, aa: -Infinity, ad: -Infinity },
-  pkList = { rv: [], lv: [], pa: [], q: [], v: [], dg: [], aa: [], ad: [] };
+const beatPk = { rv: -Infinity, lv: -Infinity, pa: -Infinity, q: -Infinity, v: -Infinity, dg: -Infinity, aa: -Infinity, ad: -Infinity, tr: -Infinity },
+  pkList = { rv: [], lv: [], pa: [], q: [], v: [], dg: [], aa: [], ad: [], tr: [] };
 // ductal flow direction and Doppler per beat (open duct only): time right-to-left, peak systolic and end-diastolic velocity
 // fetal shunt direction by VOLUME (share of the shunt's volume that goes right-to-left): a step count is polluted by the
 // step-to-step sign chatter of a flap/orifice resistor near zero gradient, a volume share is not
@@ -198,6 +206,9 @@ for (let i = 0; i < steps; i++) {
     calc_blood_composition(M.RV); raN++; raSo2 += M.RV.so2 ?? NaN;
     for (const c of [M.RAIVCI, M.RASVC, M.PA]) if (c) calc_blood_composition(c);
     ivciSo2 += M.RAIVCI?.so2 ?? NaN; svcSo2 += M.RASVC?.so2 ?? NaN; paSo2 += M.PA?.so2 ?? NaN;
+    if (PAIVS) for (const [ra, fo] of [[M.RAIVCI, M.LA_RAIVCI], [M.RASVC, M.LA_RASVC]]) {
+      const q = -(fo?.flow ?? 0); if (q > 0 && Number.isFinite(ra?.so2)) { svSo2W += q * ra.so2; svW += q; }
+    }
   }
   if (FETAL) {
     for (const n of fetalFlows) add(n, M[n]?.flow);
@@ -228,6 +239,15 @@ for (let i = 0; i < steps; i++) {
     add("pv_pres", M.PV?.pres); add("pvc_grad", PVC.pres_gradient); add("pvc_flow", PVC.flow);
     add("pc_cap", (M.LL_CAP?.pres + M.RL_CAP?.pres) / 2);
     add("flooded", 50 * ((EDEMA?.fraction_left ?? 0) + (EDEMA?.fraction_right ?? 0))); // mean of the two lungs, in %
+  }
+  // PA-IVS: the regurgitant (backward) tricuspid volume, and the TR jet as backward flow / open area of each half
+  // (the valve's own velocity read-out is blank while its leaflets are shut, which is all of systole here)
+  if (PAIVS) {
+    for (const v of [M.RAIVCI_RV, M.RASVC_RV]) {
+      if (!(v?.flow < 0)) continue;
+      add("tr_back", -v.flow);
+      if (v.area_eff > 0) { const u = -v.flow / 1000 / v.area_eff; if (u > beatPk.tr) beatPk.tr = u; }
+    }
   }
   // infracardiac TAPVC: the portal vein and its two ways out to the IVC (the liver, the ductus venosus)
   if (M.PORTAL) {
@@ -327,6 +347,19 @@ const tapvc = !PVC ? {} : {
   rd_ld: Math.cbrt(acc.rv_edv / acc.lv_edv),
 };
 
+// pulmonary atresia with intact ventricular septum read-outs (docs/PaivsReference.md). The RV has no outflow, so
+// the net tricuspid flow is ~0 and the ToF svo2_ven (weighted by the tricuspid inflow) is undefined; the systemic
+// venous saturation is instead the blood crossing the foramen right-to-left, which is the whole systemic venous
+// return. The atrial shunt is reported POSITIVE right-to-left, as in the TAPVC sets.
+const paivs = !PAIVS ? {} : {
+  rv_peak: pk("rv"), lv_peak: pk("lv"), rv_lv_ratio: pk("rv") / pk("lv"),
+  tr_flow: perKgMin(acc.tr_back ?? 0), tr_v: pk("tr"),
+  svo2_ven: svW > 0 ? svSo2W / svW : NaN,
+  asd_flow: -perKgMin(acc.LA_RAIVCI + acc.LA_RASVC), asd_size: M.Shunts?.diameter_fo,
+  ra_m: vit.cvp, la_m: acc.la_pres, tv_mv: (Math.SQRT2 * M.RAIVCI_RV.diameter) / M.LA_LV.diameter,
+  ecc_es: M.IVS?.ecc_index_es,
+};
+
 const model_values = {
   hr: vit.hr, sbp: vit.sys, dbp: vit.dia, map: vit.map, pp: vit.sys - vit.dia, cvp: vit.cvp, pap_s: vit.pap_s, pap_d: vit.pap_d, pap_m: vit.pap_m,
   lv_edv: toKgMl(acc.lv_edv), lv_esv: toKgMl(acc.lv_esv), lv_sv: toKgMl(acc.lv_sv), lv_ef: acc.lv_ef * 100,
@@ -366,6 +399,7 @@ const model_values = {
   ...tof,
   ...arch,
   ...tapvc,
+  ...paivs,
 };
 if (FETAL) {
   // shares of combined ventricular output (CVO); duct and foramen flows are positive left-to-right in the

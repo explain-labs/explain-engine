@@ -13,7 +13,7 @@ import { register } from "node:module";
 register("./resolve-extensionless.mjs", import.meta.url);
 
 const argv = process.argv.slice(2);
-const scenario = argv.find((a) => !a.startsWith("-")) || "pa_ivs";
+const scenario = argv.find((a) => !a.startsWith("-")) || "paivs";
 const flag = (n) => argv.includes(n);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] !== undefined ? Number(argv[i + 1]) : d; };
 const SECONDS = opt("--seconds", 120);

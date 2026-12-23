@@ -22,5 +22,7 @@
   "tapvc_obstructed",
   "tapvc_cardiac",
   "tapvc_infracardiac",
-  "tapvc_infracardiac_obstructed"
+  "tapvc_infracardiac_obstructed",
+  "paivs",
+  "paivs_small_rv"
 ]
