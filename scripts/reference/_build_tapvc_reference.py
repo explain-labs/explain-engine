@@ -3,7 +3,8 @@
 
     python3 scripts/reference/_build_tapvc_reference.py
 
-Writes scripts/reference/tapvc.json, tapvc_obstructed.json and tapvc_cardiac.json, in the same row
+Writes scripts/reference/tapvc.json, tapvc_obstructed.json, tapvc_cardiac.json, tapvc_infracardiac.json
+and tapvc_infracardiac_obstructed.json, in the same row
 format as term_neonate_72h.json (see docs/TapvcReference.md for the prose and the evidence).
 
 WHAT MAKES THIS LESION'S REFERENCE SET DIFFERENT
@@ -65,7 +66,7 @@ import json
 import pathlib
 
 HERE = pathlib.Path(__file__).resolve().parent
-COMPILED = "2026-12-22"
+COMPILED = "2026-12-23"
 
 # --------------------------------------------------------------------------------------------------
 # sources
@@ -109,6 +110,54 @@ SOURCES = {
                 "text on the unobstructed neonate. Book kept out of the repository.",
         "doi": None,
         "pmid": None,
+    },
+    "fugelseth1997": {
+        "cite": "Fugelseth D, Lindemann R, Liestol K, Kiserud T, Langslet A. Ultrasonographic study of "
+                "ductus venosus in healthy neonates. Arch Dis Child Fetal Neonatal Ed 1997;77:F131-4 "
+                "(n=50 healthy term neonates, day 1-18: ductus venosus closed in 12 % before day 3, 76 % "
+                "before day 7, all before day 18; its flow pattern 'reflects the portocaval pressure "
+                "gradient'.)",
+        "doi": "10.1136/fn.77.2.f131",
+        "pmid": "9377136",
+    },
+    "kondo2001": {
+        "cite": "Kondo M et al. Time of closure of ductus venosus in term and preterm neonates. Arch Dis "
+                "Child Fetal Neonatal Ed 2001;85:F57-9 (n=98, daily ultrasound; closure at 4.2 +/- 2.1 "
+                "days at 37-41 weeks.)",
+        "doi": "10.1136/fn.85.1.f57",
+        "pmid": "11420325",
+    },
+    "loberant1992": {
+        "cite": "Loberant N et al. Closure of the ductus venosus in neonates: findings on real-time "
+                "gray-scale, color-flow Doppler, and duplex Doppler sonography. AJR 1992;159:1083-5 "
+                "(n=73 healthy term neonates; patent in all at day 1-2; cephalic, continuous venous "
+                "flow at 0.15-0.70 m/s, falling with age.)",
+        "doi": "10.2214/ajr.159.5.1414780",
+        "pmid": "1414780",
+    },
+    "eifinger2018": {
+        "cite": "Eifinger F et al. Investigation of umbilical venous vessels anatomy and diameters as a "
+                "guideline for catheter placement in newborns. Clin Anat 2018;31:269-74 (spiral CT of 18 "
+                "STILLBORNS, 29.2 +/- 6.7 weeks: ductus venosus at its narrowest 2.5 mm, IQR 1.6-3.4; "
+                "left portal vein 3.6 mm. Not live term neonates - the only measured lumen found.)",
+        "doi": "10.1002/ca.22998",
+        "pmid": "29044713",
+    },
+    "kao1996": {
+        "cite": "Kao SC, Bell EF, Brown BP, Smith WL. Duplex Doppler sonography of changes in portal vein "
+                "flow in healthy term newborn infants after feeding. J Ultrasound Med 1996;15:121-5 (n=20 "
+                "term newborns: fasting portal vein 3.6 mm, flow 85 +/- 7.5 (SEM) mL/min, nearly double "
+                "15 min after a feed.)",
+        "doi": "10.7863/jum.1996.15.2.121",
+        "pmid": "8622188",
+    },
+    "kitagawa2019": {
+        "cite": "Kitagawa Y et al. Fetal case of right atrial isomerism with infracardiac total anomalous "
+                "pulmonary venous connection and agenesis of the ductus venosus. J Obstet Gynaecol Res "
+                "2019;45:2275-9 (single case: NO ductus venosus, no obstruction on the vertical vein; "
+                "saturation held above 70 % for over a week on the hepatic sinusoids alone.)",
+        "doi": "10.1111/jog.14088",
+        "pmid": "31397516",
     },
     "term72h": {
         "cite": "scripts/reference/term_neonate_72h.json - the healthy term 3.545 kg neonate at 72 h "
@@ -1096,6 +1145,189 @@ def tapvc_cardiac_rows():
 
 
 # ==================================================================================================
+# the infracardiac (Darling III) patients
+# ==================================================================================================
+# The descending vein drains into the portal vein, and the pulmonary return then reaches the IVC across the
+# hepatic sinusoids or through the ductus venosus. The pair differ in the duct alone. Rows that describe the
+# supracardiac vertical vein (its lumen, the dilated SVC) are dropped; the channel's gradient and jet are kept
+# but re-read, because in this type the obstruction sits in the LIVER, downstream of the vein.
+
+PORTAL_LIM = (
+    "The hepatic sinusoidal resistance (1500 mmHg.s/L, generator CFG.hep_r) is the build's weakest number "
+    "and the one every pressure in this set hangs on. A fetal estimate (Rudolph ch. 1: portal sinus 5-6 "
+    "against IVC 2-3 mmHg with about half the umbilical return crossing the liver) gives ~500; resting "
+    "newborn portal flow (Kao 1996, 85 mL/min) against a normal portal gradient of a few mmHg gives "
+    "2500-3000. 1500 was chosen so the duct-closed patient lands on Rudolph's Fig 13.4 rung (a wedge of 20, "
+    "saturation 65-70 %) while staying consistent with Kitagawa's duct-less baby, who held 70 % on the "
+    "sinusoids alone. See docs/TapvcReference.md."
+)
+
+INFRA_CHANNEL_NOTE = (
+    "In the infracardiac type the obstruction is DOWNSTREAM of the descending vein, in the hepatic "
+    "sinusoids, so the vein itself carries no jet and almost no gradient even when the confluence is "
+    "hypertensive. The pressure and the oedema are the read-outs; a high-velocity vertical-vein jet is the "
+    "supracardiac sign and need not appear here. A pinch at the oesophageal hiatus (Rudolph's other site) "
+    "would add one, and is available as --stenosis on the generator."
+)
+
+
+def portal_rows(duct_open):
+    """The portal vein and its two ways out, for both infracardiac patients."""
+    return [
+        row("portal_pres", "pulmonary venous connection", "Portal vein pressure (mean)", "mmHg",
+            mean=None, low=None, high=12 if duct_open else None,
+            range_type="derived" if duct_open else None,
+            method="derived", age="neonate", n=None, sources=["rudolph2009", "kao1996"],
+            grade="C" if duct_open else "-", model_readout="PORTAL.pres (window mean)",
+            notes=("The portal vein IS the pulmonary venous back-pressure in this type: the confluence "
+                   "drains into it through a wide vein, so the two pressures differ by under a mmHg. "
+                   "With the duct open the bypass keeps it near normal portal pressure "
+                   "(Rudolph's fetal portal sinus reads 5-6 mmHg) and the upper bound is the edge of "
+                   "the oedema threshold." if duct_open else
+                   "REFERENCE ONLY: read beside pv_pres, which carries the target. A portal pressure of "
+                   "this size is portal hypertension by any definition - the infracardiac baby's liver "
+                   "is congested by the whole pulmonary return."),
+            limitation=None),
+        row("portal_ivc_grad", "pulmonary venous connection", "Portal-caval gradient (mean)", "mmHg",
+            mean=None, low=None if duct_open else 10, high=8 if duct_open else None,
+            range_type="derived",
+            method="derived", age="neonate", n=None, sources=["rudolph2009", "fugelseth1997"],
+            grade="C",
+            model_readout="PORTAL.pres - IVCI.pres (window mean)",
+            notes=("Fugelseth: the ductus venosus flow pattern 'reflects the portocaval pressure "
+                   "gradient'. In this lesion that gradient IS the obstruction - the pressure the "
+                   "pulmonary return loses on its way through the liver. "
+                   + ("With the duct open it must stay modest." if duct_open else
+                      "With the duct shut it carries the whole obstruction, so it takes the lower "
+                      "bound the supracardiac set puts on its vertical-vein gradient (10 mmHg).")),
+            limitation=PORTAL_LIM),
+        row("dv_d", "pulmonary venous connection", "Ductus venosus lumen", "mm",
+            mean=2.5 if duct_open else None, low=1.6 if duct_open else None,
+            high=3.4 if duct_open else None, range_type="median, IQR" if duct_open else None,
+            method="post-mortem CT", age="stillborn, 29 +/- 7 wk", n=18, sources=["eifinger2018"],
+            grade="C" if duct_open else "-",
+            model_readout="DuctusVenosus.diameter_stenosis_eff",
+            notes=("Shipped at 3.4 mm, the TOP of the only measured range. Two reasons, both stated "
+                   "rather than hidden: in this lesion the duct carried the pulmonary venous return as "
+                   "well as the umbilical flow before birth, so a wider-than-normal lumen is plausible; "
+                   "and at the median 2.5 mm the 'open' patient is already borderline obstructed "
+                   "(confluence 13.7 mmHg, at the oedema threshold). The reference itself is weak: "
+                   "18 stillborns at 29 weeks, not live term neonates." if duct_open else
+                   "REFERENCE ONLY: closed (0 mm). Fugelseth found the duct closed in only 12 % of "
+                   "healthy term babies by day 3, so this patient is the minority at 72 h - and the "
+                   "one who presents.")),
+        row("dv_open", "pulmonary venous connection", "Ductus venosus patent at day 3", "% patent",
+            mean=88, low=None, high=None, range_type="incidence",
+            method="serial ultrasound", age="term, day 1-18", n=50,
+            sources=["fugelseth1997", "kondo2001", "loberant1992"], grade="A",
+            model_readout="DuctusVenosus.diameter_stenosis_eff > 0 (reference only - an incidence)",
+            notes="REFERENCE ONLY: an incidence, not a target. Fugelseth: closed in 12 % before day 3 "
+                  "and 76 % before day 7; Kondo: closure at 4.2 +/- 2.1 days at term; Loberant: patent "
+                  "in all 73 at day 1-2. So at 72 h the open duct is the usual state and the closed one "
+                  "the patient who decompensates - Rudolph: with portal drainage 'significant obstruction "
+                  "may not become evident for several weeks or months, due to delayed closure of the "
+                  "ductus'."),
+        row("dv_v", "pulmonary venous connection", "Ductus venosus velocity (Vmax)", "m/s",
+            mean=None, method="duplex Doppler", age="term, day 1-2", n=73, sources=["loberant1992"],
+            grade="-", model_readout="Doppler.beat.dv_vmax (reference only)",
+            notes="REFERENCE ONLY. Loberant's healthy neonates read 0.15-0.70 m/s - but their duct "
+                  "carries only the portal flow. Here it carries most of the lung's return, so a "
+                  "faster jet is expected and no normal range applies."),
+        row("dv_share", "pulmonary venous connection", "Share of the return through the duct", "%",
+            mean=None, method="model", age="neonate", n=None, sources=[], grade="-",
+            model_readout="DuctusVenosus flow / (duct + liver) (reference only)",
+            notes="REFERENCE ONLY: nobody measures it. The number that explains the pair - the "
+                  "fraction of the pulmonary return that escapes the liver."),
+        row("liver_flow", "flows", "Flow across the liver (portal side)", "mL/kg/min",
+            mean=None, method="duplex Doppler", age="term newborn", n=20, sources=["kao1996"],
+            grade="-", model_readout="PORTAL_IVCI_HEP.flow / weight (reference only)",
+            notes="REFERENCE ONLY. For scale: Kao's fasting term newborns carry about 24 mL/kg/min "
+                  "(85 mL/min) through the portal vein. Whatever this row reads, the infracardiac liver "
+                  "is being asked to pass several times its normal portal inflow - Rudolph: pulmonary "
+                  "venous flow after birth 'may not be accommodated without a rise in venous "
+                  "pressure'."),
+        row("so2_aa_pa", "gases", "Aortic minus pulmonary arterial saturation", "% points",
+            mean=None, method="model", age="neonate", n=None, sources=["rudolph2009"], grade="-",
+            model_readout="AA.so2 - PA.so2 (window mean, reference only)",
+            notes="REFERENCE ONLY.",
+            limitation="Rudolph: with portal drainage the IVC carries the better-oxygenated blood and "
+                       "streams preferentially across the foramen, so aortic saturation should exceed "
+                       "pulmonary arterial. The model reads about -1 point. Every postnatal scenario "
+                       "opens the foramen equally onto both halves of the right atrium "
+                       "(Shunts.fo_svc_fraction 0.5), and the threefold IVC flow also spills into the "
+                       "SVC half; lowering the fraction to 0.2 gives +2.0 points and to 0 gives +3.0. "
+                       "Left at 0.5 for consistency with the other TAPVC patients; no measured "
+                       "difference exists to aim at."),
+    ]
+
+
+def _infra(rows, drop, duct_open):
+    r = [v for v in rows if v["key"] not in drop]
+    for v in r:
+        if v["key"] in ("pvc_grad", "pvc_v"):
+            v["notes"] = INFRA_CHANNEL_NOTE + " " + (v["notes"] or "")
+    return r + portal_rows(duct_open)
+
+
+INFRA_UNOBSTRUCTED_LIM = UNOBSTRUCTED_LIM.replace(
+    "The model reads SpO2 ~79 % and Qp:Qs ~1.1", "The model reads SpO2 ~77 % and Qp:Qs ~1.0")
+
+
+# The open patient's confluence sits at ~11 mmHg against the supracardiac patient's ~6: even with the duct
+# open, a third of the return still crosses the liver. That back-pressure is passed on to the capillaries and
+# the pulmonary artery, so four rows written for the supracardiac patient sit just outside their bounds.
+INFRA_OPEN_PRESSURE_LIM = (
+    "Just outside a bound written for the supracardiac unobstructed patient, and for one understood reason: "
+    "the infracardiac confluence drains against the portal vein (~10 mmHg) rather than the innominate vein, "
+    "so even with the duct open it sits near 11 mmHg against ~6, and that passive back-pressure reaches the "
+    "pulmonary capillaries and artery. The lung stays dry (flooded fraction under 5 %), which is the claim "
+    "that matters for an unobstructed patient. Left rather than tuned away: lowering it means a wider duct "
+    "than any measured lumen."
+)
+INFRA_LA_LIM = (
+    "The left atrium reads a fraction of a mmHg below the bound. It is filled only across the foramen, and "
+    "with a third of the lung's return held up in the liver slightly less blood reaches it than in the "
+    "supracardiac patient. A filling pressure on the far side of an obligatory shunt, not a wedge."
+)
+INFRA_PAP_MAP_LIM = (
+    "The model reaches 0.93, not suprasystemic. It carries the same pressure-loaded right ventricle as "
+    "tapvc_obstructed (RV el_max x1.75, justified for this type by Haworth 1982's medial thickening at birth), "
+    "and raising it further crosses 1 only at x2.5, where pulmonary flow RISES to Qp:Qs 1.41 and MAP falls to "
+    "48 - the wrong picture, since Rudolph describes pulmonary flow falling. The reason is the one recorded "
+    "for the supracardiac set: both circulations hang off one right atrium, so a stronger ventricle makes "
+    "pressure by pushing more blood through the liver. Rudolph says pulmonary artery pressure 'often exceeds' "
+    "aortic, and Zhu's ratio above 1 defines a hypertensive CRISIS, so 0.93 is a severe but sub-crisis "
+    "patient. Consequence: the duct manoeuvre's saturation half holds only weakly (SpO2 falls by ~0.4 "
+    "points when the duct opens) and its oedema half fails, as in tapvc_obstructed."
+)
+
+
+def tapvc_infracardiac_rows():
+    r = _infra(tapvc_rows(), ("pvc_d", "svc"), duct_open=True)
+    for v in r:
+        if v.get("limitation") == UNOBSTRUCTED_LIM:
+            v["limitation"] = INFRA_UNOBSTRUCTED_LIM
+        if v["key"] in ("pap_d", "pap_m", "pc_cap"):
+            v["limitation"] = INFRA_OPEN_PRESSURE_LIM
+        if v["key"] == "pawp":
+            v["limitation"] = INFRA_LA_LIM
+    return r
+
+
+def tapvc_infracardiac_obstructed_rows():
+    r = _infra(tapvc_obstructed_rows(), ("pvc_d", "svc"), duct_open=False)
+    for v in r:
+        # the obstruction is hepatic, so the descending vein's own jet and gradient carry no target here
+        if v["key"] == "pvc_v":
+            v.update(low=None, high=None, grade="-", range_type=None)
+        if v["key"] == "pvc_grad":
+            v.update(low=None, high=None, grade="-", range_type=None)
+        if v["key"] == "pap_map":
+            v["limitation"] = INFRA_PAP_MAP_LIM
+    return r
+
+
+# ==================================================================================================
 GRADES = ("A = primary data from neonates with this lesion (Xiang 2022, Zhu 2023, Jinghao 2014); "
           "B = Rudolph ch. 13's catheter figures, or mixed-age data with the lesion; "
           "C = derived, interpolated, or borrowed from term_neonate_72h; "
@@ -1161,6 +1393,28 @@ SETS = {
             "a right-atrial connection as far as the circulation is concerned; what the sinus adds is "
             "anatomy, which the drawings carry.",
         "rows": tapvc_cardiac_rows,
+    },
+    "tapvc_infracardiac": {
+        "title": "TAPVC, infracardiac (to the portal vein), ductus venosus open",
+        "description":
+            "The same patient and the same complete right-atrial mixing, with the pulmonary veins "
+            "draining DOWN: a descending vein through the oesophageal hiatus into the portal vein, and "
+            "from there to the IVC across the hepatic sinusoids or through the ductus venosus. Darling "
+            "type III, the type that obstructs most (7/8 in Xiang). Here the duct is still open, as it "
+            "is in most term babies at 72 h, and carries about two-thirds of the return, so the lung is "
+            "dry. Read it beside tapvc_infracardiac_obstructed: the two differ in the duct alone.",
+        "rows": tapvc_infracardiac_rows,
+    },
+    "tapvc_infracardiac_obstructed": {
+        "title": "TAPVC, infracardiac (to the portal vein), ductus venosus closed",
+        "description":
+            "The same anatomy after the ductus venosus has closed: the whole pulmonary return must now "
+            "cross the hepatic sinusoids, and the liver is the obstruction. Portal and pulmonary venous "
+            "pressure rise to Rudolph's Fig 13.4 rung (his figures are infracardiac cases), the lung "
+            "floods and the saturation falls. The obstruction sits downstream of the descending vein, so "
+            "unlike the supracardiac obstructed patient there is no vertical-vein jet to find.",
+        "duct_open_rel": 1.0,
+        "rows": tapvc_infracardiac_obstructed_rows,
     },
 }
 
