@@ -20,5 +20,7 @@
   "iaa",
   "tapvc",
   "tapvc_obstructed",
-  "tapvc_cardiac"
+  "tapvc_cardiac",
+  "tapvc_infracardiac",
+  "tapvc_infracardiac_obstructed"
 ]

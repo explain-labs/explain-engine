@@ -7,6 +7,12 @@
 //   tapvc_obstructed  the same anatomy with the vertical vein pinched where it crosses the left
 //                     bronchus and the left pulmonary artery. Pulmonary venous hypertension, oedema,
 //                     suprasystemic pulmonary artery pressure, severe cyanosis - the surgical emergency.
+//   tapvc_cardiac     Darling II: the confluence empties through the coronary sinus into the right atrium.
+//   tapvc_infracardiac            Darling III: a descending vein through the oesophageal hiatus into a
+//                                 new PORTAL vein, which reaches the IVC across the liver or through an
+//                                 OPEN ductus venosus (3.4 mm). Basel id 59, stem 030_5.
+//   tapvc_infracardiac_obstructed the same, ductus venosus CLOSED: the liver is the obstruction.
+//                                 See docs/TapvcReference.md, "The infracardiac type".
 //
 // ANATOMY (Basel chd-diagrams.com id 56, stem 030_2, "Total anomalous pulmonary venous connection
 // (TAPVC); supracardiac type via inomminate veins")
@@ -56,7 +62,8 @@
 //  3. Pulmonary oedema is the PulmonaryEdema model, which needs Respiration.atelectasis_recruitable
 //     false - flooded alveoli are not recruitable at an opening pressure.
 //
-//   node scripts/_make_tapvc.mjs <tapvc|tapvc_obstructed|--all> [--stenosis MM] [--channel MM]
+//   node scripts/_make_tapvc.mjs <tapvc|tapvc_obstructed|tapvc_cardiac|tapvc_infracardiac|tapvc_infracardiac_obstructed|--all>
+//                                [--stenosis MM] [--channel MM] [--length MM] [--dv MM] [--dv-length MM] [--hep-r R] [--rv-emax F]
 //                                [--fo MM] [--duct-rel F] [--dest VUB|SVC] [--small-left-heart]
 //                                [--seconds S] [--write | --out DIR] [--diagram-only]
 //
@@ -69,7 +76,7 @@ import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 import { calibrateSourceResistance } from "./_source_resistance.mjs";
-import { SHUNT_STYLE, SHUNT_TONE, pathCaption, hideConnectors, patchDiagram } from "./_diagram.mjs";
+import { SHUNT_STYLE, SHUNT_TONE, pathCaption, hideConnectors, patchDiagram, addChordConnector } from "./_diagram.mjs";
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
@@ -104,6 +111,17 @@ const CFG = {
   channel_mm: Number(opt("--channel", 8.0)),  // the unpinched anomalous channel
   stenosis_length: 8.0, // the pinch where the vein crosses the left PA and bronchus
   discharge_coeff: 0.8,
+  // ---- the portal segment (infracardiac type only) ----
+  // Hepatic sinusoids + hepatic veins, portal vein -> IVC (mmHg·s/L). The weakest number in the build:
+  // a fetal estimate (Rudolph ch 1: portal sinus 5-6 vs IVC 2-3 mmHg with about half the umbilical
+  // return crossing the liver) gives ~500; resting newborn portal flow (85 mL/min, Sato 1996) against a
+  // normal portal gradient of a few mmHg gives ~2500-3000. The sinusoids recruit as flow rises, so the
+  // low-flow figure overstates it; the check is the ductus-venosus-agenesis case that held SpO2 > 70 %
+  // on the sinusoids alone (10.1111/jog.14088).
+  hep_r: Number(opt("--hep-r", 1500)),
+  dv_length: Number(opt("--dv-length", 15.0)), // ductus venosus length (mm), grade C
+  portal_u_vol: 0.002, // portal vein unstressed volume (L); taken out of VLB so blood volume is conserved
+  portal_vol: 0.0022,
 };
 
 // ---- per-variant lever table -------------------------------------------------------------------------
@@ -227,6 +245,78 @@ const TAPVC = {
       "comfortable blue baby whose only lesion is where the blood goes. Read it beside " +
       "tapvc_obstructed: same mixing, opposite outlook.",
   },
+  // Darling type III. The descending vein runs down in front of the oesophagus, through the oesophageal
+  // hiatus, and joins the PORTAL VEIN (Rudolph ch 13: "most commonly with the portal vein near the
+  // junction of the splenic and superior mesenteric veins, less frequently with the ductus venosus").
+  // The blood then reaches the IVC by two parallel routes: through the hepatic sinusoids, or through
+  // the ductus venosus while it is still open. That second route is what separates the two patients:
+  // the type is the most obstructed of all (7/8 in Xiang 2022), and Rudolph's account of why includes
+  // the closing duct - "significant obstruction may not become evident for several weeks or months,
+  // due to delayed closure of the ductus".
+  tapvc_infracardiac: {
+    stenosis: Number(opt("--stenosis", CFG.channel_mm)), // no pinch at the hiatus
+    dest: "PORTAL",
+    length: Number(opt("--length", 65.0)), // confluence -> hiatus -> portal vein; anatomical estimate, grade C
+    route: "confluence -> descending vein -> portal vein -> liver / ductus venosus -> IVC",
+    connector: "DESCENDING VEIN",
+    channel_desc: "anomalous pulmonary venous channel (confluence -> descending vein -> oesophageal hiatus -> portal vein)",
+    portal: true,
+    dv: Number(opt("--dv", 3.4)), // ductus venosus lumen, open: upper quartile of the normal narrowest point (2.5 mm, IQR 1.6-3.4), because in this lesion it also carried the pulmonary return before birth; grade C
+    fo: Number(opt("--fo", 8.0)),
+    duct_rel: Number(opt("--duct-rel", 0.0)),
+    pvr: Number(opt("--pvr", 1.0)),
+    rv_emax: Number(opt("--rv-emax", 1.0)),
+    rv_wall: flag("--rv-wall"),
+    title: "TAPVC, INFRACARDIAC, DUCTUS VENOSUS OPEN",
+    label: "TAPVC, infracardiac, ductus venosus open",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with total anomalous pulmonary venous connection, infracardiac " +
+      "(infradiaphragmatic) type: the pulmonary veins meet in a confluence behind the heart and drain " +
+      "through a long descending vein that passes through the oesophageal hiatus into the PORTAL VEIN. " +
+      "From there the blood reaches the inferior vena cava by two parallel routes - across the hepatic " +
+      "sinusoids, or through the DUCTUS VENOSUS, which at 72 h is still open in most term babies. Here " +
+      "it is open (3.4 mm) and carries about two-thirds of the pulmonary return, so pulmonary venous " +
+      "pressure stays near normal and the lung is dry. Mixing is complete in the right atrium and the " +
+      "left heart is filled only by an obligatory right-to-left shunt across the atrial septum. This is " +
+      "the baby BEFORE the ductus venosus closes: the type obstructs in 7 of 8 cases, and Rudolph notes " +
+      "that with portal drainage the obstruction may appear only when the duct closes. Narrow " +
+      "DuctusVenosus.diameter to walk this patient into tapvc_infracardiac_obstructed.",
+  },
+  tapvc_infracardiac_obstructed: {
+    stenosis: Number(opt("--stenosis", CFG.channel_mm)),
+    dest: "PORTAL",
+    length: Number(opt("--length", 65.0)),
+    route: "confluence -> descending vein -> portal vein -> liver (ductus venosus CLOSED) -> IVC",
+    connector: "DESCENDING VEIN",
+    channel_desc: "anomalous pulmonary venous channel (confluence -> descending vein -> oesophageal hiatus -> portal vein)",
+    portal: true,
+    dv: Number(opt("--dv", 0.0)), // closed: all pulmonary venous return must cross the liver
+    fo: Number(opt("--fo", 7.0)),
+    duct_rel: Number(opt("--duct-rel", 0.0)),
+    pvr: Number(opt("--pvr", 1.0)),
+    // The pressure-loaded right ventricle, as in tapvc_obstructed (section C3). Without it the pulmonary
+    // artery stays subsystemic (PA/systemic 0.68), so opening the arterial duct shunts LEFT-to-right and
+    // runs Rudolph's manoeuvre backwards: more pulmonary flow, more blood through the liver, a HIGHER
+    // confluence pressure and more oedema. The evidence is specific to this type: Haworth 1982 found
+    // increased pulmonary arterial medial thickness at birth in all six babies dying of obstructed
+    // drainage in the first week, five of them infradiaphragmatic (Br Heart J, 10.1136/hrt.48.6.513).
+    rv_emax: Number(opt("--rv-emax", 1.75)),
+    rv_wall: flag("--rv-wall"),
+    title: "TAPVC, INFRACARDIAC, DUCTUS VENOSUS CLOSED",
+    label: "TAPVC, infracardiac, ductus venosus closed",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with total anomalous pulmonary venous connection, infracardiac " +
+      "(infradiaphragmatic) type, after the DUCTUS VENOSUS HAS CLOSED. The descending vein still empties " +
+      "into the portal vein, but now the whole pulmonary venous return - about three times the normal " +
+      "portal flow - has to cross the hepatic sinusoids to reach the inferior vena cava. The liver is the " +
+      "obstruction: portal and pulmonary venous pressure rise to about 19 mmHg, the lungs develop " +
+      "pulmonary venous hypertension and alveolar oedema, pulmonary artery pressure rises towards " +
+      "systemic, and saturation falls to about 70 %. The same anatomy as tapvc_infracardiac; only the " +
+      "duct has changed. This is the commonest presentation of the type (obstructed in 7 of 8) and a " +
+      "neonatal surgical emergency. Prostaglandin does not help - the lesion is foramen-ovale-dependent - " +
+      "and reopening the ductus venosus (DuctusVenosus.diameter), the target of catheter stenting as a " +
+      "bridge to surgery, relieves it.",
+  },
 };
 
 const keys = flag("--all") ? Object.keys(TAPVC) : argv.filter((a) => !a.startsWith("-") && TAPVC[a]);
@@ -259,7 +349,27 @@ function tapvcDiagram(baseDiagram, cfg) {
     dc.PV_LA.layout.path.accent = SHUNT_TONE;
     // 0.22 keeps the caption up near the pulmonary veins: the vertical vein and the foramen ovale
     // cross in the middle of the ring, and at 0.45 the two captions sat on top of each other
-    dc.PV_LA.layout.label = pathCaption(0.22, 9);
+    // the long infracardiac chord crosses the foramen's caption at 0.22, so its own sits nearer PV
+    dc.PV_LA.layout.label = pathCaption(cfg.portal ? 0.12 : 0.22, 9);
+  }
+
+  // The infracardiac type: the portal vein as its own disc beside the IVC, and the two parallel ways out
+  // of it - across the liver, or through the ductus venosus - as two connectors, so the difference
+  // between the two patients (the duct open or shut) is visible. The duct connector stays enabled when
+  // closed: it then carries no flow and nothing moves on it, and reopening it on the live model shows.
+  if (cfg.portal) {
+    dc.PORTAL = structuredClone(dc.LS);
+    Object.assign(dc.PORTAL, { label: "PORTAL", models: ["PORTAL"] });
+    dc.PORTAL.layout.sprite.pos = { type: "rel", x: -0.3, y: 0.6, dgs: 0 };
+    const liver = addChordConnector(dc, "LIVER", ["PORTAL_IVCI_HEP"], "PORTAL", "IVCI", "LIVER");
+    liver.layout.path.type = "arc"; // the two routes bow apart as a lens: liver one way ...
+    liver.layout.label = pathCaption(0.5, 9);
+    const dv = addChordConnector(dc, "DUCTUS_VENOSUS", ["PORTAL_IVCI_DV"], "PORTAL", "IVCI",
+      cfg.dv > 0 ? "DUCTUS VENOSUS" : "DUCTUS VENOSUS (CLOSED)");
+    dv.layout.path.type = "arc_flip"; // ... the duct the other
+
+    dv.layout.path.accent = SHUNT_TONE;
+    dv.layout.label = pathCaption(0.5, 9);
   }
 
   // the duct is closed in both patients - TAPVC is foramen-ovale-dependent, not duct-dependent - so the
@@ -321,6 +431,55 @@ for (const key of keys) {
     discharge_coeff: CFG.discharge_coeff,
   };
 
+  // ---- A2b. the portal segment (infracardiac type) ------------------------------------------------------
+  // PORTAL is a new vein with NO adopted inputs (inputs: []), so the descending vein's PV_LA stays under
+  // the Tapvc model's control - the same rule as for the supracardiac destination. Its volume is taken
+  // out of VLB, the lower-body venous pool it physically belongs to, so total blood volume is unchanged.
+  // Two free-standing resistors leave it for the IVC, in parallel:
+  //   PORTAL_IVCI_HEP  hepatic sinusoids + hepatic veins, a fixed resistance (CFG.hep_r)
+  //   PORTAL_IVCI_DV   the ductus venosus, a lumen in mm owned by a second PulmonaryVenousConnection
+  //                    (DuctusVenosus), so it carries a Doppler jet and seals cleanly at 0 mm
+  // The gut is NOT routed through PORTAL: INT_VEN keeps draining to VLB (about 5 % of the liver's
+  // throughput here, not worth un-calibrating the baseline for).
+  if (cfg.portal) {
+    const C = D.Circulation.components;
+    const P = structuredClone(C.IVCI);
+    Object.assign(P, {
+      name: "PORTAL",
+      description: "portal vein, receiving the anomalous descending pulmonary venous channel",
+      inputs: [],
+      u_vol: CFG.portal_u_vol,
+      vol: CFG.portal_vol,
+      // stiffer than the IVC in proportion to its smaller size
+      el_base: C.IVCI.el_base * (C.IVCI.u_vol / CFG.portal_u_vol),
+      pres_ext: 0,
+    });
+    C.PORTAL = P;
+    C.VLB.vol -= CFG.portal_vol;
+    C.VLB.u_vol -= CFG.portal_u_vol;
+    if (!D.Circulation.systemic_veins.includes("PORTAL")) D.Circulation.systemic_veins.push("PORTAL");
+    const R0 = structuredClone(C.IVCI_RAIVCI);
+    C.PORTAL_IVCI_HEP = { ...R0, name: "PORTAL_IVCI_HEP", description: "hepatic sinusoids and hepatic veins",
+      comp_from: "PORTAL", comp_to: "IVCI", r_for: CFG.hep_r, r_back: CFG.hep_r, no_back_flow: true, flow: 0 };
+    C.PORTAL_IVCI_DV = { ...R0, name: "PORTAL_IVCI_DV", description: "ductus venosus",
+      comp_from: "PORTAL", comp_to: "IVCI", no_back_flow: true, flow: 0 };
+    D.DuctusVenosus = {
+      name: "DuctusVenosus",
+      description: "ductus venosus, left portal vein -> IVC",
+      model_type: "PulmonaryVenousConnection",
+      is_enabled: true,
+      components: {},
+      resistor: "PORTAL_IVCI_DV",
+      inlet: "PORTAL",
+      outlet: "IVCI",
+      diameter: cfg.dv,
+      diameter_stenosis: cfg.dv,
+      length: CFG.dv_length,
+      stenosis_length: 0.0,
+      discharge_coeff: CFG.discharge_coeff,
+    };
+  }
+
   // ---- A3. pulmonary oedema ---------------------------------------------------------------------------
   // Carried by BOTH patients, so the unobstructed one can be walked into obstruction on the live model.
   // It is quiescent while the channel is wide: capillary pressure stays well under the flooding
@@ -350,12 +509,23 @@ for (const key of keys) {
       profile: 0, // a jet velocity is already the peak; no profile correction
     });
   }
+  // the ductus venosus has its own jet: the decompression route, and the vessel that is stented
+  if (sites && cfg.portal && !sites.find((s) => s.name === "dv")) {
+    sites.push({
+      name: "dv",
+      kind: "jet",
+      sources: ["DuctusVenosus.velocity_doppler"],
+      open_if: "DuctusVenosus.diameter_stenosis",
+      profile: 0,
+    });
+  }
 
   const model = eng.build(j.model_definition);
   if (!model?.models) { say(`${key}: build failed for the term_neonate_72h baseline`); process.exit(1); }
   const M = model.models;
   const log = [];
   log.push(`A reroute: PV_LA.comp_to = "${cfg.dest}" (${cfg.route})`);
+  if (cfg.portal) log.push(`A2b portal: liver ${CFG.hep_r} mmHg·s/L, ductus venosus ${cfg.dv} mm over ${CFG.dv_length} mm`);
   log.push(`A2 channel: ${CFG.channel_mm} mm over ${cfg.length} mm, narrowed to ${cfg.stenosis} mm over ${CFG.stenosis_length} mm`);
 
   // ---- B. the obligatory atrial shunt ------------------------------------------------------------------
@@ -444,6 +614,12 @@ for (const key of keys) {
     add("la", M.LA.pres);
     add("ra", M.RAIVCI.pres);
     add("pc", E.pres_cap_left);
+    if (cfg.portal) {
+      add("q_hep", M.PORTAL_IVCI_HEP.flow);
+      add("q_dv", M.PORTAL_IVCI_DV.flow);
+      add("p_portal", M.PORTAL.pres);
+      add("p_ivc", M.IVCI.pres);
+    }
   }
   const mean = (k) => acc[k] / N;
   const perKg = (k) => (mean(k) * 60000) / model.weight; // L/s -> mL/kg/min
@@ -458,7 +634,12 @@ for (const key of keys) {
     la: mean("la"), ra: mean("ra"),
     lvo: perKg("lvo"), rvo: perKg("rvo"),
     qpqs: mean("lvo") !== 0 ? mean("rvo") / mean("lvo") : 0,
+    sat_pa: M.PA.so2, sat_aa: M.AA.so2,
   };
+  if (cfg.portal) Object.assign(report, {
+    q_hep: perKg("q_hep"), q_dv: perKg("q_dv"), p_portal: mean("p_portal"), p_ivc: mean("p_ivc"),
+    dv_jet: M.DuctusVenosus.velocity_doppler_max,
+  });
 
   j.diagram_definition = tapvcDiagram(j.diagram_definition, cfg);
   j.name = key;
@@ -478,6 +659,9 @@ for (const key of keys) {
   say(`  output:  LV ${R.lvo.toFixed(0)} / RV ${R.rvo.toFixed(0)} mL/kg/min, Qp:Qs ${R.qpqs.toFixed(2)}`);
   say(`  channel: PV ${R.pv.toFixed(1)} mmHg, gradient ${R.gradient.toFixed(1)}, ` +
       `jet ${R.jet.toFixed(2)} m/s, flow ${R.q_channel.toFixed(0)} mL/kg/min`);
+  if (cfg.portal) say(`  portal:  PORTAL ${R.p_portal.toFixed(1)} / IVCI ${R.p_ivc.toFixed(1)} mmHg, ` +
+      `liver ${R.q_hep.toFixed(0)} + DV ${R.q_dv.toFixed(0)} mL/kg/min, DV jet ${R.dv_jet.toFixed(2)} m/s`);
+  say(`  sats:    AA ${R.sat_aa.toFixed(1)} / PA ${R.sat_pa.toFixed(1)}`);
   say(`  oedema:  threshold ${R.threshold.toFixed(1)} mmHg, Pc ${R.pc.toFixed(1)}, ` +
       `flooded ${(100 * R.flooded).toFixed(1)} % (target ${(100 * R.flooded_target).toFixed(1)} %)`);
   say(`  atrial:  FO flow ${Math.abs(R.q_fo).toFixed(0)} mL/kg/min ` +
