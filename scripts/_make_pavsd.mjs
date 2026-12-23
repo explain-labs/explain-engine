@@ -17,13 +17,21 @@
 //                   pavsd_mapca: PAAL / PAAR disabled and unhooked from LL_ART / RL_ART (absent central PAs)
 //   I duct          pavsd_mapca_duct: held open on PGE1 (mm); pavsd_mapca: closed (often absent with large MAPCAs)
 //
+// The diagram is the ToF teaching diagram (VSD, overriding aorta, no RVOT) with both lungs drawn as one disc and
+// one "MAPCAs" vessel from the descending aorta to it, carrying every collateral resistor (summed flow). It runs
+// outside the ring (an "outer" path on a track at MAPCA_TRACK ring radii, round the left heart): a chord from the
+// descending aorta would cross the VSD, foramen and duct lines in the middle. pavsd_mapca_duct keeps the duct and
+// draws its central PAs narrow; pavsd_mapca hides the pulmonary trunk, both branches and the duct.
+//
 //   node scripts/_make_pavsd.mjs <key|--all> [--mapca MM] [--duct MM] [--native-r X] [--seconds 300] [--write | --out DIR]
+//   node scripts/_make_pavsd.mjs <key|--all> --diagram-only [--write]   (rebuild just the diagram of a written scenario)
 //   then add the septum: node scripts/_add_septum.mjs <key> (--refit after a regeneration)
 import fs from "node:fs";
 import { removeSeptum } from "./_septum.mjs";
 import { createEngine } from "./_harness.mjs";
 import { serializeState } from "./_serialize_state.mjs";
 import { calibrateSourceResistance } from "./_source_resistance.mjs";
+import { SHUNT_STYLE, SHUNT_TONE, addChordConnector, addVsdConnector, hideConnectors, narrowConnector, pathCaption, simplifyDiagram } from "./_diagram.mjs";
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] !== undefined ? Number(argv[i + 1]) : d; };
@@ -56,6 +64,56 @@ if (keys.length === 0 || keys.some((k) => !PAVSD[k])) {
 }
 const dir = new URL("../model_definitions/", import.meta.url);
 const say = (...a) => process.stderr.write(a.join(" ") + "\n");
+
+// ---- teaching diagram (as _make_tof.mjs) ----------------------------------------------------------------------
+// hypoplastic central PAs in the dual-supply patient: drawn narrower than the standard 7 px
+const NATIVE_PA_W = 3;
+const MAPCA_TRACK = 1.2;
+function pavsdDiagram(baseDiagram, cfg) {
+  const dd = structuredClone(baseDiagram);
+  const dc = dd.components;
+  addVsdConnector(dc);
+  addChordConnector(dc, "RV_AA", ["RV_AA"], "RV", "AA");
+  hideConnectors(dc, "RV_PA");
+  addChordConnector(dc, "MAPCAS", cfg.mapcas.map(([n]) => `${n}_RES`), "AD", "LL", "MAPCAs");
+  dc.MAPCAS.layout.path.type = "outer";
+  dc.MAPCAS.layout.path.track = MAPCA_TRACK;
+  const hide = ["IPS", "COR"];
+  if (cfg.native_r === null) hide.push("PA", "LPA", "RPA", "DA");
+  else for (const n of ["PA_LPA", "PA_RPA", "LPA_LL", "RPA_RL"]) narrowConnector(dc, n, NATIVE_PA_W);
+  if (dc.TITLE) dc.TITLE.label = cfg.title;
+  return simplifyDiagram(dd, {
+    hide,
+    lump: [
+      { name: "LUNGS", label: "LUNGS", members: ["LL", "RL"] },
+      { name: "RLB", label: "LOWER\nBODY", members: ["RLB", "LS", "KID", "INT", "VLB"] },
+      { name: "RUB", label: "UPPER\nBODY", members: ["RUB", "BR", "VUB"], layout: { sprite: { pos: { y: 0.32 } } } },
+    ],
+    layout: {
+      SVC: { sprite: { pos: { x: -0.56, y: 0.2 } } },
+      IVCI: { sprite: { pos: { dgs: 145 } } },
+      ...SHUNT_STYLE.layout,
+      VSD: { path: { accent: SHUNT_TONE }, label: pathCaption(0.7) },
+      RV_AA: { label: pathCaption(0.5, 11) },
+      MAPCAS: { path: { accent: SHUNT_TONE }, label: pathCaption(0.5) },
+    },
+    labels: { ...SHUNT_STYLE.labels, IVCI: "IVC", RV_AA: "OVERRIDING AORTA", VSD: "VSD" },
+    settings: { ...SHUNT_STYLE.settings, scaling: 1 },
+  });
+}
+
+if (argv.includes("--diagram-only")) {
+  const base = JSON.parse(fs.readFileSync(new URL("term_neonate_72h.json", dir), "utf8")).diagram_definition;
+  for (const key of keys) {
+    const file = new URL(`${key}.json`, dir);
+    const j = JSON.parse(fs.readFileSync(file, "utf8"));
+    j.diagram_definition = pavsdDiagram(base, PAVSD[key]);
+    if (j.model_definition?.diagram_definition !== undefined) j.model_definition.diagram_definition = j.diagram_definition;
+    if (WRITE) { fs.writeFileSync(file, JSON.stringify(j, null, 2)); say(`${key}: diagram rewritten`); }
+    else say(`${key}: diagram rebuilt, dry run (pass --write)`);
+  }
+  process.exit(0);
+}
 
 // a collateral and the resistor it drives, as definition entries (built with the model, so they serialize)
 function mapcaDefinition(name, to, diameter) {
@@ -154,7 +212,7 @@ for (const key of keys) {
   say(`  ${fmt(measure(eng, model, cfg.mapcas))}`);
 
   if (dir && (WRITE || OUT)) {
-    if (j.diagram_definition?.components?.TITLE) j.diagram_definition.components.TITLE.label = cfg.title;
+    j.diagram_definition = pavsdDiagram(j.diagram_definition, cfg);
     j.name = key;
     j.description = cfg.desc;
     j.provenance = "script-generated";
