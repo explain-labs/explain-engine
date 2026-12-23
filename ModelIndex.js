@@ -20,6 +20,7 @@ export { MaternalPlacenta } from "./component_models/MaternalPlacenta";
 export { Shunts } from "./component_models/Shunts";
 export { Pda } from "./component_models/Pda";
 export { Coarctation } from "./component_models/Coarctation";
+export { Mapca } from "./component_models/Mapca";
 export { PulmonaryVenousConnection } from "./component_models/PulmonaryVenousConnection";
 
 export { Heart } from "./component_models/Heart";
