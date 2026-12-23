@@ -24,5 +24,7 @@
   "tapvc_infracardiac",
   "tapvc_infracardiac_obstructed",
   "paivs",
-  "paivs_small_rv"
+  "paivs_small_rv",
+  "pavsd_mapca",
+  "pavsd_mapca_duct"
 ]

@@ -57,8 +57,15 @@ In these lesions the right-heart outflow to the lungs is obstructed or absent, s
   </details>
 
 - **A2 — Pulmonary atresia with VSD.** Lungs fed by the PDA and/or major aortopulmonary collateral arteries (MAPCAs). With a VSD the RV decompresses into the LV/aorta (Soquet 2019 [#11]; Presnell 2015 [#12]).
-  *Engine:* `RV_PA.no_flow = true`; `Shunts.diameter_vsd > 0`; `Pda` open. **Buildable without MAPCAs** — collateral vessels are not modelable (see [limitations](#3-engine-lever-summary--limitations)).
+  *Engine:* `RV_PA` disabled; `Shunts.diameter_vsd > 0`; the aorta overriding (`RV_AA`); `Pda` open or closed; collaterals as [`Mapca`](./Mapca.md) models (descending aorta → lung artery).
+  **✅ BUILT (rebuilt 2026-12-23 with MAPCAs)** as `pavsd_mapca_duct` (dual supply: hypoplastic central PAs on a 2.5 mm PGE1 duct + one 1.5 mm collateral per lung, Basel 079) and `pavsd_mapca` (four 1.7 mm collaterals, no central PAs, no duct, Basel 080), both balanced (SpO₂ ~80 %, Qp:Qs ~1.4). Needed one new component model, [`Mapca`](./Mapca.md). Closing the duct takes the dual-supply patient to 61 % instead of the duct-only `tof_pa`'s collapse. See [PavsdReference](./PavsdReference.md).
+
+  <details><summary>Archived: the 2026-06 <code>pa_vsd</code> build on the old engine (superseded)</summary>
+
+  *Engine (then):* `RV_PA.no_flow = true`; `Shunts.diameter_vsd > 0`; `Pda` open. **Buildable without MAPCAs** — collateral vessels are not modelable (see [limitations](#3-engine-lever-summary--limitations)).
   **✅ BUILT** as `pa_vsd` (validator `probe_pavsd.mjs`). Calibrated: **zero antegrade flow** (atretic `RV_PA`), a large VSD lets the **RV decompress into the LV/aorta** (`diameter_vsd: 5`, VSD flow RV→LV ≈ 450 mL/min, **RV/LV peaks equilibrated at 71/70 mmHg** — *not* a blind hypertensive RV, contrast PA-IVS), so the atrial septum stays intact (`diameter_fo: 0` — **not** FO-dependent); the **duct is the sole pulmonary supply** (`Pda.diameter_relative: 1.0`, fat 4 mm duct, ≈ 750 mL/min, no MAPCAs), mixed aortic blood → cyanosis (SpO₂ ≈ 78%, pO₂ ≈ 34), MAP 47. **Profoundly duct-dependent** — closing the duct crashes SpO₂ to ≈ 14% (the duct is the *only* pulmonary flow). *Calibration:* both ventricles eject into one aortic outlet, which the lumped model over-pumps, so `Heart.cont_factor_left/right: 0.6` normalizes the combined systemic output (a geometry compensation, not intrinsic weakness). Left heart normal → no engine change. **Limitation:** MAPCAs (a real alternative pulmonary supply) are not modelable — so duct closure here is more catastrophic than a MAPCA-supplied patient.
+
+  </details>
 
 - **A3 — Critical pulmonary stenosis.** Severe but not complete RVOT obstruction; duct-dependent when critical. A right→left atrial "pop-off" across the FO offloads the pressured RA (Latson 2001 [#13]; Aggarwal 2018 [#14]).
   *Engine:* `RV_PA.r_for`↑ (stenosis, keep some antegrade flow); `Pda` open; `Shunts.diameter_fo` for the atrial pop-off. **Fully buildable.**
@@ -208,7 +215,7 @@ These lesions depend on an **obligatory atrial-level shunt**; a restrictive or i
 
 **Genuine engine limitations — document and scope separately:**
 
-- **MAPCAs** (A2, A5) — there is no collateral-vessel model; pulmonary supply must come from the duct alone.
+- ~~**MAPCAs** (A2, A5)~~ **RESOLVED** — the [`Mapca`](./Mapca.md) component model (a lumen in mm on an aorta → lung resistor). Built into `pavsd_mapca_duct` and `pavsd_mapca`.
 - ~~**Aortic override** (A5 TOF)~~ **RESOLVED — JSON-only.** Enable the pre-wired `RV_AA` valve alongside `LV_AA` so both ventricles eject into the aorta; `RV_AA.r_for` sets the override share. Built as the `tof*` family.
 - **Atrialized RV** (A6 Ebstein) — the chamber set is fixed at build time; approximate with severe TR (`RA_RV.r_back`↓) plus a weak RV.
 
@@ -229,7 +236,7 @@ Each scenario follows the established workflow used for the CDH and PDA families
 - **Coarctation** (B3) + **IAA** (B4) — ✅ **built** (`coarctation`, `iaa`), rebuilt 2026-12-22 on the current engine with a literature reference set ([CoarctationReference](./CoarctationReference.md)). The descending-aorta ductal path turned out JSON-only (re-point `AAR_DA.comp_from` to `AD`), but coarctation needed one new component model, [`Coarctation`](./Coarctation.md), to make the shelf constrict with the duct.
 - **TAPVC** (D1) — ✅ **rebuilt 2026-12-22** (`tapvc` + `tapvc_obstructed`, supracardiac type I via the innominate vein); the pulmonary-venous rewire is JSON-only (`PV_LA.comp_to: "VUB"`), with two new models for the channel and the oedema. See [TapvcReference](./TapvcReference.md).
 - **Tricuspid atresia** (A4) — ✅ **built** (`tricuspid_atresia`).
-- **PA + VSD** (A2) — ✅ **built** (`pa_vsd`, without MAPCAs).
+- **PA + VSD** (A2) — ✅ **rebuilt 2026-12-23 with MAPCAs** (`pavsd_mapca_duct`, `pavsd_mapca`), one new component model ([`Mapca`](./Mapca.md)). See [PavsdReference](./PavsdReference.md).
 
 **Tier 3 — needs an engine extension or accepts an approximation:**
 - **Tetralogy of Fallot** (A5) — ✅ **built** (`tof_pink`, `tof`, `tof_severe`, `tof_pa`); override via `RV_AA`, no engine change.
