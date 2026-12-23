@@ -192,8 +192,12 @@ before `build()` because `comp_to` is resolved into a reference during `init_mod
 
 ## 10. Usage in the scenarios
 
-Instantiated as `Tapvc` in `tapvc`, `tapvc_obstructed` and `tapvc_cardiac`, all built by
-`scripts/_make_tapvc.mjs` from the `term_neonate_72h` baseline.
+Instantiated as `Tapvc` in `tapvc`, `tapvc_obstructed`, `tapvc_cardiac`, `tapvc_infracardiac` and
+`tapvc_infracardiac_obstructed`, all built by `scripts/_make_tapvc.mjs` from the `term_neonate_72h`
+baseline. The infracardiac pair carries a **second instance**, `DuctusVenosus`, which drives
+`PORTAL_IVCI_DV` (inlet `PORTAL`, outlet `IVCI`, 15 mm, no narrowed segment): the model is a lumen in mm
+over a length with a Doppler jet, and nothing in it is specific to pulmonary veins. Look the channel up
+by name (`Tapvc`), never by type, in those scenarios.
 
 **`outlet` is what makes one Darling type rather than another**, and it is why the model declares it
 instead of reading the resistor's resolved `comp_to`: an object reference cannot tell anything
@@ -204,6 +208,8 @@ downstream where the channel goes, and the heart view needs to know.
 | `tapvc` | `VUB` (upper-body pool → SVC) | 40 mm | 8 mm | supracardiac, unobstructed |
 | `tapvc_obstructed` | `VUB` | 40 mm | **2.8 mm** | supracardiac, obstructed |
 | `tapvc_cardiac` | `RAIVCI` (the right atrium) | **12 mm** | 8 mm | cardiac, via the coronary sinus |
+| `tapvc_infracardiac` | `PORTAL` (the portal vein) | **65 mm** | 8 mm | infracardiac, ductus venosus open (3.4 mm) |
+| `tapvc_infracardiac_obstructed` | `PORTAL` | 65 mm | 8 mm | infracardiac, ductus venosus closed: the **liver** is the obstruction |
 
 **Length, not lumen, is what makes the cardiac type benign.** Poiseuille resistance scales with
 length, so the same 8 mm channel over 12 mm instead of 40 costs about a third of the gradient — and

@@ -1,6 +1,6 @@
 # TAPVC at 72 h: literature reference values
 
-Reference values for validating three scenarios built from `term_neonate_72h`: a term neonate of
+Reference values for validating five scenarios built from `term_neonate_72h`: a term neonate of
 3.545 kg at 72 h postnatal age, in an incubator, in room air, breathing spontaneously, on no
 prostaglandin.
 
@@ -9,8 +9,10 @@ prostaglandin.
 | `tapvc` | I, supracardiac | wide (8 mm) | 40 mm, to the innominate vein | closed | 8.0 mm | [`tapvc.json`](../scripts/reference/tapvc.json) |
 | `tapvc_obstructed` | I, supracardiac | **2.8 mm** | 40 mm, pinched at the left bronchus | closed | 7.0 mm | [`tapvc_obstructed.json`](../scripts/reference/tapvc_obstructed.json) |
 | `tapvc_cardiac` | II, cardiac | wide (8 mm) | **12 mm**, to the coronary sinus | closed | 9.0 mm | [`tapvc_cardiac.json`](../scripts/reference/tapvc_cardiac.json) |
+| `tapvc_infracardiac` | III, infracardiac | wide (8 mm) | 65 mm, to the **portal vein**; ductus venosus **3.4 mm** | closed | 8.0 mm | [`tapvc_infracardiac.json`](../scripts/reference/tapvc_infracardiac.json) |
+| `tapvc_infracardiac_obstructed` | III, infracardiac | wide (8 mm) | 65 mm, to the portal vein; ductus venosus **closed** | closed | 7.0 mm | [`tapvc_infracardiac_obstructed.json`](../scripts/reference/tapvc_infracardiac_obstructed.json) |
 
-All three are **the same patient**, differing only in where the pulmonary veins go and how far they
+All five are **the same patient**, differing only in where the pulmonary veins go and how far they
 have to travel to get there. Everything else — weight, age, blood, lungs, heart — is identical, so
 the set is a controlled comparison and most of what any one of them says is said by contrast with the
 others.
@@ -25,7 +27,19 @@ others.
 | mean PA / mean systemic | 0.47 | **1.05** | 0.38 |
 | flooded lung | 0 % | **34.5 %** | 0 % |
 
-Two of those rows are the bedside discriminators. **The caval saturation and flow separate the types**:
+The infracardiac pair (see [its own section](#the-infracardiac-type-the-liver-is-the-obstruction)):
+
+| | `tapvc_infracardiac` | `tapvc_infracardiac_obstructed` |
+|---|---|---|
+| confluence pressure | 11.1 mmHg | **24.0** |
+| portal-caval gradient | 6.3 mmHg | **21.0** |
+| gradient across the descending vein | 0.7 mmHg | 0.9 |
+| share of the return through the ductus venosus | 65 % | **0 %** |
+| SpO₂ | 77.3 % | **74.0 %** |
+| mean PA / mean systemic | 0.55 | **0.93** |
+| flooded lung | 2.4 % | **29 %** |
+
+Two of the first table's rows are the bedside discriminators. **The caval saturation and flow separate the types**:
 a supracardiac connection pours the whole pulmonary venous return into the superior cava, which runs
 oxygenated at three to four times normal flow — the dilated cava that gives the snowman heart on the
 chest film — while a cardiac connection empties into the atrium and leaves the cava entirely normal,
@@ -45,6 +59,8 @@ and validate with
 ```bash
 node scripts/probe_term_reference.mjs tapvc            --ref scripts/reference/tapvc.json
 node scripts/probe_term_reference.mjs tapvc_obstructed --ref scripts/reference/tapvc_obstructed.json
+node scripts/probe_term_reference.mjs tapvc_infracardiac            --ref scripts/reference/tapvc_infracardiac.json
+node scripts/probe_term_reference.mjs tapvc_infracardiac_obstructed --ref scripts/reference/tapvc_infracardiac_obstructed.json
 ```
 
 **Grades**
@@ -54,7 +70,7 @@ node scripts/probe_term_reference.mjs tapvc_obstructed --ref scripts/reference/t
 - **`-`**: reference only — no numeric target exists, the probe prints the model value without a
   verdict
 
-Compiled 2026-12-22 from a PubMed search and from Rudolph's *Congenital Diseases of the Heart*
+Compiled 2026-12-22 (the infracardiac pair 2026-12-23) from a PubMed search and from Rudolph's *Congenital Diseases of the Heart*
 (chapter 13, "Anomalous pulmonary venous connections", kept out of the repository).
 
 ---
@@ -395,6 +411,145 @@ once because its channel is short, and again because its mouth is where the shun
 effects are the same quantity, distance from lung to foramen, which is the physiological content of
 the Darling classification.
 
+## The infracardiac type: the liver is the obstruction
+
+Darling type III, the type that obstructs most: **7 of 8** in Xiang's series. Rudolph describes the
+route: the confluence gives off a single trunk that "descends anterior to the esophagus and through the
+esophageal hiatus in the diaphragm" and connects "most commonly with the portal vein near the junction
+of the splenic and superior mesenteric veins, less frequently with the ductus venosus". He names four
+places it can obstruct: a narrow trunk, compression at the diaphragm, a narrow entry into the portal
+vein or duct, and the liver itself — "the intrahepatic portal circulation may also impose resistance",
+because pulmonary venous flow after birth "may not be accommodated without a rise in venous pressure".
+
+### The circuit
+
+The engine had no portal vein and no ductus venosus after birth, so the generator adds them, in this
+patient only:
+
+```
+PV (confluence)
+  │  Tapvc: PulmonaryVenousConnection, 8 mm over 65 mm (re-pointed PV_LA)
+  ▼
+PORTAL   new BloodVessel, inputs: [] (volume taken out of VLB, so blood volume is unchanged)
+  ├── PORTAL_IVCI_HEP  Resistor, the hepatic sinusoids + hepatic veins, 1500 mmHg·s/L ──► IVCI
+  └── PORTAL_IVCI_DV   Resistor driven by DuctusVenosus, a second PulmonaryVenousConnection
+                       (lumen in mm, 15 mm long, its own Doppler site `dv`; seals at 0 mm) ──► IVCI
+```
+
+Two simplifications are deliberate. The **gut does not drain through the portal vein**: `INT_VEN`
+keeps its baseline route to `VLB`, because rerouting it would add only about 5 % to the liver's
+throughput while un-calibrating the baseline. And the hepatic veins enter **`IVCI`** rather than the
+liver compartment `LS_VEN`, as they join the cava at the diaphragm, which leaves the normal
+liver/spleen bed untouched.
+
+The two patients differ in **the ductus venosus alone**. At 72 h it is usually still open — closed in
+only 12 % of healthy term babies before day 3 (Fugelseth 1997), at 4.2 ± 2.1 days on average (Kondo
+2001) — which is exactly Rudolph's warning that with portal drainage "significant obstruction may not
+become evident for several weeks or months, due to delayed closure of the ductus". Narrowing
+`DuctusVenosus.diameter` on the live model walks the open patient into the closed one.
+
+### The liver's resistance: the number everything hangs on
+
+The weakest number in the build, and the one that sets every pressure. Two estimates disagree by
+about 5×:
+
+- a **fetal** one, from Rudolph ch. 1 (portal sinus 5–6 mmHg against IVC 2–3, with about half the
+  umbilical return crossing the liver): **~500 mmHg·s/L**;
+- a **postnatal** one, from resting term-newborn portal flow (Kao 1996: 85 mL/min through a 3.6 mm
+  vein) against a normal portal gradient of a few mmHg: **~2500–3000**.
+
+They are not in conflict: the sinusoids recruit as flow rises, so the low-flow figure overstates the
+resistance at the threefold flow this lesion imposes. The ladder, duct closed:
+
+| liver R (mmHg·s/L) | confluence | SpO₂ | PAP mean | flooded |
+|---|---|---|---|---|
+| 500 | 10.7 | 77.0 | 28 | ~0 % |
+| 1000 | 15.0 | 74.2 | 31 | 8 % |
+| **1500** (shipped) | **18.7** | **70.3** | **38** | **15 %** |
+| 2500 | 24.0 | 63.2 | 36 | 21 % |
+
+(measured before the right ventricle was pressure-loaded, see below.) 1500 puts the duct-closed patient
+on Rudolph's Fig. 13.4 rung — a wedge of 20 at a saturation of 65–70 %, and his figures are themselves
+infracardiac cases — while staying consistent with **Kitagawa 2019**'s baby with *no ductus venosus at
+all*, who held a saturation above 70 % for over a week on the sinusoids alone. At 500 closing the duct
+changes almost nothing; that is the build's most important negative result.
+
+### The ductus venosus: wider than the measured median
+
+| duct lumen | confluence | SpO₂ | share through the duct | duct jet |
+|---|---|---|---|---|
+| closed | 18.7 | 70.3 | 0 % | — |
+| 2.5 mm (median) | 13.7 | 75.1 | 44 % | 1.29 m/s |
+| **3.4 mm** (shipped) | **10.8** | **76.9** | **66 %** | 1.12 m/s |
+| 5.0 mm (unsourced) | 7.4 | 78.4 | 87 % | 0.78 m/s |
+
+The only measured lumen found is **2.5 mm (IQR 1.6–3.4)**, and it comes from post-mortem CT of 18
+**stillborns at 29 ± 7 weeks** (Eifinger 2018), not live term babies. At that median the "open"
+patient is already borderline obstructed — its capillary pressure sits on the flooding threshold — so
+it ships at the **top of the range, 3.4 mm, graded C**. The argument for a wider-than-normal duct is
+physiological, not measured: in this lesion the duct carried the pulmonary return as well as the
+umbilical flow before birth. Loberant's healthy neonates run 0.15–0.70 m/s through it; the faster jet
+here is expected, because the duct is carrying most of the lung's output.
+
+### The pressure-loaded right ventricle, and where it stops
+
+With the duct closed and the ventricle unchanged, the pulmonary artery stayed subsystemic (PA/systemic
+0.68) and **Rudolph's arterial-duct manoeuvre ran backwards**: opening the ductus arteriosus shunted
+left-to-right, raised pulmonary flow, pushed more blood through the liver, and the confluence pressure
+(18.6 → 21.9) and the oedema (18 → 24 %) both rose. The obstructed patient therefore carries the same
+`RV el_max ×1.75` as `tapvc_obstructed`, and the justification is specific to this type: **Haworth 1982**
+found increased pulmonary arterial medial thickness at birth in all six babies dying of obstructed
+drainage in the first week, five of them infradiaphragmatic.
+
+It reaches **0.93**, not suprasystemic, and going further is the wrong answer:
+
+| RV el_max | PAP / MAP | Qp:Qs | SpO₂ |
+|---|---|---|---|
+| ×1.75 (shipped) | 47.2 / 50.7 | 1.24 | 74.0 |
+| ×2.0 | 47.9 / 50.3 | 1.31 | 75.8 |
+| ×2.5 | 48.5 / 47.9 | 1.41 | 76.5 |
+
+A stronger ventricle makes pressure by driving **more** blood through the liver, so pulmonary flow rises
+and the aortic pressure sags, where Rudolph describes pulmonary flow falling. It is the same engine
+behaviour recorded [above](#suprasystemic-pulmonary-pressure-cannot-be-had-from-resistance): both
+circuits hang off one right atrium. Zhu's ratio above 1 defines a hypertensive *crisis*, and Rudolph
+says the pulmonary pressure "often" exceeds aortic, so the shipped patient is severe but sub-crisis, and
+`pap_map` carries that as a limitation. Consequences worth knowing:
+
+- the duct manoeuvre's **saturation** half holds only weakly (SpO₂ 74.0 → 73.6 with the duct open) and
+  its **oedema** half fails (confluence 24.0 → 25.1), as it does in `tapvc_obstructed`;
+- Qp:Qs reads **higher** in the obstructed patient (1.24) than in the open one (1.06), the reverse of
+  the supracardiac pair (1.08 vs 1.15). The pressure-loaded ventricle is the reason.
+
+### Read-outs that behave differently in this type
+
+- **There is no vertical-vein jet.** The obstruction sits downstream of the descending vein, in the
+  hepatic sinusoids, so the vein carries 0.9 mmHg of gradient and a jet under 0.5 m/s even when the
+  confluence is at 24 mmHg. The supracardiac Doppler sign does not apply; `pvc_v` and `pvc_grad` are
+  reference-only in the obstructed set, and `portal_ivc_grad` carries the obstruction instead. A pinch
+  at the oesophageal hiatus, Rudolph's other site, is available as `--stenosis` on the generator.
+- **The portal vein runs red.** It carries the pulmonary return, so it is the best-saturated vein in
+  the body, and the IVC above it is too (about 84 % in the open patient, at roughly 300 mL/kg/min).
+  That is the bedside counterpart of the supracardiac patient's oxygenated, dilated SVC.
+- **No preferential streaming.** Rudolph expects the oxygenated IVC stream to cross the foramen, so
+  that aortic saturation exceeds pulmonary arterial. The model reads about **−1 point**, because every
+  postnatal scenario opens the foramen equally onto both halves of the right atrium
+  (`Shunts.fo_svc_fraction` 0.5) and the threefold IVC flow also spills into the SVC half. Lowering the
+  fraction gives the expected sign (0.2 → +2.0 points, 0 → +3.0), but there is no measured difference
+  to aim at, so it stays at 0.5 for consistency with the other TAPVC patients and is a live lever for
+  teaching.
+
+### Missing evidence
+
+No source gives the **lumen or length of the descending vein** (65 mm is an anatomical estimate for a
+3.5 kg baby, grade C), the **length of the ductus venosus** (15 mm, grade C; Loberant measured it but
+the abstract does not report it), or **pre-operative catheter data specific to this type** — the large
+infracardiac series (Shi 2021, *JTCVS*, n = 82, median age 21 days) report surgical outcomes, not
+haemodynamics. A frequently cited case series on the urgency of operation in this type (van Son, *Ann
+Thorac Surg* 2000) has been **retracted** and is not used.
+
+---
+
 ## Why the drainage goes to `VUB`, not `SVC`
 
 The Basel figure the animated heart follows routes the vertical vein through the **innominate
@@ -469,6 +624,20 @@ per-row `notes` of each JSON. The backbone references are:
   DOI 10.1155/2014/576569.
 - **Rudolph AM.** *Congenital Diseases of the Heart: Clinical-Physiological Considerations*, 3rd ed,
   2009, ch. 13.
+- **Fugelseth D et al.** Ultrasonographic study of ductus venosus in healthy neonates. *Arch Dis Child
+  Fetal Neonatal Ed* 1997;77:F131–4. PMID 9377136. DOI 10.1136/fn.77.2.f131.
+- **Kondo M et al.** Time of closure of ductus venosus in term and preterm neonates. *Arch Dis Child
+  Fetal Neonatal Ed* 2001;85:F57–9. PMID 11420325. DOI 10.1136/fn.85.1.f57.
+- **Loberant N et al.** Closure of the ductus venosus in neonates. *AJR* 1992;159:1083–5. PMID 1414780.
+  DOI 10.2214/ajr.159.5.1414780.
+- **Eifinger F et al.** Investigation of umbilical venous vessels anatomy and diameters as a guideline
+  for catheter placement in newborns. *Clin Anat* 2018;31:269–74. PMID 29044713. DOI 10.1002/ca.22998.
+- **Kao SC et al.** Duplex Doppler sonography of changes in portal vein flow in healthy term newborn
+  infants after feeding. *J Ultrasound Med* 1996;15:121–5. PMID 8622188. DOI 10.7863/jum.1996.15.2.121.
+- **Kitagawa Y et al.** Fetal case of right atrial isomerism with infracardiac TAPVC and agenesis of
+  the ductus venosus. *J Obstet Gynaecol Res* 2019;45:2275–9. PMID 31397516. DOI 10.1111/jog.14088.
+- **Haworth SG.** Total anomalous pulmonary venous return. Prenatal damage to pulmonary vascular bed
+  and extrapulmonary veins. *Br Heart J* 1982;48:513–24. PMID 7171396. DOI 10.1136/hrt.48.6.513.
 - **`scripts/reference/term_neonate_72h.json`** — the healthy term baby these patients are built
   from ([TermNeonateReference](./TermNeonateReference.md)).
 
