@@ -1,0 +1,723 @@
+{
+ "name": "pavsd_mapca_duct",
+ "title": "Pulmonary atresia, VSD and MAPCAs with dual supply (duct + collaterals), on PGE1",
+ "description": "Term neonate 3.545 kg at 72 h with PA-VSD and MAPCAs (Basel 079): confluent hypoplastic central pulmonary arteries fed by the duct (2.5 mm, PGE1) and one collateral (1.5 mm) to each lung; balanced circulation.",
+ "state": "calm, mixed sleep/awake",
+ "compiled": "2026-12-23",
+ "doc": "docs/PavsdReference.md",
+ "base": "term_neonate_72h",
+ "grades": "A = definition; B = PA-VSD-MAPCA series or textbook; C = target, derived, rule or borrowed from term_neonate_72h",
+ "sources": {
+  "agata1994": {
+   "cite": "Agata Y et al. Pediatr Res 1994;36:805-10 (n=23 term, 2862 g, GA 38 wk; Fig 2 read at 96 h)",
+   "doi": "10.1203/00006450-199412000-00022",
+   "pmid": "7898989"
+  },
+  "barron2018": {
+   "cite": "Barron DJ, Botha P. Semin Thorac Cardiovasc Surg Pediatr Card Surg Annu 2018;21:64-74: 20 % have no intrapericardial native pulmonary arteries",
+   "doi": "10.1053/j.pcsu.2017.11.001",
+   "pmid": "29425527"
+  },
+  "cousineau2005": {
+   "cite": "Cousineau J et al. Clin Biochem 2005;38:905-7",
+   "doi": "10.1016/j.clinbiochem.2005.07.006",
+   "pmid": "16109393"
+  },
+  "glow2020": {
+   "cite": "Harris DL et al. J Pediatr 2020;223:34-41 (GLOW)",
+   "doi": "10.1016/j.jpeds.2020.02.079",
+   "pmid": "32381469"
+  },
+  "glow2021": {
+   "cite": "Harris DL et al. J Pediatr 2021;231:81-86 (GLOW)",
+   "doi": "10.1016/j.jpeds.2020.12.063",
+   "pmid": "33373670"
+  },
+  "hannover2018": {
+   "cite": "Healthy term neonates during quiet sleep, Hannover. Acta Paediatr 2019;108:231-8",
+   "doi": "10.1111/apa.14470",
+   "pmid": "29926973"
+  },
+  "he2011": {
+   "cite": "He SR et al. Chin Med J 2011;124:2284-9",
+   "doi": null,
+   "pmid": "21933558"
+  },
+  "jopling2009": {
+   "cite": "Jopling J et al. Pediatrics 2009;123:e333-7",
+   "doi": "10.1542/peds.2008-2654",
+   "pmid": "19171584"
+  },
+  "norway2021": {
+   "cite": "Heart rate during the first 24 hours in term-born infants. Arch Dis Child Fetal Neonatal Ed 2021;106:489-93",
+   "doi": "10.1136/archdischild-2020-320761",
+   "pmid": "33452220"
+  },
+  "reddy1995": {
+   "cite": "Reddy VM, Liddicoat JR, Hanley FL. J Thorac Cardiovasc Surg 1995;109:832-45: 2-5 collaterals per patient (median 4), supplying a median of 15 of 20 lung segments",
+   "doi": "10.1016/S0022-5223(95)70305-5",
+   "pmid": "7739241"
+  },
+  "rudolph2009": {
+   "cite": "Rudolph AM. Congenital Diseases of the Heart: Clinical-Physiological Considerations, 3rd ed. Wiley-Blackwell 2009; ch 14 (tetralogy of Fallot with pulmonary atresia; MAPCAs: 'Source of pulmonary blood flow', 'Pulmonary atresia', catheterization section)",
+   "doi": null,
+   "pmid": null
+  },
+  "satoh2016": {
+   "cite": "Satoh M et al. J Hypertens 2016;34:1578-85",
+   "doi": "10.1097/HJH.0000000000000976",
+   "pmid": "27228430"
+  },
+  "textbook": {
+   "cite": "General neonatal textbook range; no healthy-term primary source found",
+   "doi": null,
+   "pmid": null
+  },
+  "trezzi2022": {
+   "cite": "Trezzi M et al. Children (Basel) 2022;9:515 (PMC9030555): the three groups (cyanotic / heart failure / balanced); most need no neonatal treatment",
+   "doi": "10.3390/children9040515",
+   "pmid": "35455558"
+  },
+  "ugurlucan2009": {
+   "cite": "Ugurlucan M et al. Thorac Cardiovasc Surg 2009;57:85-90: room-air SpO2 68-83 % in infants with pulmonary atresia before a central shunt (13 patients, 1-235 d)",
+   "doi": "10.1055/s-2008-1039045",
+   "pmid": "19241309"
+  },
+  "uygur2023": {
+   "cite": "Uygur L et al. Echocardiography 2023;40:1259-68: 24 fetuses with PA-VSD, 6 MAPCA-dependent, 7 dual (MAPCA + duct), 11 duct-dependent",
+   "doi": "10.1111/echo.15706",
+   "pmid": "37878331"
+  },
+  "vanzadelhoff2023": {
+   "cite": "van Zadelhoff AC et al. Br J Anaesth 2023;130:585-94",
+   "doi": "10.1016/j.bja.2023.01.024",
+   "pmid": null
+  }
+ },
+ "variables": [
+  {
+   "key": "hr",
+   "group": "hemodynamics",
+   "label": "Heart rate",
+   "unit": "bpm",
+   "mean": 118,
+   "sd": 16.6,
+   "low": 91,
+   "high": 145,
+   "range_type": "P5-P95",
+   "method": "oscillometric monitor pulse; mixed sleep/awake (state chosen: calm, mixed)",
+   "age": "day 3",
+   "n": 2628,
+   "sources": [
+    "satoh2016",
+    "hannover2018",
+    "norway2021",
+    "he2011"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.heart_rate",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Quiet sleep 112 (87-133, Hannover); resting day 1 120-122 (Norway); USCOM 126 to 120 from day 1 to 3 (He). Mean set between Satoh 117 and He 120. Agata 1994 (echo, n=23): 121 +/- 12 at 24 h, ~120 at 96 h."
+  },
+  {
+   "key": "sbp",
+   "group": "hemodynamics",
+   "label": "Systolic BP",
+   "unit": "mmHg",
+   "mean": 74,
+   "sd": null,
+   "low": 60,
+   "high": 89,
+   "range_type": "P2.3-P97.7",
+   "method": "oscillometric NIBP",
+   "age": "GA 40, day 3",
+   "n": 607,
+   "sources": [
+    "vanzadelhoff2023",
+    "satoh2016"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_max",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Read off Fig 4a (GA 39/41 curves interpolated, +/-2 mmHg). Satoh day 3: 70.5 +/- 7.4 (P5-P95 58-83)."
+  },
+  {
+   "key": "dbp",
+   "group": "hemodynamics",
+   "label": "Diastolic BP",
+   "unit": "mmHg",
+   "mean": 46,
+   "sd": null,
+   "low": 31,
+   "high": 61,
+   "range_type": "P2.3-P97.7",
+   "method": "oscillometric NIBP",
+   "age": "GA 40, day 3",
+   "n": 607,
+   "sources": [
+    "vanzadelhoff2023",
+    "satoh2016"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_min",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Fig 4c. Satoh day 3: 44.3 +/- 6.7 (P5-P95 35-57)."
+  },
+  {
+   "key": "map",
+   "group": "hemodynamics",
+   "label": "Mean arterial pressure",
+   "unit": "mmHg",
+   "mean": 58,
+   "sd": null,
+   "low": 45,
+   "high": 72,
+   "range_type": "P2.3-P97.7",
+   "method": "oscillometric NIBP",
+   "age": "GA 40, day 3",
+   "n": 607,
+   "sources": [
+    "vanzadelhoff2023"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Monitor.minmax.abp_pre_pres_mean",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Fig 4b. BP still rises steeply between day 2 and 4 at term; exact values via bloodpressure-neonate.com."
+  },
+  {
+   "key": "cvp",
+   "group": "hemodynamics",
+   "label": "Right atrial mean pressure",
+   "unit": "mmHg",
+   "mean": 5,
+   "sd": null,
+   "low": 2,
+   "high": 8,
+   "range_type": "target range",
+   "method": "catheter, textbook figure",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B/C",
+   "model_readout": "Monitor.minmax.cvp_pres_mean",
+   "notes": "As the ToF sets: RA mean usually normal (Rudolph Figs 14.2-14.4)."
+  },
+  {
+   "key": "rv_lv_peak",
+   "group": "tof",
+   "label": "RV minus LV peak systolic pressure",
+   "unit": "mmHg",
+   "mean": 0,
+   "sd": null,
+   "low": -5,
+   "high": 5,
+   "range_type": "target range",
+   "method": "catheter rule",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B",
+   "model_readout": "per-beat max RV.pres - per-beat max LV.pres",
+   "notes": "Non-restrictive VSD: RV and LV systolic pressures equal (Rudolph). Tests that the VSD is non-restrictive."
+  },
+  {
+   "key": "ph",
+   "group": "gases",
+   "label": "pH",
+   "unit": "-",
+   "mean": 7.395,
+   "sd": 0.037,
+   "low": 7.312,
+   "high": 7.473,
+   "range_type": "P2.5-P97.5",
+   "method": "capillary (warmed heel)",
+   "age": "48 +/- 12 h",
+   "n": 119,
+   "sources": [
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.ph",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Capillary pH ~ arterial pH."
+  },
+  {
+   "key": "pco2",
+   "group": "gases",
+   "label": "pCO2",
+   "unit": "mmHg",
+   "mean": 38.7,
+   "sd": 5.1,
+   "low": 28.5,
+   "high": 48.7,
+   "range_type": "P2.5-P97.5",
+   "method": "capillary",
+   "age": "48 +/- 12 h",
+   "n": 119,
+   "sources": [
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.pco2",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Rudolph: PCO2 normal or low in cyanotic infants."
+  },
+  {
+   "key": "glucose",
+   "group": "metabolism",
+   "label": "Plasma glucose",
+   "unit": "mmol/L",
+   "mean": 4,
+   "sd": 0.7,
+   "low": null,
+   "high": null,
+   "range_type": null,
+   "method": "heel-prick plasma (glucose oxidase)",
+   "age": "72 h (between 48 h plateau 3.3 +/- 0.6 and day 4 plateau 4.6 +/- 0.7)",
+   "n": 67,
+   "sources": [
+    "glow2020",
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "AA.solutes.glucose",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Cousineau 48 h whole blood: 3.8 +/- 0.8 (2.1-5.3)."
+  },
+  {
+   "key": "lactate",
+   "group": "metabolism",
+   "label": "Lactate",
+   "unit": "mmol/L",
+   "mean": 1.4,
+   "sd": null,
+   "low": 0.8,
+   "high": 3.3,
+   "range_type": "median (range)",
+   "method": "plasma (heel prick)",
+   "age": "> 48 h",
+   "n": 67,
+   "sources": [
+    "glow2021",
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: A)",
+   "model_readout": "Lactate.arterial_lactate",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Cousineau capillary whole blood 48 h: 2.6 +/- 0.7 (1.4-4.1). A target of ~1.5-2.0 covers both methods."
+  },
+  {
+   "key": "hb",
+   "group": "blood",
+   "label": "Hemoglobin",
+   "unit": "g/dL",
+   "mean": 17,
+   "sd": null,
+   "low": 12.8,
+   "high": 21.2,
+   "range_type": "P5-P95",
+   "method": "clinical analyser (reference set, not volunteers)",
+   "age": "day 3, 35-42 wk",
+   "n": 39559,
+   "sources": [
+    "jopling2009",
+    "cousineau2005"
+   ],
+   "grade": "C (borrowed: B)",
+   "model_readout": "AA.solutes.hemoglobin (mmol/L x 1.611)",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Read off Fig 3B; Utah altitude 800-1520 m. Cousineau capillary 20.4 (14.5-23.9)."
+  },
+  {
+   "key": "hct",
+   "group": "blood",
+   "label": "Hematocrit",
+   "unit": "%",
+   "mean": 49.5,
+   "sd": null,
+   "low": 37,
+   "high": 62.5,
+   "range_type": "P5-P95",
+   "method": "clinical analyser",
+   "age": "day 3, 35-42 wk",
+   "n": 41957,
+   "sources": [
+    "jopling2009"
+   ],
+   "grade": "C (borrowed: B)",
+   "model_readout": "Hb / MCHC",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). Fig 3A."
+  },
+  {
+   "key": "temp",
+   "group": "metabolism",
+   "label": "Core temperature",
+   "unit": "degC",
+   "mean": 37,
+   "sd": null,
+   "low": 36.5,
+   "high": 37.5,
+   "range_type": "range",
+   "method": "-",
+   "age": "-",
+   "n": null,
+   "sources": [
+    "textbook"
+   ],
+   "grade": "C (borrowed: C)",
+   "model_readout": "Monitor.temp",
+   "notes": "Borrowed from term_neonate_72h (no PA-VSD-MAPCA-specific neonatal data; compensated neonate, as the ToF and PA-IVS sets). "
+  },
+  {
+   "key": "spo2",
+   "group": "gases",
+   "label": "SpO2 (pre-ductal)",
+   "unit": "%",
+   "mean": 84,
+   "sd": null,
+   "low": 80,
+   "high": 88,
+   "range_type": "target range",
+   "method": "target",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "trezzi2022",
+    "rudolph2009",
+    "ugurlucan2009"
+   ],
+   "grade": "C (target)",
+   "model_readout": "Monitor.sao2_pre",
+   "notes": "Complete mixing in the aorta: SaO2 is set by Qp:Qs (Rudolph ch 14). Target for the 'balanced' group (Trezzi 2022: mild cyanosis, no heart failure), set by the user 2026-12-23; no neonatal cohort value. Ugurlucan 2009: 68-83 % before a shunt, a sicker group, so only the lower end."
+  },
+  {
+   "key": "qp_qs",
+   "group": "flows",
+   "label": "Qp:Qs",
+   "unit": "-",
+   "mean": 1.25,
+   "sd": null,
+   "low": 1.0,
+   "high": 1.5,
+   "range_type": "target range",
+   "method": "target",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "trezzi2022",
+    "rudolph2009"
+   ],
+   "grade": "C (target)",
+   "model_readout": "pulmonary venous return (LL_VEN_PV + RL_VEN_PV) / qs",
+   "notes": "Complete mixing in the aorta: SaO2 is set by Qp:Qs (Rudolph ch 14). Target with the SpO2 row (user 2026-12-23). Large MAPCAs flood the lungs and load the LV into failure within weeks (Rudolph); a balanced circulation stays below that."
+  },
+  {
+   "key": "qs",
+   "group": "flows",
+   "label": "Systemic output (Qs)",
+   "unit": "mL/kg/min",
+   "mean": 196,
+   "sd": null,
+   "low": 108,
+   "high": 284,
+   "range_type": "target range",
+   "method": "",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009",
+    "agata1994"
+   ],
+   "grade": "C",
+   "model_readout": "(LV_AA + RV_AA flow) - duct - collaterals, per kg",
+   "notes": "As the ToF sets: range borrowed from the term LVO row. The collaterals, like the duct, take aortic blood to the lungs, so both come off the aortic output."
+  },
+  {
+   "key": "svo2_ven",
+   "group": "gases",
+   "label": "Systemic venous O2 saturation",
+   "unit": "%",
+   "mean": 60,
+   "sd": null,
+   "low": 55,
+   "high": 65,
+   "range_type": "target range",
+   "method": "catheter, textbook figure",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B/C",
+   "model_readout": "RAIVCI/RASVC so2 weighted by their tricuspid flows",
+   "notes": "As tof_pa (by analogy with Rudolph Fig 14.3)."
+  },
+  {
+   "key": "pa_so2",
+   "group": "gases",
+   "label": "PA O2 saturation",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "catheter",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "PA.so2",
+   "notes": "Reported: = aortic saturation (complete mixing; all pulmonary supply is aortic blood)."
+  },
+  {
+   "key": "override",
+   "group": "tof",
+   "label": "RV share of aortic inflow (override)",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "RV_AA flow / (RV_AA + LV_AA flow)",
+   "notes": "Reported only (structural, as tof_pa)."
+  },
+  {
+   "key": "vsd_size",
+   "group": "tof",
+   "label": "VSD",
+   "unit": "mm",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "Shunts.diameter_vsd",
+   "notes": "Large malaligned, non-restrictive; judged by rv_lv_peak."
+  },
+  {
+   "key": "rvpa",
+   "group": "shunts",
+   "label": "Antegrade pulmonary-valve flow",
+   "unit": "mL/kg/min",
+   "mean": 0,
+   "sd": null,
+   "low": 0,
+   "high": 0,
+   "range_type": "target range",
+   "method": "definition",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "A (definition)",
+   "model_readout": "RV_PA.flow per kg",
+   "notes": "Atresia: no antegrade flow."
+  },
+  {
+   "key": "mapca_d",
+   "group": "mapca",
+   "label": "Collateral lumen (each)",
+   "unit": "mm",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "calibration lever",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "mean Mapca.diameter_min",
+   "notes": "Reported: the calibration lever (lumen set so that SpO2 and Qp:Qs meet their targets). No neonatal collateral diameters found; flow scales roughly with the fourth power of the lumen."
+  },
+  {
+   "key": "mapca_v",
+   "group": "mapca",
+   "label": "Collateral peak jet velocity",
+   "unit": "m/s",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "reported",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "mean per-beat peak Mapca.velocity",
+   "notes": "Reported: continuous flow from the aorta to the lung; the Doppler of a collateral. No neonatal reference found."
+  },
+  {
+   "key": "mapca_v_ed",
+   "group": "mapca",
+   "label": "Collateral end-diastolic velocity",
+   "unit": "m/s",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "reported",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [],
+   "grade": "-",
+   "model_readout": "mean per-beat lowest Mapca.velocity",
+   "notes": "Reported."
+  },
+  {
+   "key": "lung_art_m",
+   "group": "mapca",
+   "label": "Intrapulmonary arterial mean pressure",
+   "unit": "mmHg",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "reported",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "-",
+   "model_readout": "mean of LL_ART.pres and RL_ART.pres",
+   "notes": "Reported. Rudolph: an unobstructed collateral carries systemic pressure to the lung; the model's narrow, 25 mm collaterals take off part of it, which is what keeps the circulation balanced."
+  },
+  {
+   "key": "mapca_n",
+   "group": "mapca",
+   "label": "Number of collaterals",
+   "unit": "-",
+   "mean": 2,
+   "sd": null,
+   "low": 2,
+   "high": 5,
+   "range_type": "range",
+   "method": "angiography",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "reddy1995"
+   ],
+   "grade": "B",
+   "model_readout": "count of enabled Mapca models",
+   "notes": "Reddy 1995: 2-5 per patient, median 4. Two (one per lung), the dual-supply pattern of Basel figure 079."
+  },
+  {
+   "key": "mapca_flow",
+   "group": "mapca",
+   "label": "Collateral flow (all, aorta -> lung)",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": 0,
+   "high": null,
+   "range_type": "target range",
+   "method": "direction rule",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "C (rule)",
+   "model_readout": "sum of the Mapca resistor flows, per kg",
+   "notes": "Rule: aorta -> lung (systemic pressure drives it)."
+  },
+  {
+   "key": "mapca_frac",
+   "group": "mapca",
+   "label": "Collateral share of Qp",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": null,
+   "high": null,
+   "range_type": "target range",
+   "method": "reported",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "uygur2023"
+   ],
+   "grade": "-",
+   "model_readout": "collateral flow / pulmonary venous return",
+   "notes": "Reported: the share the collaterals carry next to the duct. Uygur 2023: 7 of 24 fetuses had dual supply."
+  },
+  {
+   "key": "native_pa",
+   "group": "mapca",
+   "label": "Flow through the native central PAs",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": 0,
+   "high": null,
+   "range_type": "target range",
+   "method": "direction rule",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "barron2018"
+   ],
+   "grade": "B (rule)",
+   "model_readout": "PAAL_LL_ART + PAAR_RL_ART flow per kg",
+   "notes": "Present and fed by the duct (aorta -> duct -> central PAs -> lungs). Their resistance is raised x4 for hypoplasia (Barron 2018: native vessels often small; Trezzi 2022 rehabilitates them when the PA index is < 100 mm2/m2)."
+  },
+  {
+   "key": "duct",
+   "group": "shunts",
+   "label": "Ductal flow (Ao->PA positive)",
+   "unit": "mL/kg/min",
+   "mean": null,
+   "sd": null,
+   "low": 0,
+   "high": null,
+   "range_type": "target range",
+   "method": "structural / direction",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "B/C",
+   "model_readout": "Pda flow per kg (Ao->PA positive)",
+   "notes": "Ao -> PA. Structural: 2.5 mm on PGE1, as tof_pa."
+  },
+  {
+   "key": "spo2_closed",
+   "group": "test",
+   "label": "SpO2 after duct closure",
+   "unit": "%",
+   "mean": null,
+   "sd": null,
+   "low": 40,
+   "high": null,
+   "range_type": "target range",
+   "method": "rule",
+   "age": "72 h (by assumption)",
+   "n": null,
+   "sources": [
+    "rudolph2009"
+   ],
+   "grade": "C (rule)",
+   "model_readout": "probe duct-closure pass: Monitor.sao2_pre",
+   "notes": "Rule: with dual supply the collaterals keep part of the pulmonary flow, so closing the duct deepens the cyanosis but does not collapse the circulation, unlike tof_pa (~14 %, duct-only)."
+  }
+ ]
+}

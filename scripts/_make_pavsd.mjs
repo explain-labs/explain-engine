@@ -13,8 +13,8 @@
 // for systemic pressure. On top of that:
 //   G collaterals   one Mapca model per collateral (component_models/Mapca.js), descending aorta (AD) -> an
 //                   intrapulmonary artery compartment (LL_ART / RL_ART), sized by its lumen in mm
-//   H native PAs    pavsd_mapca_duct: the central PA branches narrowed (PA_PAAL / PA_PAAR resistance x native_r);
-//                   pavsd_mapca: PA_PAAL / PA_PAAR disabled (absent central pulmonary arteries)
+//   H native PAs    pavsd_mapca_duct: the central PA branches narrowed (PAAL / PAAR r_factor_ps x native_r);
+//                   pavsd_mapca: PAAL / PAAR disabled and unhooked from LL_ART / RL_ART (absent central PAs)
 //   I duct          pavsd_mapca_duct: held open on PGE1 (mm); pavsd_mapca: closed (often absent with large MAPCAs)
 //
 //   node scripts/_make_pavsd.mjs <key|--all> [--mapca MM] [--duct MM] [--native-r X] [--seconds 300] [--write | --out DIR]
@@ -33,14 +33,16 @@ const MAPCA_LENGTH = 25; // mm, aortic origin to hilum in a term neonate
 
 const PAVSD = {
   pavsd_mapca_duct: {
-    mapcas: [["MAPCA_R", "RL_ART"], ["MAPCA_L", "LL_ART"]], mapca: 1.6, duct: 2.5, native_r: 4,
+    mapcas: [["MAPCA_R", "RL_ART"], ["MAPCA_L", "LL_ART"]], mapca: 1.5, duct: 2.5, native_r: 4,
     title: "PULMONARY ATRESIA, VSD, MAPCAs + DUCT (PGE1)",
-    desc: "",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with pulmonary atresia, a ventricular septal defect and major aortopulmonary collateral arteries, with dual pulmonary supply: small confluent central pulmonary arteries fed by the ductus arteriosus (2.5 mm, held open on prostaglandin E1) and one collateral artery (1.5 mm) from the descending aorta to each lung. Both ventricles eject into the overriding aorta at the same systemic pressure, systemic and pulmonary venous blood mix completely, and the circulation is balanced: mild cyanosis (SpO2 about 80 %) with Qp:Qs about 1.4 and no heart failure. Closing the duct leaves the lungs on the collaterals alone.",
   },
   pavsd_mapca: {
     mapcas: [["MAPCA_R1", "RL_ART"], ["MAPCA_R2", "RL_ART"], ["MAPCA_L1", "LL_ART"], ["MAPCA_L2", "LL_ART"]], mapca: 1.7, duct: 0, native_r: null,
     title: "PULMONARY ATRESIA, VSD, MAPCAs",
-    desc: "",
+    desc:
+      "Term neonate (3.5 kg, 72 h) with pulmonary atresia, a ventricular septal defect and major aortopulmonary collateral arteries, without central pulmonary arteries or a ductus arteriosus: the lungs are supplied only by four collateral arteries (1.7 mm each) from the descending aorta, two to each lung. Both ventricles eject into the overriding aorta at the same systemic pressure and systemic and pulmonary venous blood mix completely. The circulation is balanced: mild cyanosis (SpO2 about 81 %) with Qp:Qs about 1.35 and no heart failure. Not duct-dependent, so it needs no prostaglandin; narrowing the collaterals deepens the cyanosis.",
   },
 };
 
@@ -119,10 +121,20 @@ for (const key of keys) {
   M.RV_PA.no_flow = true; M.RV_PA.is_enabled = false; M.RV_PA.flow = 0;
   M.HeartFunction.wall_frac_rv = M.HeartFunction.wall_frac_lv;
   // H. native central pulmonary arteries: hypoplastic, or absent
-  for (const r of [M.PA_PAAL, M.PA_PAAR]) {
-    if (cfg.native_r === null) { r.is_enabled = false; r.no_flow = true; r.flow = 0; }
-    else { r.r_for *= cfg.native_r; r.r_back *= cfg.native_r; }
-  }
+  // A BloodVessel owns its INPUT resistors and rewrites them every step (resistance, on/off), so the levers go on the
+  // vessels: PAAL / PAAR are the branches (their input resistor is PA -> branch); LL_ART / RL_ART own branch -> lung.
+  if (cfg.native_r === null) {
+    // absent: the branch vessels off (which takes PA -> branch with them), and unhooked from the lung arteries, whose
+    // own input resistor (branch -> lung) would otherwise keep conducting from a frozen stump
+    for (const [branch, lung] of [["PAAL", "LL_ART"], ["PAAR", "RL_ART"]]) {
+      M[branch].is_enabled = false;
+      const v = M[lung], rn = `${branch}_${lung}`;
+      v.inputs = v.inputs.filter((n) => n !== branch);
+      delete v._resistors[rn];
+      v._resistor_list = Object.values(v._resistors);
+      Object.assign(M[rn], { is_enabled: false, no_flow: true, flow: 0 });
+    }
+  } else for (const b of [M.PAAL, M.PAAR]) b.r_factor_ps *= cfg.native_r; // hypoplastic: the branch resistance
   // I. duct
   if (cfg.duct > 0) { M.Pda.diameter_ao_max = cfg.duct; M.Pda.diameter_pa_max = cfg.duct; M.Pda.diameter_relative = 1.0; }
   else M.Pda.diameter_relative = 0;

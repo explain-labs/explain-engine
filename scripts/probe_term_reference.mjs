@@ -114,6 +114,11 @@ const DV = M.DuctusVenosus ?? null; // infracardiac type only
 // pulmonary atresia with an intact ventricular septum: no RV outflow at all (pulmonary valve atretic, no VSD, no
 // overriding aorta), so the RV's only outlet is tricuspid regurgitation
 const PAIVS = (M.RV_PA?.no_flow || M.RV_PA?.is_enabled === false) && !M.RV_AA?.is_enabled && !(M.Shunts?.diameter_vsd > 0);
+// major aortopulmonary collateral arteries (Mapca, docs/PavsdReference.md): aorta -> lung, so like the duct they are
+// taken off the aortic output to give the systemic output
+const MAPCAS = Object.entries(M).filter(([, m]) => m.model_type === "Mapca" && m.is_enabled);
+const mapcaRes = MAPCAS.map(([, m]) => m.resistor);
+const mapcaFlow = () => mapcaRes.reduce((q, r) => q + (M[r]?.flow ?? 0), 0);
 let svSo2W = 0, svW = 0; // PA-IVS: systemic venous so2, weighted by the right-to-left foramen flow out of each RA half
 const EDEMA = byType("PulmonaryEdema");
 const fetalFlows = ["PL_UMB_VEN_IVCI", "PAAL_LL_ART", "PAAR_RL_ART"];
@@ -156,6 +161,8 @@ for (let i = 0; i < steps; i++) {
   for (const k in M) M[k].step_model();
   model.model_time_total += dt;
   for (const n of flowNames) add(n, M[n]?.flow);
+  for (const n of mapcaRes) add(n, M[n]?.flow);
+  if (MAPCAS.length) { add("PAAL_LL_ART", M.PAAL_LL_ART?.flow); add("PAAR_RL_ART", M.PAAR_RL_ART?.flow); }
   add("vsd", M.Shunts?.flow_vsd);
   for (const [k, c] of [["rv", M.RV], ["lv", M.LV], ["pa", M.PA], ["aa", M.AA], ["ad", M.AD]]) if (c?.pres > beatPk[k]) beatPk[k] = c.pres;
   if (M.RV_PA?.flow > beatPk.q) beatPk.q = M.RV_PA.flow;
@@ -230,7 +237,7 @@ for (let i = 0; i < steps; i++) {
   add("ds_vol", M.DS?.vol);
   add("gfr", M.Kidneys?.gfr); // pressure-following, so averaged rather than read at the end
   add("ips", (M.IPSL?.flow ?? 0) + (M.IPSR?.flow ?? 0)); add("alv_po2", ((M.ALL?.po2 ?? NaN) + (M.ALR?.po2 ?? NaN)) / 2); // intrapulmonary shunt, alveolar pO2
-  add("aa_pres", M.AA?.pres); add("ad_pres", M.AD?.pres); add("la_pres", M.LA?.pres); add("icp", M.Brain?.icp); add("cpp", M.Brain?.cpp); // PVR (mean LA as the wedge) and the cerebral pressures
+  add("aa_pres", M.AA?.pres); add("ad_pres", M.AD?.pres); add("la_pres", M.LA?.pres); if (MAPCAS.length) add("lung_art_pres", (M.LL_ART.pres + M.RL_ART.pres) / 2); add("icp", M.Brain?.icp); add("cpp", M.Brain?.cpp); // PVR (mean LA as the wedge) and the cerebral pressures
   // anomalous pulmonary venous connection (TAPVC sets): the confluence pressure is the wedge-equivalent — the
   // pressure the lung drains AGAINST, which in this lesion is upstream of the left atrium and therefore has no
   // relation to it. Gradient and flow come from the channel model, not from the resistor, because the resistor
@@ -282,7 +289,8 @@ const toKgMl = (L) => (L * 1000) / W;
 
 // tetralogy of Fallot read-outs (docs/TofReference.md). The duct (AAR_DA) is positive aorta -> PA, so the ductal
 // flow is taken off the aortic output to give the systemic output
-const qs = acc.LV_AA + acc.RV_AA - acc.AAR_DA; // L/s
+const qMapca = mapcaRes.reduce((q, r) => q + (acc[r] ?? 0), 0);
+const qs = acc.LV_AA + acc.RV_AA - acc.AAR_DA - qMapca; // L/s
 const qp = acc.LL_VEN_PV + acc.RL_VEN_PV;
 const pk = (k) => meanOf(pkList[k].slice(1)); // first beat may be partial
 const tricuspid = acc.RAIVCI_RV + acc.RASVC_RV;
@@ -360,6 +368,14 @@ const paivs = !PAIVS ? {} : {
   ecc_es: M.IVS?.ecc_index_es,
 };
 
+// PA-VSD with collaterals: how much each source sends to the lungs, and what the collaterals look like
+const pavsd = !MAPCAS.length ? {} : {
+  mapca_flow: perKgMin(qMapca), mapca_n: MAPCAS.length, mapca_d: meanOf(MAPCAS.map(([, m]) => m.diameter_min)),
+  mapca_v: meanOf(MAPCAS.map(([, m]) => m.velocity_peak)), mapca_v_ed: meanOf(MAPCAS.map(([, m]) => m.velocity_min)), mapca_frac: (100 * qMapca) / qp,
+  native_pa: perKgMin((acc.PAAL_LL_ART ?? 0) + (acc.PAAR_RL_ART ?? 0)),
+  lung_art_m: acc.lung_art_pres, rv_peak: pk("rv"), lv_peak: pk("lv"),
+};
+
 const model_values = {
   hr: vit.hr, sbp: vit.sys, dbp: vit.dia, map: vit.map, pp: vit.sys - vit.dia, cvp: vit.cvp, pap_s: vit.pap_s, pap_d: vit.pap_d, pap_m: vit.pap_m,
   lv_edv: toKgMl(acc.lv_edv), lv_esv: toKgMl(acc.lv_esv), lv_sv: toKgMl(acc.lv_sv), lv_ef: acc.lv_ef * 100,
@@ -400,6 +416,7 @@ const model_values = {
   ...arch,
   ...tapvc,
   ...paivs,
+  ...pavsd,
 };
 if (FETAL) {
   // shares of combined ventricular output (CVO); duct and foramen flows are positive left-to-right in the
@@ -511,7 +528,7 @@ if (ref.variables.some((r) => r.key.endsWith("_restricted")) && M.Pda) {
     for (const k in M) M[k].step_model();
     model.model_time_total += dt;
     qpc += (M.LL_VEN_PV?.flow ?? 0) + (M.RL_VEN_PV?.flow ?? 0);
-    qsc += (M.LV_AA?.flow ?? 0) + (M.RV_AA?.flow ?? 0) - (M.AAR_DA?.flow ?? 0);
+    qsc += (M.LV_AA?.flow ?? 0) + (M.RV_AA?.flow ?? 0) - (M.AAR_DA?.flow ?? 0) - mapcaFlow();
   }
   Object.assign(model_values, { spo2_closed: vc.spo2_pre, qp_qs_closed: qpc / qsc, map_closed: vc.map, ph_closed: vc.ph });
 }

@@ -80,16 +80,37 @@ export class Mapca extends BaseModelClass {
     this.flow = 0.0; // flow through the collateral (L/s), +ve = aorta -> lung
     this.velocity = 0.0; // jet velocity at the narrowest lumen (m/s), signed with the flow
     this.pres_drop = 0.0; // pressure drop along the collateral (mmHg)
+    this.velocity_peak = 0.0; // peak jet velocity over the previous beat (m/s), the systolic Doppler peak
+    this.velocity_min = 0.0; // lowest jet velocity over the previous beat (m/s), the end-diastolic Doppler value
 
     // -----------------------------------------------
     // local references (preceded with _)
     // -----------------------------------------------
     this._res = null;
+    this._heart = null; // for the beat boundary of the per-beat velocity envelope
+    this._prev_ncc = -1;
+    this._beat_max = -Infinity;
+    this._beat_min = Infinity;
   }
 
   init_model(args = {}) {
     super.init_model(args);
     this._res = this._model_engine.models[this.resistor] ?? null;
+    this._heart = this._model_engine.models["Heart"] ?? null;
+  }
+
+  // latch the per-beat velocity envelope when the ventricular counter restarts (a new beat)
+  _track_beat() {
+    const ncc = this._heart ? this._heart.ncc_ventricular : 0;
+    if (ncc < this._prev_ncc && this._beat_max > -Infinity) {
+      this.velocity_peak = this._beat_max;
+      this.velocity_min = this._beat_min;
+      this._beat_max = -Infinity;
+      this._beat_min = Infinity;
+    }
+    this._prev_ncc = ncc;
+    if (this.velocity > this._beat_max) this._beat_max = this.velocity;
+    if (this.velocity < this._beat_min) this._beat_min = this.velocity;
   }
 
   // Poiseuille for a uniform cylinder: R = 8·μ·L / (π·r⁴); diameter and length in mm, viscosity in cP
@@ -116,6 +137,7 @@ export class Mapca extends BaseModelClass {
       this.res = RESISTANCE_NO_FLOW;
       this.bernoulli_b = 0.0;
       this.flow = this.velocity = this.pres_drop = 0.0;
+      this._track_beat();
       return;
     }
     res.no_flow = false;
@@ -133,5 +155,6 @@ export class Mapca extends BaseModelClass {
     this.flow = q;
     this.velocity = jet_velocity(b, q);
     this.pres_drop = r * q + b * q * Math.abs(q);
+    this._track_beat();
   }
 }
